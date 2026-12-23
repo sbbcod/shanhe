@@ -43,6 +43,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 #rl{background:#e4a13c}#hp{background:var(--red)}
 #hn{position:absolute;inset:0;font-size:13px;line-height:20px;text-align:center;color:#fff6e2;font-weight:700}
 .bar.ink{height:13px;width:80%;margin-top:5px}#ik{background:var(--ink)}
+#sk{display:flex;gap:5px;margin:4px 0 0 1px}#sk span{position:relative;min-width:23px;height:23px;padding:0 3px;font-size:18px;line-height:22px;text-align:center;color:#5a5048;background:rgba(243,231,202,.62);border-radius:3px 5px 4px 6px;opacity:.6}#sk span.on{color:#f6ecd2;background:var(--ink);opacity:1}#sk span.hot{background:#c8281c;animation:skh .45s infinite alternate}@keyframes skh{to{background:#7a120c}}#sk small{margin-left:3px;font:700 11px/1 system-ui,sans-serif;opacity:.75;vertical-align:.18em}@media(max-height:460px){#sk{gap:4px;margin-top:3px}#sk span{min-width:20px;height:19px;font-size:15px;line-height:18px}}
 .bar.rgb_{height:9px;width:64%;margin-top:4px}#rg{background:#d8701f}#rg.full{background:#c8281c;animation:pulse .5s infinite alternate}@keyframes pulse{to{background:#ff8a3a}}
 #ws{display:flex;align-items:center;gap:7px;margin-top:8px}
 #rk{display:inline-block;width:24px;height:24px;font-weight:400;font-size:17px;line-height:22px;text-align:center;color:#fff6dc;background:#a8761c;border-radius:50%;vertical-align:middle}#rk[hidden]{display:none}
@@ -76,6 +77,7 @@ body:has(#over:not([hidden])) #tools,body:has(#hub:not([hidden])) #tools{color:#
 <div id="hud" hidden>
   <div class="bar"><i id="rl"></i><i id="hp"></i><span id="hn"></span></div>
   <div class="bar ink"><i id="ik"></i></div>
+  <div id="sk" class="brush"></div>
   <div class="bar rgb_"><i id="rg"></i></div>
   <div id="ws"><div class="wp" id="w0"><b class="brush"></b><i></i></div><div class="wp off" id="w1" hidden><b class="brush"></b><i></i></div><div id="wt"><b id="wn"></b><span id="wx"></span></div></div>
   <div id="hr"><b id="rk" class="brush" hidden></b><span>葫芦 <b id="fk">3</b></span><span>铜钱 <b id="co">0</b><small id="cx"></small></span><span>墨魄 <b id="sl">0</b></span><span id="pc"></span></div>
@@ -116,7 +118,7 @@ body:has(#over:not([hidden])) #tools,body:has(#hub:not([hidden])) #tools{color:#
   <div id="how">
     <h2 class="brush">墨妖吞了山河的颜色。斩一只，还一片青绿。</h2>
     <div id="ges" class="brush"><div><svg viewBox="0 0 80 50"><path d="M10 30 70 20"/></svg>斩</div><div><svg viewBox="0 0 80 50"><path d="M12 42 40 8 68 42"/></svg>山</div><div><svg viewBox="0 0 80 50"><path d="M44 6C20 4 18 44 42 45 66 44 64 8 36 8"/></svg>日</div><div><svg viewBox="0 0 80 50"><path d="M16 9H62L18 41H66"/></svg>雷</div></div>
-    <p class="kd">在画面上拖动，画出这四笔，就是绝招。</p><p class="gk">右摇杆就是笔：往旁边拨是斩，往上是山，转一圈是日，往下是雷。</p>
+    <p class="kd">砍几下，敌人头上就写出「正」字。在画面上画这四笔，引爆它。</p><p class="gk">砍几下，敌人头上就写出「正」字。右摇杆就是笔，引爆它：往旁边拨是斩，往上是山，转一圈是日，往下是雷。</p>
     <p class="kb">A D 移动　空格 跳　J 或左键 连斩　Shift 翻滚<br>I 或右键 格挡、弹反　U 特技　O 换兵器　R 狂草</p>
     <p class="gk" id="gpk"></p>
     <div id="opt" class="brush"><button id="df"></button><button id="s0"></button><button id="yt">砚台</button><button id="rl0" hidden></button><button id="lb">山海录</button><button id="djb">练武场</button></div>
@@ -198,7 +200,7 @@ body.tc #bb{left:40%;width:min(520px,46vw)}@media(max-aspect-ratio:1/1){body.tc 
 <div id="cine" aria-hidden="true"><i></i><i></i><div id="cnm"><b class="brush" id="cnb"></b><div class="brush" id="cnq"></div><span class="brush" id="cns">凶</span></div></div>
 <div id="cur"><span class="brush" id="cs">研墨</span><span class="brush" id="cn">一笔山河</span><div class="bar" id="cb0"><i id="cb"></i></div></div>
 <div id="nogl" hidden>这台设备的浏览器没有开启 WebGL2，画面出不来。换新版 Chrome、Edge 或 Safari 就能玩。</div>
-<script src="brush.js"></script><script src="gl.js"></script><script src="sprites.js"></script><script src="art.js"></script><script src="land.js"></script><script src="parts.js"></script><script src="skin.js"></script><script src="rig.js"></script><script src="moves.js"></script><script src="arms.js"></script><script src="moves2.js"></script><script src="fx.js"></script><script src="sfxmap.js"></script><script src="sfx.js"></script><script src="level.js"></script><script src="core.js"></script><script src="pad.js"></script><script src="boon.js"></script><script src="elem.js"></script><script src="coin.js"></script><script src="hero.js"></script><script src="arts.js"></script><script src="reel.js"></script><script src="foes.js"></script><script src="beasts.js"></script><script src="foes2.js"></script><script src="kitdata.js"></script><script src="kit.js"></script><script src="bosses.js"></script><script src="yao.js"></script><script src="xiong.js"></script><script src="kun.js"></script><script src="ju.js"></script><script src="long.js"></script><script src="liu.js"></script><script src="relic.js"></script><script src="game.js"></script>
+<script src="brush.js"></script><script src="gl.js"></script><script src="sprites.js"></script><script src="art.js"></script><script src="land.js"></script><script src="parts.js"></script><script src="skin.js"></script><script src="rig.js"></script><script src="moves.js"></script><script src="arms.js"></script><script src="moves2.js"></script><script src="fx.js"></script><script src="sfxmap.js"></script><script src="sfx.js"></script><script src="level.js"></script><script src="core.js"></script><script src="pad.js"></script><script src="boon.js"></script><script src="elem.js"></script><script src="zheng.js"></script><script src="coin.js"></script><script src="diary.js"></script><script src="hero.js"></script><script src="arts.js"></script><script src="reel.js"></script><script src="foes.js"></script><script src="beasts.js"></script><script src="foes2.js"></script><script src="kitdata.js"></script><script src="kit.js"></script><script src="bosses.js"></script><script src="yao.js"></script><script src="xiong.js"></script><script src="kun.js"></script><script src="ju.js"></script><script src="long.js"></script><script src="liu.js"></script><script src="relic.js"></script><script src="game.js"></script>
 <script>if(/[?&]fps\b/.test(location.search)){const s=document.createElement('script');s.src='fps.js';document.body.append(s)}</script>
 </body>
 </html>

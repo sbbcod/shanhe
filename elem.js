@@ -4,7 +4,7 @@ let zones=[],arcs=[],shades=[],ims=[];
 const epow=()=>QM[cw().q]*(1+.05*pm('atk'))*(1+.32*(L?L.b:0)),cxy=e=>[e.x,e.y-e.cy];
 const alive=e=>e&&!e.dead&&!e.hid&&e.st!=='spawn';
 /* harm that does not come off an edge: it begins nothing further */
-function eb(e,d,o={}){if(!alive(e))return null;const dir=o.dir??(sgn(e.x-P.x)||1),x=o.x??e.x,y=o.y??e.y-e.cy,r=e.hurt({dmg:max(1,Math.round(d*vuln(e))),dir,kx:(o.kx||0)*dir,ky:o.ky||0,lv:o.lv||0,x,y,ang:o.ang??0,launch:o.launch,stag:o.stag??.4,el:1,soft:!o.lv,fire:o.fire});if(!r||r.block)return null;run.dmg+=r.dmg;run.edmg=(run.edmg||0)+r.dmg;FX.num(x,y-e.r*.6,r.dmg,dir,0,o.nc);return r}
+function eb(e,d,o={}){if(!alive(e))return null;const dir=o.dir??(sgn(e.x-P.x)||1),x=o.x??e.x,y=o.y??e.y-e.cy,r=e.hurt({dmg:max(1,Math.round(d*vuln(e))),dir,kx:(o.kx||0)*dir,ky:o.ky||0,lv:o.lv||0,x,y,ang:o.ang??0,launch:o.launch,stag:o.stag??.4,el:1,soft:!o.lv,fire:o.fire});if(!r||r.block)return null;run.dmg+=r.dmg;run.edmg=(run.edmg||0)+r.dmg;if(!o.mute)FX.num(x,y-e.r*.6,r.dmg,dir,0,o.nc);return r}
 const vuln=e=>1+(e.soak>0&&bl('m1')?.01*bv('m1'):0)+((e.frost>0||e.frz>0||e.chl>0)&&bl('i6')?.01*bv('i6'):0);
 /* everyone whose body lies within r of a point */
 const around=(x,y,r,fn)=>{for(const e of foes.slice()){if(!alive(e))continue;for(const p of e.parts())if(Math.hypot(p[0]-x,p[1]-y)<r+p[2]){fn(e,p);break}}};
@@ -13,7 +13,7 @@ const nearest=(x,y,r,ok)=>{let b=null,m=r;for(const e of foes){if(!alive(e)||ok&
 function soak(e,t=4.5){if(!alive(e))return;if(e.burn>0){e.soak=t;return blaze(e)}e.soak=max(e.soak,t)}
 function ignite(e,t=2.6){if(!alive(e))return;if(e.soak>0)return blaze(e);if(e.frz>0||e.frost>=1)return steam(e);e.burn=max(e.burn,t+(bl('f7')?1:0))}
 function chill(e,n){if(!(n>0)||!alive(e))return;if(e.burn>0){steam(e);return}if(e.frz>0)return;e.frost=(e.frost||0)+n;e.fct=3.4;if(e.frost>=3)freeze(e);else SND.play('ice',.18,1.5,pan(e.x))}
-function freeze(e,t=1.7){e.frost=0;const[x,y]=cxy(e);SND.play('ice',.8,1,pan(e.x),.15);iceFx(x,y,e.r/22);if(e.B.boss||e.B.mini||e.k==='ox'){e.chl=2.8;e.po+=e.pm*.07;FX.say(x,y-e.cy-20,'滞',6,1);return}e.frz=t*(e.el?.65:1);if(e.act){e.act=null;e.tr&&e.tr.end&&e.tr.end()}if(e.F){e.F.draw=0;e.F.gl=0}if(e.st==='hurt')e.st='idle';FX.say(x,y-e.cy-14,'冻',6,.9)}
+function freeze(e,t=1.7,rock=0){e.frost=0;e.rock=rock;const[x,y]=cxy(e);if(!rock){SND.play('ice',.8,1,pan(e.x),.15);iceFx(x,y,e.r/22)}if(e.B.boss||e.B.mini||e.k==='ox'){e.chl=2.8;e.po+=e.pm*.07;FX.say(x,y-e.cy-20,'滞',6,1);return}e.frz=t*(e.el?.65:1);if(e.act){e.act=null;e.tr&&e.tr.end&&e.tr.end()}if(e.F){e.F.draw=0;e.F.gl=0}if(e.st==='hurt')e.st='idle';FX.say(x,y-e.cy-14,rock?'定':'冻',rock?0:6,rock?1.2:.9)}
 /* ---- six meetings ---- */
 const met_=()=>run.nrx=(run.nrx||0)+1;
 const once=e=>{if((e.rcd||0)>T)return false;e.rcd=T+.55;return true};
@@ -22,7 +22,7 @@ function blaze(e,n=0){if(!once(e))return;met_();const[x,y]=cxy(e),w=bl('xfm'),R_
 /* frost meets fire */
 function steam(e){if(!once(e))return;met_();const[x,y]=cxy(e),k=bl('xfi')?3:1;e.frz=0;e.frost=0;e.chl=0;e.burn=0;FX.say(x,y-e.cy-16,'蒸腾',6,1);SND.play('fire',.7,1.6,pan(x));for(let i=0;i<16;i++)FX.add({s:'puff'+(i%3),x:x+rnd(-20,20),y:y+rnd(-20,20),vx:rnd(-190,190),vy:-rnd(20,220),dr:2.4,l:rnd(.5,1),k0:.25,k1:rnd(.7,1.3),a:.8,c:C_PAPER,r:rnd(0,6),vr:rnd(-1,1),z:1});around(x,y,96,(q,p)=>{eb(q,20*k*epow(),{lv:k>1?1:0,kx:120,ky:-140,x:p[0],y:p[1],nc:6,stag:k>1?3:1})})}
 /* a frozen body struck hard */
-function shatter(e,d,o){met_();const[x,y]=cxy(e);e.frz=0;e.frost=0;FX.say(x,y-e.cy-16,'碎冰',6,1.1);iceFx(x,y,e.r/16,1);SND.play('ice',1,.72,pan(x),.35);SND.play('cut',.5,1.3,pan(x));shove(o.dir*.6,0,2);if(bl('i2'))around(x,y,130,(q,p)=>{if(q===e)return;eb(q,d*.42,{x:p[0],y:p[1],nc:6});chill(q,1)})}
+function shatter(e,d,o){met_();const[x,y]=cxy(e);const rk=e.rock;e.frz=0;e.frost=0;e.rock=0;FX.say(x,y-e.cy-16,rk?'碎石':'碎冰',rk?0:6,1.1);(rk?rockFx:iceFx)(x,y,e.r/16,1);SND.play(rk?'boom':'ice',rk?.6:1,rk?1.3:.72,pan(x),.35);SND.play('cut',.5,1.3,pan(x));shove(o.dir*.6,0,2);if(bl('i2'))around(x,y,130,(q,p)=>{if(q===e)return;eb(q,d*.42,{x:p[0],y:p[1],nc:6});chill(q,1)})}
 /* thunder walks from body to body, further where it is wet */
 function zap(e,d,n=2,x0,y0){if(!alive(e))return;const hit=new Set();let px=x0??P.x+P.f*34,py=y0??P.y-60,q=e,g=0;d*=bl('z6')?1.3:1;n+=bv('z6');SND.play('zap',.9,1,pan(e.x));while(q&&n-->0&&g++<12){hit.add(q);const[cx,cy]=cxy(q);arcs.push({x0:px,y0:py,x1:cx,y1:cy,t:-.03*(g-1),l:.22,s:Math.random()*999|0});FX.add({s:'star',x:cx,y:cy,k0:.2,k1:.55,l:.12,c:HX('#e6d4ff'),r:rnd(0,3),z:2});const w=q.soak>0,b=q.burn>0,k=q;eb(q,d*(w?1.7:1),{nc:7,stag:w?1.4:.6});if(w){n++;met_();FX.say(cx,cy-k.cy-14,'导雷',7,.8);if(alive(k)&&!k.B.boss&&!k.el&&k.gr&&k.st!=='air'&&k.frz<=0){k.act=null;k.set('hurt',.5);k.rc=0;k.rk=.8}}if(b&&alive(k))overload(k);px=cx;py=cy;q=nearest(cx,cy,240+(w?80:0),a=>!hit.has(a))}}
 function overload(e){if(!once(e))return;met_();const[x,y]=cxy(e);e.burn=0;FX.say(x,y-e.cy-16,'过载',5,1);boomFx(x,y,.8,'z');SND.play('boom',.6,1.25,pan(x),.2);around(x,y,96,(q,p)=>eb(q,19*epow(),{lv:1,kx:120,ky:-420,launch:1,x:p[0],y:p[1],dir:sgn(q.x-x)||1,nc:7,stag:1.8}))}
@@ -48,15 +48,15 @@ function zoneDraw(){for(const z of zones){if(z.t<0)continue;const a=min(1,z.t*7)
 /* jagged light between two points */
 function arcDraw(){for(const b of arcs){if(b.t<0)continue;const u=b.t/b.l,dx=b.x1-b.x0,dy=b.y1-b.y0,L_=Math.hypot(dx,dy)||1,n=max(3,L_/26|0);for(const[wd,c]of b.rope===1?[[2.6,C_INK]]:b.rope?[[2.4,HX('#1f6f66')],[1,HX('#bff0e2')]]:[[3.6,HX('#3a1f5c')],[1.7,HX('#efe2ff')]]){seed(b.s+(u*3|0));let X=b.x0,Y=b.y0;for(let i=1;i<=n;i++){const k=i/n,o=i===n?0:rr(-15,15)*(b.rope?.25:1),x=b.x0+dx*k-dy/L_*o,y=b.y0+dy*k+dx/L_*o;GL.putr(FXS.line,(X+x)/2,(Y+y)/2,Math.atan2(y-Y,x-X),Math.hypot(x-X,y-Y)/96,wd*(1-u*.8),1-u*.7,c);X=x;Y=y}}}}
 /* what clings to a body, drawn over it */
-function clingDraw(e){const[x,y]=cxy(e),k=e.r/22;if(e.frz>0){const a=min(1,e.frz*5)*.62;for(let i=0;i<6;i++){const q=i/6*TAU+e.hx;GL.putr(FXS.shard,x+cos(q)*e.r*.62,y+e.cy*.55-i%3*e.cy*.52,-PI/2+cos(q)*.42,.62*k,.80*k,a,HX(i%2?'#bfeaff':'#8fd0ee'))}GL.putr(FXS.glow,x,y,0,1.2*k,1.7*k,.35,HX('#9fe0ff'),0x60000000)}
+function clingDraw(e){const[x,y]=cxy(e),k=e.r/22;if(e.frz>0){const a=min(1,e.frz*5)*.62;for(let i=0;i<6;i++){const q=i/6*TAU+e.hx;GL.putr(FXS.shard,x+cos(q)*e.r*.62,y+e.cy*.55-i%3*e.cy*.52,-PI/2+cos(q)*.42,.62*k,.80*k,a,HX(e.rock?i%2?'#5a5660':'#26222a':i%2?'#bfeaff':'#8fd0ee'))}if(!e.rock)GL.putr(FXS.glow,x,y,0,1.2*k,1.7*k,.35,HX('#9fe0ff'),0x60000000)}
  if(e.mk>0)for(let i=0;i<e.mk;i++)GL.putr(FXS.sealD,x+(i-(e.mk-1)/2)*23,y-e.cy-(e.B.hum?22:14)*e.sc-10,sin(e.hx+i)*.14,.20,.20,1,HX('#b8261c'))}
 /* once a step for every body: what clings, fades; returns how fast time runs for it */
-function clingStep(e,h){let r=1;if(e.soak>0){e.soak-=h;r*=.74;if(Math.random()<h*9*(e.r/22))FX.add({s:'drop',x:e.x+rnd(-e.r,e.r)*.8,y:e.y-rnd(4,e.cy*1.7),vy:rnd(10,50),g:700,l:rnd(.3,.5),k0:rnd(.12,.26),vel:1,ink:1,z:1});if(bl('xzm')){e.xz=(e.xz??.5)-h;if(e.xz<0){e.xz=1;thunder(e.x,e.y,15*epow());if(e.dead)return 0}}}
+function clingStep(e,h){let r=1;zStep(e,h);if(e.soak>0){e.soak-=h;r*=.74;if(Math.random()<h*9*(e.r/22))FX.add({s:'drop',x:e.x+rnd(-e.r,e.r)*.8,y:e.y-rnd(4,e.cy*1.7),vy:rnd(10,50),g:700,l:rnd(.3,.5),k0:rnd(.12,.26),vel:1,ink:1,z:1});if(bl('xzm')){e.xz=(e.xz??.5)-h;if(e.xz<0){e.xz=1;thunder(e.x,e.y,15*epow());if(e.dead)return 0}}}
  if(e.frost>0){r*=1-.10*e.frost;if((e.fct-=h)<0)e.frost=0}if(e.chl>0){e.chl-=h;r*=.68}
  if(e.burn>0){e.burn-=h;e.bt=(e.bt||0)-h;if(Math.random()<h*26)FX.add({s:'flame'+(rnd(0,2)|0),x:e.x+rnd(-14,14)*e.r/22,y:e.y-rnd(10,e.cy*1.6),vy:-rnd(40,120),k0:rnd(.24,.44),k1:.05,l:rnd(.25,.45),c:HX(any(['#ff6a2a','#ffb03a'])),ad:0x90000000,z:1});if(e.bt<=0){e.bt=.4;eb(e,4.4*epow()*(1+.01*bv('f7')),{nc:5,fire:1,stag:0});if(e.dead)return 0}}
  return r}
 /* how a body is coloured by it */
-const tintOf=e=>e.frz>0?[.52,.86,1.0]:e.soak>0?[.55,.60,.68]:e.frost>0||e.chl>0?[1-.13*(e.frost||2),1-.03*(e.frost||2),1]:null;
+const tintOf=e=>e.frz>0?e.rock?[.40,.39,.44]:[.52,.86,1.0]:e.soak>0?[.55,.60,.68]:e.frost>0||e.chl>0?[1-.13*(e.frost||2),1-.03*(e.frost||2),1]:null;
 /* ---- what a blow sets off ---- */
 function procs(e,d,A,q){const{o,x,y,lv,fin,crit}=q,pc=o.pc??1,R=()=>Math.random(),ok=alive(e);
  run.hn=(run.hn||0)+pc;
