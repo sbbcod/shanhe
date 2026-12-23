@@ -2,7 +2,7 @@
 /* ---- shared state, footing, camera, and the clock that bends when a blow lands ---- */
 const $=i=>document.getElementById(i);let calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let W=1,H=1,D=1,Z=1,Z0=1,zm=1,st='menu',L=null,P=null,run=null,T=0,RT_=0,foes=[],shots=[],orbs=[],debris=[],lock=null,boss=null,near=null,slow=1,slowT=0,slowV=1,bossDead=0,cine=null,combo=0,comboT=0,comboK=0,best=0,pen=null,word=null,hintT=0;
-let touch=matchMedia('(pointer:coarse)').matches;const touchy=()=>touch;
+let touch=matchMedia('(pointer:coarse)').matches;
 const I={l:0,r:0,d:0,u:0,jmp:0,atk:0,hold:0,roll:0,act:0,drk:0,ut:9,grd:0,gp:0,sp:0,sw:0,rg:0,jh:0};
 const PST={impact:0,flash:0,zoom:0,zx:0,zy:0,hurt:0,ink:0};
 /* time: the slowest request wins and lets go by itself */
@@ -50,14 +50,14 @@ let save={soul:0,p:{},best:0,win:0,tier:0,df:0,seen:{}};try{save={...save,...JSO
 if(typeof save.calm==='boolean')calm=save.calm;
 /* what the hand feels through a pad: [low motor, high motor, how long]. A light touch never cuts a heavy one short, and a pad lying on the table stays still */
 const RMB={hit0:[.08,.42,50],hit1:[.35,.55,80],hit2:[.75,.65,130],hit3:[1,.9,210],kill:[.6,1,150],hurt:[.85,.45,220],guard:[.30,.25,70],parry:[.20,1,110],crack:[1,.7,300],fall:[1,.6,520]},RM={use:-1e9,end:0,w:0};
-function rumble(k){const q=RMB[k],t=performance.now();if(!q||save.rmb===false||t-RM.use>8000||run&&run.demo)return;const w=q[0]+q[1];if(t<RM.end&&w<RM.w)return;try{for(const g of navigator.getGamepads?.()||[])if(g&&g.connected&&g.vibrationActuator&&g.vibrationActuator.playEffect){RM.end=t+q[2];RM.w=w;const r=g.vibrationActuator.playEffect('dual-rumble',{startDelay:0,duration:q[2],strongMagnitude:q[0],weakMagnitude:q[1]});if(r&&r.catch)r.catch(()=>{});return}}catch(e){}}
+function rumble(k){const q=RMB[k],t=performance.now();if(!q||save.rmb===false||t-RM.use>8000||run&&run.demo)return;const w=q[0]+q[1];if(t<RM.end&&w<RM.w)return;try{for(const g of navigator.getGamepads?.()||[])if(g&&g.connected&&(padI<0||g.index===padI)&&g.vibrationActuator&&g.vibrationActuator.playEffect){RM.end=t+q[2];RM.w=w;const r=g.vibrationActuator.playEffect('dual-rumble',{startDelay:0,duration:q[2],strongMagnitude:q[0],weakMagnitude:q[1]});if(r&&r.catch)r.catch(()=>{});return}}catch(e){}}
 const df=()=>DIFF[run&&run.df||0],cw=()=>run.ws[run.si],af=k=>{const w=cw();return w&&w.af.includes(k)?1:0};
 const bl=k=>run.b[k]||0,bv=k=>{const l=run.b[k];if(!l)return 0;const v=BN[k].v;return v?v[0]+v[1]*(l-1):1};
 const maxHp=()=>100+12*pm('hp')+bv('w1'),maxInk=()=>100+bv('m7')+30*bl('w3'),maxPg=()=>100*(1+.01*bv('j3')+(rl('general')?.5:0));
 /* everything that makes a blow heavier, in one place */
 const power=()=>(run.dojo?run.dojo.k:1)*WPN[run.w].dm*QM[cw().q]*(1+.05*pm('atk'))*(1+min(.2,combo*.006)+.01*bv('k5')*min(8,combo/10|0)+(P.flow>0?.01*bv('k2'):0)+(P.sww>0?.01*bv('k4'):0)+(af('lin')&&run.hp<maxHp()*.4?.35:0)+(P.gr?0:.01*bv('k7')+(rl('hu')?.35:0))+(rl('xing')&&run.hp<maxHp()*.5?.35:0)+(P.rg>0?.18:0));
 const aspd=()=>1+.01*bv('k1')+.12*af('ji')+(P.rg>0?.25:0);
-const say=(s,d,big)=>word={s,d,t:0,big},tip=(s,d=3)=>{const e=$('tip');if(e.dataset.s!==s){e.dataset.s=s;e.replaceChildren(...s.split(/(Shift|\b[A-Z]\b)/).map(t=>/^(Shift|[A-Z])$/.test(t)?Object.assign(document.createElement('kbd'),{textContent:t}):t))}e.classList.add('on');hintT=d};
+const say=(s,d,big)=>word={s,d,t:0,big},tip=(s,d=3)=>{const e=$('tip');if(e.dataset.s!==s){e.dataset.s=s;e.replaceChildren(...clauses(s,/[^，。：]+[，。：]?/g))}e.classList.add('on');hintT=d};
 const bloom=(x,y,r,l=1.1)=>L.blooms.push({x,y,r,t:0,l});
 /* a run of blows has its own names */
 const RANK=[[6,'起势'],[14,'行云'],[26,'流水'],[42,'入神'],[66,'画圣']];

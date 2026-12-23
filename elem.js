@@ -81,4 +81,4 @@ function procs(e,d,A,q){const{o,x,y,lv,fin,crit}=q,pc=o.pc??1,R=()=>Math.random(
 /* the ground passes a blow on to all who stand near */
 function slamHit(x,y,s,d,o={}){slamFx(x,y,s*.8);SND.play('quake',.5,1.1,pan(x),.3);shove(0,1,1);around(x,y-34,118*s,(q,p)=>eb(q,d,{lv:o.lv||1,kx:130,ky:-330,launch:o.up,x:p[0],y:p[1],dir:sgn(q.x-x)||1,stag:2}))}
 /* ---- rage ---- */
-function rage(n){if(P.rg>0||P.dead)return;const r=run.rage;run.rage=min(100,r+n*(1+.3*af('ju')+(bl('k6')?.25:0)+(rl('dragon')?.6:0)));if(r<100&&run.rage>=100){SND.play('gong',.7);FX.ring(P.x,P.y-50,160,16,.4);P.F.flash=.7;FX.say(P.x,P.y-128,'狂',1,1.3);if(!save.seen.rg)tip(touchy()?'狂意满了：点「狂」':'狂意满了：按 R 进入狂草',4)}}
+function rage(n){if(P.rg>0||P.dead)return;const r=run.rage;run.rage=min(100,r+n*(1+.3*af('ju')+(bl('k6')?.25:0)+(rl('dragon')?.6:0)));if(r<100&&run.rage>=100){SND.play('gong',.7);FX.ring(P.x,P.y-50,160,16,.4);P.F.flash=.7;FX.say(P.x,P.y-128,'狂',1,1.3);if(!save.seen.rg)tip(by('狂意满了：按 R 进入狂草','狂意满了：点「狂」','狂意满了：按下左摇杆，进入狂草'),4)}}
