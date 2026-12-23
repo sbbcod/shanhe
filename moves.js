@@ -24,6 +24,11 @@ MO.drink=anim(.62,[[0,{}],[.14,{cP:-4,hP:-2,nP:-26,lx:12,ly:13,lz:-1,cY:26,y:42}
 MO.pick=anim(.36,[[0,{}],[.12,{y:30,hP:22,cP:40,lx:20,ly:-20,cY:22,nP:10},'o'],[.36,'guard']]);
 MO.wall=anim(.2,[[0,{y:42,x:-4,hP:-4,cP:2,cY:18,hY:12,nY:10,nP:-24,lx:17,ly:17,lz:-6,px:9,py:14,pp:24,qx:11,qy:32,qp:24,aa:-108,wr:-60,ar:22}]]);
 MO.climb=anim(.26,[[0,{y:42,x:-3,cP:6,hP:2,nP:-16,lx:15,ly:24,lz:-7,px:-2,py:2,pp:40,qx:10,qy:18,qp:26,aa:-108,wr:-60,ar:22}],[.12,{y:36,x:3,cP:44,hP:30,lx:16,ly:-14,qx:14,qy:22,px:-14,py:4,pp:62},'io'],[.26,{y:32,cP:26,hP:14,qx:14,qy:0,qp:0,px:-12,py:0,pp:24}]]);
+/* caught by one hand under a lip: the weight arrives, the legs swing through and back, then up and a knee over */
+MO.hang=anim(.46,[[0,{y:43,x:-1,hY:22,cY:26,nY:22,hP:-4,cP:-6,nP:-26,gw:0,lx:13,ly:25,lz:-6,px:-14,py:10,pp:40,qx:-2,qy:16,qp:44,aa:-122,ar:21,wr:-44,wt:-18}],
+ [.07,{y:45,hP:-12,cP:-10,px:4,py:1,pp:26,qx:13,qy:6,qp:24,aa:-104,wr:-58},'o'],[.16,{y:45,hP:3,cP:2,nP:-30,px:-11,py:1,pp:44,qx:0,qy:7,qp:46,aa:-124,wr:-40},'io'],
+ [.27,{y:40,x:2,hP:20,cP:36,nP:-30,px:-13,py:5,pp:62,qx:15,qy:29,qp:22,aa:-52,ar:22,wr:-74},'io'],[.36,{y:33,x:3,hP:28,cP:46,nP:-26,px:-15,py:12,pp:66,qx:15,qy:2,qp:0,aa:-70,wr:-70},'io'],
+ [.46,{y:34,x:0,cP:24,hP:12,nP:-8,px:-12,py:0,pp:22,qx:14,qy:0,qp:0,aa:-70,wr:-78,lx:15,ly:-9}]]);
 MO.dead=anim(1.1,[[0,{x:-8,y:37,hP:-14,cP:-24,nP:-28,lx:18,ly:12,aa:10,wr:-110,ar:24}],[.30,{x:-2,y:21,hP:4,cP:14,nP:26,px:-22,pp:70,qx:-12,qp:70,qz:-8,lx:12,ly:-20,aa:-70,wr:-40},'io'],[.55,{cP:24,nP:36}],[.92,{rot:80,vx:-6,vy:-18,y:23,cP:8,nP:10,lx:20,ly:10,aa:62,wr:16,ar:25,px:-10,pp:20,qx:-4,qp:10},'i'],[1.1,{rot:84}]]);
 /* back to guard: from the front the brush comes round the near side, never through the ground; from behind it simply drops */
 MO.backF=anim(.34,[[0,{}],[.13,{y:38,cP:14,hP:6,cY:46,aa:-52,ar:22,wr:-44,wt:-78,ay:-4,gw:0,px:-14,py:0,pp:6,qx:16,qy:0,qp:0,rot:0,spin:0},'io'],[.34,'guard','o']]);

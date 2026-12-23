@@ -89,7 +89,10 @@ class Figure{
   J.haR[0]=J.chest[0]+P[px.ax]+A[0]*ar;J.haR[1]=J.chest[1]+P[px.ay]+A[1]*ar;J.haR[2]=J.chest[2]+P[px.az]+A[2]*ar;ik(J.shR,J.haR,14,14,-.55-.3*C.F[0],-.75,.55,J.elR,1.1);
   // a weapon at rest lies on the ground, never through it
   this.lw=lp(this.lw??1,this.lift??1,.22);if(this.lw>.02&&abs(P[px.rot])<24){const sp=P[px.spin]*DG,sn=sin(sp),cs=cos(sp),l=(this.wp==='brush'?PENS[this.pen].b+PENS[this.pen].L:this.wl||94),ha=J.haR,zz=(ha[0]-hx)*sn+(ha[2]-hz)*cs+hz;for(let i=0;i<2;i++){const bot=ha[1]+W[1]*l-(zz+(W[0]*sn+W[2]*cs)*l)*.24+1-(this.wg||0);if(bot<0){const y=min(.98,W[1]-bot/l*this.lw),m=Math.hypot(W[0],W[2])||1,q=Math.sqrt(max(0,1-y*y))/m;W[0]*=q;W[2]*=q;W[1]=y}}}
-  const gw=P[px.gw],gg=P[px.g];for(let c=0;c<3;c++)J.haL[c]=lp(J.chest[c]+[P[px.lx],P[px.ly],P[px.lz]][c],J.haR[c]+W[c]*gg,gw);ik(J.shL,J.haL,14,14,-.45,-.8,-.55,J.elL,1.1);
+  const gw=P[px.gw],gg=P[px.g];for(let c=0;c<3;c++)J.haL[c]=lp(J.chest[c]+[P[px.lx],P[px.ly],P[px.lz]][c],J.haR[c]+W[c]*gg,gw);
+  // a hand that has hold of something stays on it, whatever the body does: F.grip = {x,y,z,k} in the world
+  if(this.grip&&this.grip.k>0){const G=this.grip,sq=P[px.sq],vx=hx+P[px.vx],vy=hy+P[px.vy],ro=P[px.rot]*DG,cr=cos(ro),sr=sin(ro),b=(G.x-this.x)/(this.f*this.sc*(1-sq*.45))-vx,q=(this.y-G.y)/(this.sc*(1+sq))-vy;J.haL[0]=lp(J.haL[0],b*cr-q*sr+vx,G.k);J.haL[1]=lp(J.haL[1],b*sr+q*cr+vy,G.k);J.haL[2]=lp(J.haL[2],G.z,G.k)}
+  ik(J.shL,J.haL,14,14,-.45,-.8,-.55,J.elL,1.1);
   const la=P[px.la]*DG,lt=P[px.lt]*DG,L=[cos(la),sin(la)*cos(lt),sin(la)*sin(lt)];
   // feet: the ball is what touches; the ankle rides above and behind it
   const fy=P[px.hY]*.55*DG,fc=cos(fy),fs=sin(fy);const foot=(X,Y,Z,pp,ba,an,hi,kn,F,U,sg)=>{const p=pp*DG,cp=cos(p),sp=sin(p);F[0]=fc*cp;F[1]=-sp;F[2]=fs*cp;U[0]=fc*sp;U[1]=cp;U[2]=fs*sp;ba[0]=X;ba[1]=Y;ba[2]=Z;an[0]=X-F[0]*6.5+U[0]*5.2;an[1]=Y-F[1]*6.5+U[1]*5.2;an[2]=Z-F[2]*6.5+U[2]*5.2;const ax=an[0],ay=an[1],az=an[2];ik(hi,an,21,21.5,cos(P[px.hY]*DG),.16,sin(P[px.hY]*DG)+sg*.22,kn,1.07);ba[0]+=an[0]-ax;ba[1]+=an[1]-ay;ba[2]+=an[2]-az};
