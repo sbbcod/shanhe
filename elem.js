@@ -5,9 +5,11 @@ const epow=()=>QM[cw().q]*(1+.05*pm('atk'))*(1+.32*(L?L.b:0)),cxy=e=>[e.x,e.y-e.
 const alive=e=>e&&!e.dead&&!e.hid&&e.st!=='spawn';
 /* harm that does not come off an edge: it begins nothing further */
 function eb(e,d,o={}){if(!alive(e))return null;const dir=o.dir??(sgn(e.x-P.x)||1),x=o.x??e.x,y=o.y??e.y-e.cy,r=e.hurt({dmg:max(1,Math.round(d*vuln(e))),dir,kx:(o.kx||0)*dir,ky:o.ky||0,lv:o.lv||0,x,y,ang:o.ang??0,launch:o.launch,stag:o.stag??.4,el:1,soft:!o.lv,fire:o.fire});if(!r||r.block)return null;run.dmg+=r.dmg;run.edmg=(run.edmg||0)+r.dmg;if(!o.mute)FX.num(x,y-e.r*.6,r.dmg,dir,0,o.nc);return r}
-const vuln=e=>1+(e.soak>0&&bl('m1')?.01*bv('m1'):0)+((e.frost>0||e.frz>0||e.chl>0)&&bl('i6')?.01*bv('i6'):0);
+const vuln=e=>1+(e.B&&!e.B.boss&&!e.B.mini&&knows()?.12:0)+(e.soak>0&&bl('m1')?.01*bv('m1'):0)+((e.frost>0||e.frz>0||e.chl>0)&&bl('i6')?.01*bv('i6'):0);
 /* everyone whose body lies within r of a point */
 const around=(x,y,r,fn)=>{for(const e of foes.slice()){if(!alive(e))continue;for(const p of e.parts())if(Math.hypot(p[0]-x,p[1]-y)<r+p[2]){fn(e,p);break}}};
+/* solid rock between two places: no reaching through a floor to the next one */
+const thru_=(x0,y0,x1,y1)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/20);for(let i=1;i<n;i++)if(inRock(lp(x0,x1,i/n),lp(y0,y1,i/n)))return true;return false};
 const nearest=(x,y,r,ok)=>{let b=null,m=r;for(const e of foes){if(!alive(e)||ok&&!ok(e))continue;const d=Math.hypot(e.x-x,(e.y-e.cy-y)*1.2)-(e.B.big?e.r*.5:0);if(d<m){m=d;b=e}}return b};
 /* ---- four marks ---- */
 function soak(e,t=4.5){if(!alive(e))return;if(e.burn>0){e.soak=t;return blaze(e)}e.soak=max(e.soak,t)}

@@ -1,9 +1,10 @@
 'use strict';
 /* ---- cloth, leather, straw and steel, painted once into a single sheet that every figure wears ---- */
-const SK_=2048,UVS={};
-const uvr=(n,x,y,w,h,p=3)=>UVS[n]=[(x+p)/SK_,(y+p)/SK_,(x+w-p)/SK_,(y+h-p)/SK_];
-function paintSkins(){
-const cv=document.createElement('canvas');cv.width=cv.height=SK_;const c=cv.getContext('2d');
+const SK_=2048,SKH_=2816,UVS={};
+const uvr=(n,x,y,w,h,p=3)=>UVS[n]=[(x+p)/SK_,(y+p)/SKH_,(x+w-p)/SK_,(y+h-p)/SKH_];
+/* the last three rows belong to the nine countries' own (skin3.js). lite: without them */
+function paintSkins(lite){
+const cv=document.createElement('canvas');cv.width=SK_;cv.height=SKH_;const c=cv.getContext('2d');
 const cell=(n,x,y,w,h,fn,p)=>{if(n)uvr(n,x,y,w,h,p);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.translate(x,y);fn(w,h);c.restore()};
 const grad=(x0,y0,x1,y1,st)=>{const g=c.createLinearGradient(x0,y0,x1,y1);st.forEach(([k,q])=>g.addColorStop(k,q));return g};
 const weave=(w,h,a=.07)=>{c.fillStyle=`rgba(0,0,0,${a})`;for(let y=0;y<h;y+=3)c.fillRect(0,y,w,1);c.fillStyle=`rgba(255,240,220,${a*.7})`;for(let x=0;x<w;x+=3)c.fillRect(x,0,1,h)};
@@ -100,9 +101,9 @@ cell('tailw',1152,1600,64,192,(w,h)=>{c.fillStyle=grad(0,0,0,h,[[0,'#d9cfc8'],[.
 /* a body that is its own face: eyes where the nipples were, a mouth at the navel */
 cell('xing',1440,1536,224,256,(w,h)=>{c.fillStyle=grad(0,0,w,0,[[0,'#6d3a24'],[.25,'#a8623a'],[.5,'#c98250'],[.75,'#a8623a'],[1,'#6d3a24']]);c.fillRect(0,0,w,h);mottle(w,h,60,['#d99a66','#7a4028','#b87048'],.22,8,30);const L_=(p,q,col,a=.85)=>stroke(c,p,q,col,a,{seed:3,pr:k=>.4+sin(PI*k)});L_([[w*.5,8],[w*.5,60],[w*.5,h*.46]],5,'#5a2c1a',.6);for(const s of[-1,1]){L_([[w*.5+s*8,h*.44],[w*.5+s*46,h*.47],[w*.5+s*84,h*.36]],7,'#5a2c1a',.6);L_([[w*.5+s*40,h*.84],[w*.5+s*56,h*.88],[w*.5+s*66,h*.97]],5,'#5a2c1a',.5);const x=w*.5+s*41,y=h*.27;c.save();c.translate(x,y);c.rotate(s*-.10);c.fillStyle='#2a1310';c.beginPath();c.ellipse(0,2,33,21,0,0,7);c.fill();c.fillStyle='#fbeed2';c.beginPath();c.moveTo(-29,2);c.quadraticCurveTo(0,-23,29,2);c.quadraticCurveTo(0,20,-29,2);c.fill();c.fillStyle='#d8301a';c.beginPath();c.arc(-s*4,0,11.5,0,7);c.fill();c.fillStyle='#120a0a';c.beginPath();c.arc(-s*4,0,5.4,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(-s*4-3,-4,2.6,0,7);c.fill();c.restore();stroke(c,[[x-s*32,y-15],[x,y-33],[x+s*34,y-27]],15,'#1a0f0e',1,{seed:s+4,pr:k=>.5+sin(PI*k)*.8})}
  c.fillStyle='#2a0c0c';c.beginPath();c.moveTo(w*.20,h*.540);c.quadraticCurveTo(w*.5,h*.470,w*.80,h*.540);c.quadraticCurveTo(w*.74,h*.750,w*.5,h*.760);c.quadraticCurveTo(w*.26,h*.750,w*.20,h*.540);c.fill();c.fillStyle='#8f1c14';c.beginPath();c.ellipse(w*.5,h*.700,w*.16,h*.045,0,0,7);c.fill();c.fillStyle='#fbeed2';for(let i=0;i<8;i++){const x=w*(.25+i*.066),q=i===1||i===5?20:11;c.beginPath();c.moveTo(x,h*.522);c.lineTo(x+7,h*.522+q);c.lineTo(x+14,h*.522);c.fill();if(i>0&&i<7){c.beginPath();c.moveTo(x,h*.743);c.lineTo(x+7,h*.743-(i===2||i===5?19:10));c.lineTo(x+14,h*.743);c.fill()}}stroke(c,[[w*.18,h*.540],[w*.5,h*.465],[w*.82,h*.540]],6,'#1a0f0e',1,{seed:9,pr:()=>1})});
-UVS.xskin=[(1440+4)/SK_,(1536+190)/SK_,(1440+40)/SK_,(1536+250)/SK_];
+UVS.xskin=[(1440+4)/SK_,(1536+190)/SKH_,(1440+40)/SK_,(1536+250)/SKH_];
 cell('bare',1664,1664,192,128,(w,h)=>{c.fillStyle=grad(0,0,w,0,[[0,'#7d4429'],[.5,'#c47d4c'],[1,'#7d4429']]);c.fillRect(0,0,w,h);mottle(w,h,30,['#d99a66','#7a4028'],.25,6,22);for(let i=0;i<5;i++)stroke(c,[[rr(0,w),rr(0,h*.4)],[rr(0,w),rr(h*.6,h)]],rr(2,5),'#5a2c1a',.35,{seed:i,pr:k=>sin(PI*k)});c.fillStyle='#8a6a2a';c.fillRect(0,h*.72,w,h*.13);c.fillStyle='#e0b85a';c.fillRect(0,h*.74,w,3);c.fillRect(0,h*.82,w,3)});
 cell('plume',1856,1664,192,128,(w,h)=>{c.fillStyle=grad(0,0,0,h,[[0,'#2a1c1c'],[.55,'#5a3420'],[1,'#c98238']]);c.fillRect(0,0,w,h);for(let i=0;i<70;i++){const x=rr(0,w);stroke(c,[[x,-6],[x+rr(-8,8),h*.5],[x+rr(-14,14),h+6]],rr(1.4,4.5),['#120d10','#7a4a24','#e0a050'][R()*3|0],rr(.3,.7),{seed:i,pr:k=>.7+.4*sin(k*9)})}c.strokeStyle='#f0d9a0';c.lineWidth=3;c.beginPath();c.moveTo(w*.5,0);c.lineTo(w*.5,h);c.stroke()});
 cell('robe',1536,1792,256,256,(w,h)=>{c.fillStyle=grad(0,0,0,h,[[0,'#1d1a2a'],[.6,'#2e2944'],[1,'#3f3560']]);c.fillRect(0,0,w,h);folds(w,h,16,.24);weave(w,h,.08);for(let i=0;i<8;i++)cloud(26+(i%3)*96,40+(i/3|0)*84,.8,'rgba(150,120,205,.45)',2.6);c.fillStyle='#b9a4e0';c.fillRect(0,h-20,w,5);c.fillStyle='#0f0d16';c.fillRect(0,h-13,w,13)});
 cell(0,1792,1792,256,256,(w,h)=>{c.fillStyle='#4a1420';c.fillRect(0,0,w,h);weave(w,h,.09);folds(w,h,12,.26)});
-return cv}
+if(!lite)skins3(c,{cell,grad,weave,folds,mottle,cloud,fret});return cv}

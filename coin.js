@@ -11,7 +11,7 @@ const MKT={
  next(m){for(const k of GK){const g=GOODS[k].b,q=m[k],z=(Math.random()+Math.random()+Math.random()-1.5)*.95;q.nx=Math.round(cl(q.p*Math.exp(z+(Math.log(g)-Math.log(q.p))*.35),g*.3,g*2.8))}const k=GK.slice().sort((a,b)=>abs(Math.log(m[b].nx/m[b].p))-abs(Math.log(m[a].nx/m[a].p)))[0],up=m[k].nx>m[k].p;m.say={k,up:Math.random()<.78?up:!up}},
  step(m){for(const k of GK){const q=m[k];q.p=q.nx;q.h.push(q.p);if(q.h.length>12)q.h.shift()}MKT.next(m)},
  bag:()=>GK.reduce((a,k)=>a+(run.goods[k]||0),0),sell:p=>max(1,Math.round(p*.94)),
- rumour(){const s=run.mk.say,w=run.lvl<2?BIOME[run.lvl+(st==='hub'||L&&L.shop&&L.shop.met>1?1:0)]:null;return`货郎压低声音：下一站${GOODS[s.k].n}${s.up?'缺货，怕是要涨':'压了仓，怕是要跌'}。他的话十回里准八回。`}};
+ rumour(){const s=run.mk.say,w=null;return`货郎压低声音：下一站${GOODS[s.k].n}${s.up?'缺货，怕是要涨':'压了仓，怕是要跌'}。他的话十回里准八回。`}};
 /* little chart of where a price has been */
 function spark(h,c){const n=h.length,a=min(...h)*.92,b=max(...h)*1.06,X=i=>4+i*(192/(n-1)),Y=v=>38-(v-a)/(b-a||1)*34;let d='';h.forEach((v,i)=>d+=(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1));return`<svg viewBox="0 0 200 42" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${c}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${X(n-1)}" cy="${Y(h[n-1])}" r="4" fill="${c}"/></svg>`}
 /* what is laid out on the stall */
