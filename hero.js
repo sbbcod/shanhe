@@ -156,7 +156,7 @@ function heroStep(h){P.ih=max(0,(P.ih||0)-h);const F=P.F,w=I;w.ut+=h;P.inv-=h;P.
  else if(w.rg>0&&!held&&(P.rg>0?P.rgm-P.rg>.5&&(ready()||!biting):run.rage>=100&&!biting)){w.rg=0;P.rg>0?closing():wild()}
  else if(w.sw>0&&run.ws.length>1&&P.swc<=0&&!held&&(!a||ready()||strk&&!A.plunge&&(a.hit.size&&a.t>A.a+.04||a.t>(A.b2??A.b))||n==='GP')){w.sw=0;doSwap()}
  else if(w.sp>0&&!held&&(ready()||strk&&!A.plunge&&a.hit.size&&a.t>(A.b2??A.b)||n==='GP')){if(cw().cd>0){w.sp=0;SND.play('wood',.3,.7);P.nocd=.4}else if(P.gr||AIRART.has(run.w)){w.sp=0;special()}}
- else if(w.drk){if(!a||ready()){w.drk=0;if(run.flask>0&&run.hp<maxHp()&&P.gr){run.flask--;begin('drink',{bk:24});SND.play('gulp',.8)}}else w.drk=max(0,w.drk-h*4)}
+ else if(w.drk>0){const no=run.flask<1?'葫芦空了':run.hp>=maxHp()?'血是满的，这一口先留着':'';if(no){w.drk=0;tip(no,1.4);SND.play('wood',.3,.7)}else if(P.gr&&(!a||ready()||a.g==='CH')){w.drk=0;run.flask--;begin('drink',{bk:24});SND.play('gulp',.8)}else w.drk=max(0,w.drk-h*1.25)}
  const b=P.act,B=b&&b.A,bn=b&&b.n;
  /* strokes */
  if(P.q&&P.hurt<=0&&bn!=='climb'&&bn!=='GK'&&bn!=='ZIP'){const X=P.gr&&(!b||ready()||bn==='GP'||bn==='roll'&&b.t>.1)?execT():null;if(X){startExec(X);return execStep(h)}
