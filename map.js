@@ -182,7 +182,7 @@ const GW={start:860,exit:640,altar:920,shop:780,chest:460,trial:1240,page:420,se
 const GO={
  start(L,r){const p=r.o.p,x=r.at(r.w-250),b=r.o.b;L.start={x,y:sit(L,x,r.y),f:-p.s};L.gate0={x:r.at(r.w-186),y:r.y};if(b===0&&run&&run.ws&&run.ws.length<2){const a=rollPen(['lang']),c=rollPen(['lang',a.w]);a.q=c.q=0;a.af=[];c.af=[];r.item(r.w-420,0,'pen',{...a,grp:1});r.item(r.w-530,0,'pen',{...c,grp:1});r.item(r.w-660,0,'scroll')}},
  exit(L,r){const x=r.at(r.w-190);L.exit={x,y:sit(L,x,r.y),to:'den'};if(r.w>560)r.foe(r.w*.2,0,null,r.rnd()<.4)},
- altar(L,r){const w=r.w,b=r.o.b;r.up(w*.34,w*.70,66);r.led(w*.05,180,190);r.led(w*.78,170,190);const x=r.at(w*.62);L.foes.push({x,y:sit(L,x,r.y-80),k:YAO[b],el:0});r.item(w*.46,66,'scroll',{rare:0});L.altar={x:r.at(w*.5),y:r.y}},
+ altar(L,r){const w=r.w,b=r.o.b;r.up(w*.34,w*.70,66);r.led(w*.05,180,190);r.led(w*.78,170,190);const x=r.at(w*.62);L.foes.push({x,y:sit(L,x,r.y-80),k:altPick(b),el:0});r.item(w*.46,66,'scroll',{rare:0});L.altar={x:r.at(w*.5),y:r.y}},
  shop(L,r){const x=r.at(r.w*.5);L.shop={x:x-60,y:sit(L,x,r.y),met:0};L.bare_=1},
  chest(L,r){const w=r.w;r.led(w*.5-110,220,150,'t');r.item(w*.5,150,'chest');if(w>380)r.foe(w*.3,0);if(r.rnd()<.4)r.foe(w*.75,0)},
  page(L,r){r.item(r.w*.55,0,'page');r.foe(r.w*.3,0)},

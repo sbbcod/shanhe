@@ -77,17 +77,17 @@ const HOUSE={
 const HSET={ting:['moon','tea','desk','mill','bank','niche','slab','post'],home:['hut','stone','rack','books','vats','cloth','mo','yard','dum','anvil','herb']};
 function* campPaint(s){for(const k of HSET[s.k]||[]){const[x0,y0,x1,y1,f]=HOUSE[k];s.g[k]=spr(x0,y0,x1,y1,min(1.6,A.k),f);yield 1}}
 /* the country beyond, on silk: its own sky, its own mountains, its name down the side, and what is said of the road */
-function roadPic(r){const q=SCN[r.sc],Y=LAY[r.sc],met=save.seen['b_'+q.boss];return spr(-112,-292,112,8,min(1.6,A.k),c=>{seed(7);c.fillStyle='#263a4a';c.fillRect(-100,-280,200,274);c.strokeStyle=GOLD;c.lineWidth=2;c.strokeRect(-95,-275,190,264);c.fillStyle='#efe2c2';c.fillRect(-86,-262,172,238);
+function roadPic(r){const q=SCN[r.sc],Y=LAY[r.sc],met=lords(r.sc).filter(k=>save.seen['b_'+k]);return spr(-112,-292,112,8,min(1.6,A.k),c=>{seed(7);c.fillStyle='#263a4a';c.fillRect(-100,-280,200,274);c.strokeStyle=GOLD;c.lineWidth=2;c.strokeRect(-95,-275,190,264);c.fillStyle='#efe2c2';c.fillRect(-86,-262,172,238);
  c.save();c.beginPath();c.rect(-80,-256,122,226);c.clip();c.fillStyle=lin(c,0,-256,0,-40,...q.sky.map((v,i)=>[i/(q.sky.length-1),v]));c.fillRect(-80,-256,122,226);const o=q.night?'#fbf3df':r.sc==='chang'?'#cf4028':'#fff6dc';glow_(c,-34,-214,60,o,.6);c.fillStyle=o;c.beginPath();c.arc(-34,-214,r.sc==='chang'?17:12,0,7);c.fill();for(const[j,k,y]of[[0,.105,-128],[1,.12,-100],[2,.15,-74]]){c.save();c.translate(-19+j*30,y);c.scale(k,k);Y.far(c,j);c.restore()}c.restore();
  // what grows there, in front
  c.save();c.beginPath();c.rect(-80,-256,122,226);c.clip();c.fillStyle=lin(c,0,-60,0,-30,[0,q.rk[1]],[1,q.rk[0]]);c.beginPath();c.moveTo(-80,-46);for(let i=0;i<=16;i++)c.lineTo(-80+i*8,-48-10*fb(i*.3,3)-(i-8)**2*.08);c.lineTo(44,-30);c.lineTo(-80,-30);c.fill();for(const[i,x,k]of[[0,-52,.30],[1,18,.34]]){const f=Y.out[i%Y.out.length];c.save();c.translate(x,-46);c.scale(k,k);f(c,i);c.restore()}c.restore();c.strokeStyle=INK;c.lineWidth=2;c.strokeRect(-80,-256,122,226);
- const n=[...q.n];n.forEach((g,i)=>word_(c,g,64,-236+i*36,33,INK));c.fillStyle='#b8261c';c.fillRect(49,-78,30,30);word_(c,MODS[r.mod]?MODS[r.mod].c:'路',64,-62,25,'#f6e8c8');if(met){c.globalAlpha=.85;[...BNAME[q.boss][0]].forEach((g,i)=>word_(c,g,64,-236+n.length*36+12+i*18,16,'#7a2a1c'));c.globalAlpha=1}
+ const n=[...q.n];n.forEach((g,i)=>word_(c,g,64,-236+i*36,33,INK));c.fillStyle='#b8261c';c.fillRect(49,-78,30,30);word_(c,MODS[r.mod]?MODS[r.mod].c:'路',64,-62,25,'#f6e8c8');if(met.length){c.globalAlpha=.85;let y=-236+n.length*36+12;for(const k of met){for(const g of BNAME[k][0]){word_(c,g,64,y,16,'#7a2a1c');y+=18}y+=7}c.globalAlpha=1}
  for(const y of[-284,-8]){c.fillStyle=lin(c,0,y-6,0,y+6,[0,'#a8663a'],[1,'#4f2a18']);c.beginPath();c.roundRect(-112,y-6,224,12,5);c.fill();c.strokeStyle=INK;c.lineWidth=2.4;c.stroke()}})}
 /* ================= the inn ================= */
 const LIMT=[330,780],LIMK=[12,16];
 /* what happens on the way in: the book is written up, the purse is counted, and two roads are thought of */
 function restIn(){noteMark();const b=run.lvl;save.soul+=run.soul;run.got=run.soul;run.soul=0;run.flask=max(run.flask,flasks_());if(run.bank){run.itr=Math.round(run.bank*RATE);run.bank+=run.itr}else run.itr=0;MKT.step(run.mk);run.rr=0;
- const S=SCS[b+1].slice(),un=S.filter(s=>!save.seen['b_'+SCN[s].boss]),a=un.length?un[Math.random()*un.length|0]:S[Math.random()*S.length|0],r=S.filter(s=>s!==a),c=r[Math.random()*r.length|0],m=Object.keys(MODS).sort(()=>Math.random()-.5),w=[{sc:a,mod:m[0]},{sc:c,mod:m[1]}];if(Math.random()<.5)w.reverse();
+ const S=SCS[b+1].slice(),un=S.filter(s=>lords(s).some(k=>!save.seen['b_'+k])),a=un.length?un[Math.random()*un.length|0]:S[Math.random()*S.length|0],r=S.filter(s=>s!==a),c=r[Math.random()*r.length|0],m=Object.keys(MODS).sort(()=>Math.random()-.5),w=[{sc:a,mod:m[0]},{sc:c,mod:m[1]}];if(Math.random()<.5)w.reverse();
  run.rs={way:w,t:run.t,k:run.nhb||0,d1:run.t<=LIMT[b]?1:0,d2:(run.nhb||0)>=LIMK[b]?1:0};run.nh=run.nhb=0;keep()}
 const flasks_=()=>max(1,3+pm('flask')-DIFF[run.df].fl);
 const stash=()=>{run.best=best;save.run={b:run.lvl,r:JSON.parse(JSON.stringify(run))};keep()};
@@ -103,7 +103,7 @@ function buildRest(b){const L=blankLevel('rest',b,'ting',3240),S=run.rs||(restIn
  L.roads=S.way.map((r,i)=>({...r,x:2716+i*320,y:G(2716+i*320)}));for(const r of L.roads)st_('road',r.x,{r,w:92,lab:()=>'入画',f(){if(st!=='play')return;UI.fade(()=>UI.onward('map',{sc:r.sc,mod:r.mod}))}});
  plant(L,1990,2150,0,Math.random,{st:80,gap:60});for(const x of[420,770,1100,1390,1700])L.dec.push({x,y:G(x)+4,i:x%5===0?0:3,s:.8+Math.random()*.4,f:Math.random()<.5?-1:1});L.blooms.push({x:L.len/2,y:0,r:9000,t:9,l:1});L.bare=[[430,770,0],[840,1050,0],[1130,1360,0],[1400,1660,0],[1660,2110,0],[2150,2470,0],[2600,3180,-72]];return L}
 /* ================= the house. it gets its colour back a patch at a time: one for each of the great ones he has beaten ================= */
-const BEATS=()=>BOSSES.flatMap((a,b)=>[YAO[b],...a]),beaten=()=>BEATS().filter(k=>(save.bk||{})[k]>0);
+const BEATS=()=>BOSSES.flatMap((a,b)=>[...ALT[b],...a]),beaten=()=>BEATS().filter(k=>(save.bk||{})[k]>0);
 function base(){UI.loose();run={...UI.blank(save.own[save.s0]?save.s0:'lang',min(save.df||0,save.tier||0,4)),base:1,at:'home',coin:0,goods:{},inf:{},hp:100};run.hp=maxHp();run.ink=maxInk();run.flask=flasks_();run.rl=worn();UI.enter(0,{at:'home'})}
 function buildHome(){const L=blankLevel('home',0,'home',3630),G=x=>sit(L,x,0);dig(L.co,0,L.len,SKY,und);fill(L.co,0,64,SKY,()=>0);fill(L.co,L.len-64,L.len,SKY,()=>0);L.y1=460;L.start={x:1890,y:G(1890),f:1};if(!run.base){L.start={x:760,y:G(760)};plant(L,0,L.len,0,Math.random);return L}
  L.st=[];const st_=(k,x,o)=>{const q={k,x,y:G(x),w:80,...o};L.st.push(q);return q};

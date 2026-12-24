@@ -23,7 +23,7 @@ function hopUp(e,sp=190){if(!e.wall||!e.gr||e.cliff||e.act)return false;const t=
 const cam={x:0,y:0,vx:0,vy:0,kx:0,ky:0,ux:0,uy:0,tr:0,zp:0,zv:0,ly:0,sx:0,sy:0};
 function shove(dx,dy,lv){if(calm)return;const m=[70,170,360,620][lv];cam.ux+=dx*m;cam.uy+=dy*m;cam.tr=min(1,cam.tr+[.10,.22,.44,.72][lv]);cam.zv+=[0,.10,.34,.7][lv]}
 const smooth=(c,t,k,v,dt,s)=>{const w=2/s,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),d=c-t,q=(cam[v]+w*d)*dt;cam[v]=(cam[v]-w*q)*e;return t+(d+q)*e};
-function view(dt){const zt=(st==='menu'&&run&&run.show?.74:boss&&lock?({dragon:.76,liu:.80,kun:.74}[boss.k]||.86):lock?.93:1)*(cine&&!calm?{dragon:1.02,liu:1,kun:1.04}[cine.k]||1.2:1);zm+=(zt-zm)*min(1,dt*(cine?2.6:1.8));cam.zv+=(-cam.zp*320-cam.zv*22)*dt;cam.zp+=cam.zv*dt;cam.ex=lp(cam.ex||0,P&&P.act&&P.act.A.exec&&!calm?.17:0,min(1,dt*7));Z=Z0*zm*(1+cl(cam.zp,-.03,.09)+cam.ex);const vw=W/Z,vh=H/Z,wide=W>H;
+function view(dt){const zt=(st==='menu'&&run&&run.show?.74:boss&&lock?({dragon:.76,liu:.80,kun:.74,kua:.78}[boss.k]||.86):lock?.93:1)*(cine&&!calm?{dragon:1.02,liu:1,kun:1.04}[cine.k]||1.2:1);zm+=(zt-zm)*min(1,dt*(cine?2.6:1.8));cam.zv+=(-cam.zp*320-cam.zv*22)*dt;cam.zp+=cam.zv*dt;cam.ex=lp(cam.ex||0,P&&P.act&&P.act.A.exec&&!calm?.17:0,min(1,dt*7));Z=Z0*zm*(1+cl(cam.zp,-.03,.09)+cam.ex);const vw=W/Z,vh=H/Z,wide=W>H;
  if(P){const lead=st==='menu'?(W>H*1.4?vw*.29:0):P.f*74+cl(P.vx*.17,-80,80);let tx=P.x+lead;const onv=P.act&&P.act.n==='VINE';
   // thrown up a whole floor, or carried up by a wind: the lens goes with him instead of finding him again at the top
   {P.up_=max(0,(P.up_||0)-dt);const u=P.gr||cine||boss&&lock?0:P.up_>0&&P.vy<-250?1:cl((-P.vy-800)/400,0,1),c=cam.up||0;cam.up=u>c?lp(c,u,min(1,dt*18)):max(u,c-dt*1.8);const v=P.gr||cine||boss&&lock?0:cl((P.vy-760)/340,0,1);cam.dn=v>(cam.dn||0)?v:max(v,(cam.dn||0)-dt*2.4)}const up=cam.up,dn=cam.dn;
@@ -63,7 +63,7 @@ const df=()=>DIFF[run&&run.df||0],cw=()=>run.ws[run.si],af=k=>{const w=cw();retu
 const bl=k=>run.b[k]||0,bv=k=>{const l=run.b[k];if(!l)return 0;const v=BN[k].v;return v?v[0]+v[1]*(l-1):1};
 const maxHp=()=>100+12*pm('hp')+bv('w1'),maxInk=()=>100+bv('m7')+30*bl('w3'),maxPg=()=>100*(1+.01*bv('j3')+(rl('general')?.5:0));
 /* everything that makes a blow heavier, in one place */
-const power=()=>(run.dojo?run.dojo.k:1)*WPN[run.w].dm*QM[cw().q]*(1+.05*pm('atk'))*(1+min(.2,combo*.006)+.01*bv('k5')*min(8,combo/10|0)+(P.flow>0?.01*bv('k2'):0)+(P.sww>0?.01*bv('k4'):0)+(af('lin')&&run.hp<maxHp()*.4?.35:0)+(P.gr?0:.01*bv('k7')+(rl('hu')?.35:0))+(rl('xing')&&run.hp<maxHp()*.5?.35:0)+(P.rg>0?.18:0));
+const power=()=>(run.dojo?run.dojo.k:1)*WPN[run.w].dm*QM[cw().q]*(1+.05*pm('atk'))*(1+min(.2,combo*.006)+.01*bv('k5')*min(8,combo/10|0)+(P.flow>0?.01*bv('k2'):0)+(P.sww>0?.01*bv('k4'):0)+(af('lin')&&run.hp<maxHp()*.4?.35:0)+(P.gr?0:.01*bv('k7')+(rl('hu')?.35:0))+(rl('xing')&&run.hp<maxHp()*.5?.35:0)+(P.wine>0?.3:0)+(P.rg>0?.18:0));
 const aspd=()=>1+.01*bv('k1')+.12*af('ji')+(P.rg>0?.25:0);
 const say=(s,d,big)=>word={s,d,t:0,big},tip=(s,d=3)=>{const e=$('tip');if(e.dataset.s!==s){e.dataset.s=s;e.replaceChildren(...clauses(s,/[^，。：]+[，。：]?/g))}e.classList.add('on');hintT=d},
  // small news goes under the hero's own things on the left, one line each, and never over the fight

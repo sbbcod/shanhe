@@ -65,7 +65,10 @@ BUILD.ox=e=>{const M=GL.M,U=UVS,s=e.sc,f=e.f,run=e.act&&e.act.go,ph=(run?e.gp:e.
  // mane and tail
  M.id=17;for(let i=0;i<9;i++){const x=38-i*6,t=sin(T*3+i)*1.5-(e.vx||0)*.012*f;pt(0,at(x,60+(i<5?26:29-i),(i%3-1)*8));pt(1,at(x-7+t,60+(i<5?34:32-i*.6),(i%3-1)*10));pt(2,at(x-17+t*2.4,60+(i<5?30:26-i),(i%3-1)*12));RA[0]=RB[0]=6*s;RA[1]=RB[1]=4.4*s;RA[2]=RB[2]=.3;frames(3,0,-1,0);loft(3,6,U.ink)}M.id=18;for(let i=0;i<6;i++){const q=e.tail[i];LC[i*3]=q[0];LC[i*3+1]=q[1];LC[i*3+2]=q[2];RA[i]=RB[i]=[2.8,2.2,1.9,1.9,4.4,.4][i]*s}frames(6,0,0,1);loft(6,6,U.ink)};
 /* ---- the dragon: its body is the road its head has taken ---- */
-const DN=84,DS=4,dRad=u=>u<.10?lp(29,41,u/.10):lp(41,3.5,Math.pow((u-.10)/.90,1.35)),dPt=(e,i)=>e.tr[min(e.tr.length-1,i*DS)];
+const DN=84,DS=4,dRad=u=>u<.10?lp(29,41,u/.10):lp(41,3.5,Math.pow((u-.10)/.90,1.35)),dPt=(e,i)=>e.tr[min(e.tr.length-1,i*DS)],
+/* dPt is where the body is struck and strikes; dSm is the same place as drawn. the road is marked every eight pixels and the head is always a little
+   past the last mark: measured from the head the body glides, measured from the mark it waits and then jumps */
+ dSm=(e,i)=>{const t=e.tr,n=t.length-1,f=i*DS-min(1,Math.hypot(e.x-t[0][0],e.y-t[0][1])/8);if(f<=0)return i?t[0]:[e.x,e.y];const j=min(n,f|0),a=t[j],b=t[min(n,j+1)],u=f-j;return[lp(a[0],b[0],u),lp(a[1],b[1],u)]};
 const dragonParts=e=>{const p=[[e.x+cos(e.a)*54,e.y+sin(e.a)*54,62,1]];for(let i=7;i<62;i+=5){const q=dPt(e,i);p.push([q[0],q[1],36,.45])}return p};
 BEAST.dragon=(e,h)=>{const go=(s,t=0)=>{e.st=s;e.t=t};const half=e.hp<e.mx*.5,m=lock?(lock[0]+lock[1])/2:e.x,gy=colY(cl(e.x,m-800,m+800))??0,fly=(tx,ty,sp,tr)=>{const a=Math.atan2(ty-e.y,tx-e.x),d=((a-e.a+PI*3)%TAU)-PI;tr=min(tr,max(e.v,150)/118);e.a+=cl(d,-tr*h,tr*h);e.v=lp(e.v,sp,min(1,h*3));e.x+=cos(e.a)*e.v*h;e.y+=sin(e.a)*e.v*h;return Math.hypot(tx-e.x,ty-e.y)};
  if(!e.tr){e.tr=[];e.a=2.6;e.v=300;for(let i=0;i<DN*DS+8;i++)e.tr.push([e.x+i*8,e.y-i*3])}if(e.st==='spawn')e.st='idle';if(half&&!e.enr){e.enr=1;SND.play('roar',1,.9,0,.6);say('怒',1.2,1);slowmo(.3,.35);shove(0,1,3)}

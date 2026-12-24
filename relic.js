@@ -1,8 +1,10 @@
 'use strict';
-/* ---- 信物: what each of the twelve leaves behind. one may be carried at a time, and it changes how he fights ---- */
+/* ---- 信物: what each of them leaves behind. one may be carried at a time, and it changes how he fights ---- */
 const REL={bi:['火羽','羽','翻滚和空冲在身后留一道火'],hu:['飞翼','翼','空中的伤害多三成半，空冲能连用两次'],fox:['狐尾','尾','每一局有一次，该倒下时还剩一口气'],jiang:['黄囊','囊','铜钱多拿四成，出门多带四十文'],
- kui:['雷鼓','鼓','每打中十二下，落一道雷'],general:['铜额','额','格挡不掉血，架势条长一半'],xing:['干戚','戚','血不到一半时，伤害多三成半'],taow:['傲骨','骨','出重手时打不断，挨打少掉一成半的血'],
- tao:['吞口','口','处决多回十二点血，出门多带一口葫芦'],dragon:['烛照','烛','狂意涨得快六成'],liu:['九首','首','特技冷却短三成'],kun:['扶摇','摇','能跳三次，从高处落地震开周围']};
+ kui:['雷鼓','鼓','每打中十二下，落一道雷'],general:['铜额','额','格挡不掉血，架势条长一半'],kua:['邓林杖','杖','每斩八个，地上长出一枚桃'],xing:['干戚','戚','血不到一半时，伤害多三成半'],taow:['傲骨','骨','出重手时打不断，挨打少掉一成半的血'],
+ tao:['吞口','口','处决多回十二点血，出门多带一口葫芦'],dragon:['烛照','烛','狂意涨得快六成'],liu:['九首','首','特技冷却短三成'],kun:['扶摇','摇','能跳三次，从高处落地震开周围'],
+ qiu:['鳞甲','甲','背后挨的打少掉四成血'],
+ sheng:['酒葫芦','酒','喝完葫芦的六秒里，伤害多三成']};
 const rl=k=>!!run&&run.rl===k,owned=k=>!!((save.bk||{})[k]>0),worn=()=>save.rl&&REL[save.rl]&&owned(save.rl)?save.rl:'';
 /* what it gives the moment it is put on */
 const relOn=k=>{if(k==='jiang')run.coin+=40;if(k==='tao')run.flask++};
@@ -19,3 +21,10 @@ function relLand(v){if(!rl('kun')||v<430)return;const s=v>760?1.15:.8;splash(P.x
 /* on the page of each beast: its keepsake, and a button to wear it */
 function relRow(k,met){const r=REL[k],d=E_r('div','rel');if(!met)return d;const has=owned(k);d.append(E_r('b','brush',has?r[1]:'？'));if(!has){d.append(E_r('span','','赢它一次，得它的信物'));d.classList.add('no');return d}d.append(E_r('span','',`信物「${r[0]}」：${r[2]}`));const b=E_r('button','brush'),set=()=>{const on=worn()===k;b.textContent=on?'摘下':'佩上';b.setAttribute('aria-pressed',on)};b.dataset.r=k;b.onclick=()=>{save.rl=worn()===k?'':k;keep();SND.wake();SND.play('chime',.8,save.rl?1:.7);document.querySelectorAll('.rel button').forEach(q=>q.set())};b.set=set;set();d.append(b);return d}
 const E_r=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+/* scales down the back: what comes from behind finds them */
+function relBack(){const x=P.x-P.f*16,y=P.y-54;for(let i=0;i<7;i++)FX.add({s:'shard',x,y:y+rnd(-20,20),vx:-P.f*rnd(60,320),vy:rnd(-260,60),g:900,k0:rnd(.16,.34),k1:.06,l:rnd(.3,.6),r:rnd(0,6),vr:rnd(-9,9),c:HX(any(['#c9962e','#8a5a24','#f0d088'])),hold:.5,z:2});SND.play('clash',.4,.8,pan(x));return .6}
+/* the gourd had wine in it */
+function relWine(){P.wine=6;FX.say(P.x,P.y-124,'酒',4,1.2);SND.play('fire',.4,1.4)}
+function relTipsy(h){P.wine-=h;if(Math.random()<h*16)FX.add({s:'dot',x:P.x+rnd(-16,16),y:P.y-rnd(20,80),vx:-P.vx*.1,vy:-rnd(30,90),k0:rnd(.1,.24),k1:.03,l:rnd(.3,.6),c:HX(any(['#ff8a5a','#ffcf7a','#e0483a'])),ad:0x60000000,z:Math.random()<.5?0:1})}
+/* wherever that staff touches the ground */
+function relKill(e){if(!rl('kua')||run.dojo)return;run.kz=(run.kz||0)+1;if(run.kz<8)return;run.kz=0;const y=colY(e.x)??e.y;L.items.push({x:e.x,y,k:'peach',fall:1,vy:-380,vx:0});for(let i=0;i<10;i++)petal(e.x+rnd(-20,20),y-rnd(20,90),1)}

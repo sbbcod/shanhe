@@ -7,10 +7,12 @@ Object.assign(FT,{
 Object.assign(BNAME,{bi:['毕方','状如鹤，一足，见则其邑有讹火'],kui:['夔牛','苍身而无角，一足，其声如雷'],tao:['饕餮','羊身人面，目在腋下，虎齿人爪']});
 Object.assign(COINS,{bi:26,kui:28,tao:32});
 Object.assign(LORE,{bi:['《山海经·西山经》：其状如鹤，一足，赤文青质而白喙，名曰毕方，其鸣自叫也，见则其邑有讹火。','扑空以后它会在低处喘一口气，那时候最好打。火羽看准了能打回去。'],kui:['《山海经·大荒东经》：状如牛，苍身而无角，一足。其声如雷，其名曰夔。黄帝得之，以其皮为鼓。','鼓响几声就落几道雷，别站在原地。它高高跳起来的时候，从它身下钻过去。'],tao:['《山海经·北山经》：其状如羊身人面，其目在腋下，虎齿人爪，是食人。郭璞说，这就是饕餮。','它张嘴往里吸，就反着方向翻滚。吸空了，它要愣一会儿。']});
-const YAO=['bi','kui','tao'],gnd=x=>{const f=colY(x);return f===null||f<-9e4?null:f};
+ALT[0].push('bi');ALT[1].push('kui');ALT[2].push('tao');
+const gnd=x=>{const f=colY(x);return f===null||f<-9e4?null:f};
 const springy=(e,h)=>{const q=e.sq;q.v+=(-(q.y-1)*270-q.v*17)*h;q.y=cl(q.y+q.v*h,.6,1.3);q.vx+=(-q.x*300-q.vx*18)*h;q.x=cl(q.x+q.vx*h,-20,20)};
 /* it says its own name first */
-function yaoHi(e){if(!e.aw||e.hi)return;e.hi=1;say(BNAME[e.k][0],1.9);SND.play('roar',.8,{bi:1.75,kui:.75,tao:1.05}[e.k],pan(e.x),.5);if(e.k==='bi')SND.play('caw',.9,.7,pan(e.x),.4);FX.ring(e.x,e.y-e.cy,300,22,.55);shove(0,-.4,2);if(!run.demo){save.seen['b_'+e.k]=1;keep()}e.cd=max(e.cd,1)}
+const HIP={bi:1.75,kui:.75,tao:1.05};
+function yaoHi(e){if(!e.aw||e.hi)return;e.hi=1;say(BNAME[e.k][0],1.9);SND.play('roar',.8,HIP[e.k],pan(e.x),.5);if(e.k==='bi')SND.play('caw',.9,.7,pan(e.x),.4);FX.ring(e.x,e.y-e.cy,300,22,.55);shove(0,-.4,2);if(!run.demo){save.seen['b_'+e.k]=1;keep()}e.cd=max(e.cd,1)}
 /* the glint, and its colour says whether it can be stopped */
 function yaoGlint(e,a,p){if(a.gl||a.t<a.tell-.22)return;a.gl=1;FX.add({s:'star',x:p[0],y:p[1],k0:.3,k1:1.1,l:.2,vr:6,c:HX('#ffe9c0'),z:2});FX.add({s:'glow',x:p[0],y:p[1],k0:.9,k1:a.red?3.4:2,l:.22,a:.9,c:HX(a.red?'#ff2a1a':'#ff9a5a'),ad:0xff000000,z:2});SND.play('th',.35,1.5,pan(e.x));if(a.red)SND.play('gong',.4,1.8,pan(e.x))}
 const yaoStars=(e,h,y)=>{if(Math.random()<h*8)FX.add({s:'star',x:e.x+rnd(-44,44),y:e.y-y+rnd(-14,14),k0:.12,k1:.26,l:.4,c:C_GOLD,z:1})};

@@ -20,8 +20,11 @@ function buildDen(b,k,o={}){const sc=o.sc||SCOF[k]||SCS[b][0],[w,l]=denOf(k),pre
  if(!o.dojo){if(b<2)L.exit={x:L.len-240,y:sit(L,L.len-240,0),to:'rest'};L.items.push({x:440,y:sit(L,440,0),k:'peach'});L.stele={x:640,y:sit(L,640,0),k}}
  L.total=6;return L}
 function buildDojo(){const k=run.dojo.foe,b=run.lvl;if(BOSSES.some(q=>q.includes(k))){const L=buildDen(b,k,{dojo:1});L.kind='dojo';if(run.dojo.rush)L.items.push({x:430,y:sit(L,430,0),k:'scroll',rare:run.dojo.i%3===0?1:0});L.total=1;return L}
- const sc=YAO.includes(k)?SCS[b][YAO.indexOf(k)%3]:'zhu',L=blankLevel('dojo',b,sc,520+1560+200);dig(L.co,0,L.len,SKY,und);L.start={x:300,y:sit(L,300,0)};for(const[x,w,h]of[[230,220,150],[1110,220,150],[660,240,280]])L.led.push({x0:520+x,x1:520+x+w,y:-h,k:'c',s:Math.random()*4|0});L.yard=[560,2040];plant(L,0,L.len,0,Math.random);if(YAO.includes(k))L.foes.push({x:1420,y:sit(L,1420,0),k,el:0});return L}
+ const sc=altOf(k)>=0?SCS[b][altOf(k)%3]:'zhu',L=blankLevel('dojo',b,sc,520+1560+200);dig(L.co,0,L.len,SKY,und);L.start={x:300,y:sit(L,300,0)};for(const[x,w,h]of[[230,220,150],[1110,220,150],[660,240,280]])L.led.push({x0:520+x,x1:520+x+w,y:-h,k:'c',s:Math.random()*4|0});L.yard=[560,2040];plant(L,0,L.len,0,Math.random);if(altOf(k)>=0)L.foes.push({x:1420,y:sit(L,1420,0),k,el:0});return L}
+/* some countries have two of them, turn about. whoever he has not met yet is at home first, and once it is settled it holds for the whole run */
+const lords=sc=>Object.keys(SCOF).filter(k=>SCOF[k]===sc),
+ lordOf=sc=>{const q=lords(sc);if(q.length<2||!run||run.demo)return SCN[sc].boss;if(run.bp&&q.includes(run.bp))return run.bp;if(!q.includes(run.ld)){const u=q.filter(k=>!save.seen['b_'+k]);run.ld=any(u.length?u:q)}return run.ld};
 /* what stands at the end of each act: whoever he has not met yet comes first */
 const bossFor=(b,rnd=Math.random)=>{const q=BOSSES[b].filter(k=>!save.seen['b_'+k]),a=q.length&&!(run&&run.demo)?q:BOSSES[b];return a[rnd()*a.length|0]};
 /* one door for all of them. at: map, den, rest, home, dojo */
-function buildLevel(b,at='map'){if(run&&run.dojo)return buildDojo();const sc=run&&run.sc||SCS[b][0];if(at==='den')return buildDen(b,SCN[sc].boss);if(at==='rest')return buildRest(b);if(at==='home')return buildHome();return buildMap(b,sc)}
+function buildLevel(b,at='map'){if(run&&run.dojo)return buildDojo();const sc=run&&run.sc||SCS[b][0];if(at==='den')return buildDen(b,lordOf(sc));if(at==='rest')return buildRest(b);if(at==='home')return buildHome();return buildMap(b,sc)}
