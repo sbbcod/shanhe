@@ -16,6 +16,10 @@ const gap_=(c,y)=>{let j=0;while(j+2<c.length&&c[j+2]<y-6)j+=2;return j};
 const colY=(x,y=P?P.y:0)=>{if(lock&&(x<lock[0]||x>lock[1]))return-1e5;const c=L.co[Math.floor(x/COL)];if(!c)return-1e5;if(!c.length)return y-2e3;let f=c[0]>y-6?y-2e3:c[gap_(c,y)+1];for(const b of L.bk)if(!b.off&&x>b.x0&&x<b.x1&&b.y1>y-62&&b.y0<f)f=b.y0;return f>=VOID?null:f};
 /* the same, whatever the ink has closed off */
 const colY_=(x,y)=>{const k=lock;lock=null;const v=colY(x,y);lock=k;return v};
+/* what lies under something that flies. the ink that shuts a ring is no floor to it: read as one, it stood a hundred thousand steps up, and so did they */
+const flyY=(x,y)=>{const f=colY_(x,y);return f===null||f<-9e4?null:f};
+/* the floor itself, for blows, blots and fires: the board at that height if there is one there, else the rock. colY only knows the rock, and whatever asked it on a bridge happened a storey lower */
+const floorY=(x,y=P?P.y:0)=>{let f=colY(x,y);for(const l of L.led)if(!l.off&&x>l.x0-3&&x<l.x1+3&&l.y>y-24&&(f===null||l.y<f))f=l.y;return f};
 const ceil_=(x,y)=>{const c=L.co[Math.floor(x/COL)];if(!c||!c.length)return y;let t=c[gap_(c,y)];for(const b of L.bk)if(!b.off&&x>b.x0&&x<b.x1&&b.y1<=y-30&&b.y1>t)t=b.y1;return t};
 const inRock=(x,y)=>{const c=L.co[Math.floor(x/COL)];if(!c||!c.length)return true;const j=gap_(c,y);if(y>c[j+1]||y<c[j])return true;for(const b of L.bk)if(!b.off&&x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1)return true;return false};
 /* can one see the other? rock between them hides both */

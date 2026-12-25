@@ -23,7 +23,7 @@ function hopUp(e,sp=190){if(!e.wall||!e.gr||e.cliff||e.act)return false;const t=
 const cam={x:0,y:0,vx:0,vy:0,kx:0,ky:0,ux:0,uy:0,tr:0,zp:0,zv:0,ly:0,sx:0,sy:0};
 function shove(dx,dy,lv){if(calm)return;const m=[70,170,360,620][lv];cam.ux+=dx*m;cam.uy+=dy*m;cam.tr=min(1,cam.tr+[.10,.22,.44,.72][lv]);cam.zv+=[0,.10,.34,.7][lv]}
 const smooth=(c,t,k,v,dt,s)=>{const w=2/s,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),d=c-t,q=(cam[v]+w*d)*dt;cam[v]=(cam[v]-w*q)*e;return t+(d+q)*e};
-function view(dt){const zt=(st==='menu'&&run&&run.show?.74:boss&&lock?({dragon:.76,liu:.80,kun:.74,kua:.78}[boss.k]||.86):lock?.93:1)*(cine&&!calm?{dragon:1.02,liu:1,kun:1.04}[cine.k]||1.2:1);zm+=(zt-zm)*min(1,dt*(cine?2.6:1.8));cam.zv+=(-cam.zp*320-cam.zv*22)*dt;cam.zp+=cam.zv*dt;cam.ex=lp(cam.ex||0,P&&P.act&&P.act.A.exec&&!calm?.17:0,min(1,dt*7));Z=Z0*zm*(1+cl(cam.zp,-.03,.09)+cam.ex);const vw=W/Z,vh=H/Z,wide=W>H;
+function view(dt){const zt=(st==='menu'&&run&&run.show?.74:boss&&lock?({dragon:.76,liu:.80,kun:.74,kua:.78}[boss.k]||boss.B.zm||.86):lock?.93:1)*(cine&&!calm?{dragon:1.02,liu:1,kun:1.04}[cine.k]||1.2:1);zm+=(zt-zm)*min(1,dt*(cine?2.6:1.8));cam.zv+=(-cam.zp*320-cam.zv*22)*dt;cam.zp+=cam.zv*dt;cam.ex=lp(cam.ex||0,P&&P.act&&P.act.A.exec&&!calm?.17:0,min(1,dt*7));Z=Z0*zm*(1+cl(cam.zp,-.03,.09)+cam.ex);const vw=W/Z,vh=H/Z,wide=W>H;
  if(P){const lead=st==='menu'?(W>H*1.4?vw*.29:0):P.f*74+cl(P.vx*.17,-80,80);let tx=P.x+lead;const onv=P.act&&P.act.n==='VINE';
   // thrown up a whole floor, or carried up by a wind: the lens goes with him instead of finding him again at the top
   {P.up_=max(0,(P.up_||0)-dt);const u=P.gr||cine||boss&&lock?0:P.up_>0&&P.vy<-250?1:cl((-P.vy-800)/400,0,1),c=cam.up||0;cam.up=u>c?lp(c,u,min(1,dt*18)):max(u,c-dt*1.8);const v=P.gr||cine||boss&&lock?0:cl((P.vy-760)/340,0,1);cam.dn=v>(cam.dn||0)?v:max(v,(cam.dn||0)-dt*2.4)}const up=cam.up,dn=cam.dn;
@@ -44,31 +44,39 @@ const WPN={
  yin:{n:'大印',z:'印',d:'每一击在敌人身上盖一个印，收尾时一起炸开',dm:.73,st:1.45,blunt:1,sp:'天降',sd:'从天上砸下一方巨印，震晕周围',cd:10},
  shan:{n:'折扇',z:'扇',d:'收尾把扇子掷出去再飞回来。按住跳可以滑翔',dm:1.12,st:.85,sp:'御风',sd:'扇出一道旋风，把敌人卷到一处',cd:9},
  bian:{n:'游丝',z:'丝',d:'两丈长的软鞭，鞭梢抽中最疼',dm:1.38,st:.9,sp:'钩锁',sd:'把小的拽过来；拽不动的，就把自己拽过去',cd:5},
- juan:{n:'无字书',z:'书',d:'隔空写字伤人，近身很弱',dm:.53,st:.7,sp:'字阵',sd:'八个字绕身飞转，挡箭也伤敌',cd:11}};
-const WK=Object.keys(WPN),QN=['凡','良','珍','绝'],QC=['#6a626e','#2f7a55','#2a6aa6','#b8261c'],QM=[1,1.14,1.30,1.50];
+ juan:{n:'无字书',z:'书',d:'隔空写字伤人，近身很弱',dm:.53,st:.7,sp:'字阵',sd:'八个字绕身飞转，挡箭也伤敌',cd:11},
+ /* three that ask something of him first and pay for it afterwards. everything about them is in bing2.js */
+ mo:{n:'墨锭',z:'锭',d:'按住攻击研墨，磨满一次，六下必暴击',dm:1,st:1.35,blunt:1,sp:'墨潮',sd:'一砖砸下，墨浪往两边推开，过处全是湿的',cd:9},
+ san:{n:'油纸伞',z:'伞',d:'挡下一样飞来的东西，八秒内必暴击',dm:1,st:.95,sp:'墨雨',sd:'伞飞到敌人头上，落一阵墨针，再回到手里',cd:9},
+ suan:{n:'算盘',z:'算',d:'捡起一文钱，三秒内必暴击，算珠也算',dm:1,st:1.05,blunt:1,sp:'清盘',sd:'满盘算珠飞出一圈再飞回来，去一趟回一趟都打',cd:9}};
+const WK=Object.keys(WPN),QN=['凡','良','珍','绝','神','逸'],QC=['#6a626e','#2f7a55','#2a6aa6','#a8741a','#17131c','#6a2f78'],QM=[1,1.14,1.30,1.50,1.50,1.30];
 const SK={zhan:{n:'斩',c:25},shan:{n:'山',c:35},ri:{n:'日',c:50},lei:{n:'雷',c:80}};
-/* words cut into a found weapon */
-const AFF={cui:['淬火','命中两成半几率点燃'],han:['寒锋','命中叠半层霜'],lei:['引雷','每八次命中落一道雷'],bao:['饱墨','命中使敌人浸墨'],xue:['嗜血','回复造成伤害的 3%'],po:['破甲','破势速度 +40%'],ji:['疾书','出手速度 +12%'],chang:['长锋','攻击范围 +18%'],shou:['重收','收尾伤害 +45%'],mian:['连绵','连击多留 1.5 秒'],ju:['聚气','狂意涨得快三成'],leng:['凝神','特技冷却短四分之一'],bei:['阴刃','打背后 +45% 伤害'],lin:['临危','生命低于四成时伤害 +35%'],xian:['先手','对满血的敌人伤害 +50%'],zhen:['余震','重击会震动地面'],yan:['飞墨','两成半几率甩出一道剑气']};
-const PERM=[['hp','生命上限 +12',14],['atk','笔伤 +5%',16],['flask','葫芦多装一口',40],['ink','起手多 25 点墨',18],['luck','运气更好',20],['pick','每次多一次重选',36],['coin','开局多带 20 文',15],['rage','开局带三成狂意',22]],PMAX={hp:6,atk:6,flask:2,ink:3,luck:4,pick:2,coin:3,rage:1};
+/* words cut into a found weapon. the last four are only ever found on a 逸: each asks something of him. y: such a one */
+const AFF={cui:['淬火','命中两成半几率点燃'],han:['寒锋','命中叠半层霜'],bao:['淋墨','命中使敌人浸墨'],xue:['嗜血','回复造成伤害的 3%'],po:['破甲','破势速度 +40%'],chang:['长锋','攻击范围 +18%'],shou:['重收','收尾伤害 +45%'],leng:['凝神','特技冷却短四分之一'],bei:['阴刃','打背后 +45% 伤害'],lin:['临危','生命低于四成时伤害 +35%'],xian:['先手','对满血的敌人伤害 +50%'],zhen:['余震','重击会震动地面'],
+ wei:['余笔','收尾多写一笔'],chuan:['穿行','翻滚穿过敌人，写两笔'],ding:['定身','写满的敌人，定住一秒'],jq:['剑气','满血时，每一招带剑气'],yue:['借力','空中打中人，还能再跳'],chu:['一气','处决之后，特技立刻好'],zhong:['沉稳','弹反后三秒，打不断你'],fan:['反书','谁打中你，谁被写三笔'],gou:['勾连','第三击把人拉到跟前'],lao:['咬住','盯着一个打，越打越疼'],
+ qiong:['两袖清风','身上不到二十文，伤害多四成'],hui:['挥金','收尾花两文，伤害翻倍'],she:['舍命','伤害多八成，挨打也翻倍'],duan:['断酒','喝不了葫芦，伤害多六成']},AFY=['qiong','hui','she','duan'],AFK=Object.keys(AFF).filter(k=>!AFY.includes(k)),
+ /* what a 神 of each kind does that no other of its kind can */
+ SHEN={lang:'第四笔，影子替你再写一遍',dou:'泼墨，泼两回',fei:'每一笔甩出两道剑气',zhu:'灼烧叠两层',pan:'勾魂杀了人，马上能再用',quan:'崩拳一下，打掉一半架势',yin:'一次盖两个印',shan:'收尾掷出两把扇',bian:'整条鞭子都算鞭梢',juan:'一次写两个字',mo:'不用磨，永远是满的',san:'挡下的，全部打回去',suan:'钱越多，暴击越疼'},shen=w=>{const c=cw();return c&&c.q===4&&(!w||c.w===w)};
+const PERM=[['hp','生命上限 +12',14],['atk','笔伤 +5%',16],['flask','葫芦多装一口',40],['ink','起手多 20 点墨',18],['luck','运气更好',20],['pick','每次多一次重选',36],['coin','开局多带 20 文',15],['rage','开局带三成狂意',22]],PMAX={hp:6,atk:6,flask:2,ink:3,luck:4,pick:2,coin:3,rage:1};
 /* five grades of ink: each beaten opens the next */
-const DIFF=[{n:'淡墨',d:'初次提笔',hp:1,dmg:1,cd:1,lim:0,el:0,fl:0},{n:'浓墨',d:'敌人更凶，精英多一条词缀',hp:1.3,dmg:1.3,cd:.86,lim:1,el:1,fl:0},{n:'焦墨',d:'敌人更密，葫芦少一口',hp:1.65,dmg:1.65,cd:.74,lim:1,el:1,fl:1},{n:'宿墨',d:'精英遍地，出手更快',hp:2,dmg:2,cd:.64,lim:2,el:2,fl:1},{n:'枯笔',d:'一笔都不能错',hp:2.4,dmg:2.45,cd:.55,lim:3,el:2,fl:2}];
+const DIFF=[{n:'淡墨',d:'初次提笔',hp:1.2,dmg:1.55,cd:.84,lim:0,el:0,fl:0},{n:'浓墨',d:'敌人更凶，精英多一条词缀',hp:1.45,dmg:1.85,cd:.76,lim:1,el:1,fl:0},{n:'焦墨',d:'敌人更密，葫芦少一口',hp:1.8,dmg:2.4,cd:.67,lim:1,el:1,fl:1},{n:'宿墨',d:'精英遍地，出手更快',hp:2.15,dmg:2.9,cd:.59,lim:2,el:2,fl:1},{n:'枯笔',d:'一笔都不能错',hp:2.45,dmg:3.4,cd:.52,lim:3,el:2,fl:2}];
 let save={soul:0,p:{},best:0,win:0,tier:0,df:0,seen:{}};try{save={...save,...JSON.parse(localStorage.getItem('ybsh')||'{}')}}catch(e){}const keep=()=>{try{localStorage.setItem('ybsh',JSON.stringify(save))}catch(e){}},pm=k=>save.p[k]||0;save.seen=save.seen||{};
 /* an older book is brought up to date: what no longer fits is paid back in ink */
 {const N=v=>Number.isFinite(+v)?Math.max(0,+v|0):0,o=save.p&&typeof save.p==='object'?save.p:{},p={};save.soul=N(save.soul);for(const[k,,c]of PERM){const v=N(o[k]);p[k]=min(v,PMAX[k]);for(let i=PMAX[k];i<v;i++)save.soul+=c+i*Math.round(c*.7)}save.p=p;save.win=N(save.win);save.best=min(100,N(save.best));save.tier=min(4,N(save.tier));save.df=min(save.tier,N(save.df));if(!save.v){if(save.win&&!save.tier)save.tier=1;save.v=3}}
 if(typeof save.calm==='boolean')calm=save.calm;
 /* what the hand feels through a pad: [low motor, high motor, how long]. A light touch never cuts a heavy one short, and a pad lying on the table stays still */
 const RMB={hit0:[.08,.42,50],hit1:[.35,.55,80],hit2:[.75,.65,130],hit3:[1,.9,210],kill:[.6,1,150],hurt:[.85,.45,220],guard:[.30,.25,70],parry:[.20,1,110],crack:[1,.7,300],fall:[1,.6,520]},RM={use:-1e9,end:0,w:0};
-function rumble(k){const q=RMB[k],t=performance.now();if(!q||save.rmb===false||t-RM.use>8000||run&&run.demo)return;const w=q[0]+q[1];if(t<RM.end&&w<RM.w)return;try{for(const g of navigator.getGamepads?.()||[])if(g&&g.connected&&(padI<0||g.index===padI)&&g.vibrationActuator&&g.vibrationActuator.playEffect){RM.end=t+q[2];RM.w=w;const r=g.vibrationActuator.playEffect('dual-rumble',{startDelay:0,duration:q[2],strongMagnitude:q[0],weakMagnitude:q[1]});if(r&&r.catch)r.catch(()=>{});return}}catch(e){}}
+function rumble(k){const q=RMB[k],t=performance.now();if(!q||save.rmb===false||t-RM.use>8000||run&&run.demo&&run.at!=='qi')return;const w=q[0]+q[1];if(t<RM.end&&w<RM.w)return;try{for(const g of navigator.getGamepads?.()||[])if(g&&g.connected&&(padI<0||g.index===padI)&&g.vibrationActuator&&g.vibrationActuator.playEffect){RM.end=t+q[2];RM.w=w;const r=g.vibrationActuator.playEffect('dual-rumble',{startDelay:0,duration:q[2],strongMagnitude:q[0],weakMagnitude:q[1]});if(r&&r.catch)r.catch(()=>{});return}}catch(e){}}
 const df=()=>DIFF[run&&run.df||0],cw=()=>run.ws[run.si],af=k=>{const w=cw();return w&&w.af.includes(k)?1:0};
 const bl=k=>run.b[k]||0,bv=k=>{const l=run.b[k];if(!l)return 0;const v=BN[k].v;return v?v[0]+v[1]*(l-1):1};
 const maxHp=()=>100+12*pm('hp')+bv('w1'),maxInk=()=>100+bv('m7')+30*bl('w3'),maxPg=()=>100*(1+.01*bv('j3')+(rl('general')?.5:0));
 /* everything that makes a blow heavier, in one place */
-const power=()=>(run.dojo?run.dojo.k:1)*WPN[run.w].dm*QM[cw().q]*(1+.05*pm('atk'))*(1+min(.2,combo*.006)+.01*bv('k5')*min(8,combo/10|0)+(P.flow>0?.01*bv('k2'):0)+(P.sww>0?.01*bv('k4'):0)+(af('lin')&&run.hp<maxHp()*.4?.35:0)+(P.gr?0:.01*bv('k7')+(rl('hu')?.35:0))+(rl('xing')&&run.hp<maxHp()*.5?.35:0)+(P.wine>0?.3:0)+(P.rg>0?.18:0));
-const aspd=()=>1+.01*bv('k1')+.12*af('ji')+(P.rg>0?.25:0);
+const power=()=>(run.dojo?run.dojo.k:1)*honed()*WPN[run.w].dm*QM[cw().q]*(1+.05*pm('atk'))*(1+min(.2,combo*.006)+.01*bv('k5')*min(8,combo/10|0)+(P.flow>0?.01*bv('k2'):0)+(P.sww>0?.01*bv('k4'):0)+(af('lin')&&run.hp<maxHp()*.4?.35:0)+(P.gr?0:.01*bv('k7')+(rl('hu')?.35:0))+(rl('xing')&&run.hp<maxHp()*.5?.35:0)+(P.wine>0?.3:0)+(P.rg>0?.18:0)+(af('qiong')&&run.coin<20?.4:0)+(af('she')?.8:0)+(af('duan')?.6:0)+(af('lao')?.04*(P.lao||0):0));
+const aspd=()=>1+.01*bv('k1')+(P.rg>0?.25:0);
 const say=(s,d,big)=>word={s,d,t:0,big},tip=(s,d=3)=>{const e=$('tip');if(e.dataset.s!==s){e.dataset.s=s;e.replaceChildren(...clauses(s,/[^，。：]+[，。：]?/g))}e.classList.add('on');hintT=d},
  // small news goes under the hero's own things on the left, one line each, and never over the fight
  note=(s,d=3)=>{const h=$('nt'),p=document.createElement('p');for(const q of h.children)if(q.textContent===s)return;p.textContent=s;h.append(p);while(h.children.length>3)h.firstChild.remove();setTimeout(()=>p.classList.add('off'),d*1e3);setTimeout(()=>p.remove(),d*1e3+450)};
 const bloom=(x,y,r,l=1.1)=>L.blooms.push({x,y,r,t:0,l});
 /* a run of blows has its own names */
 const RANK=[[6,'起势'],[14,'行云'],[26,'流水'],[42,'入神'],[66,'画圣']];
-function addCombo(n=1){const a=RANK.filter(r=>combo>=r[0]).length;combo+=n;L.cbm=max(L.cbm||0,combo);comboT=2.6+1.5*af('mian')+(bl('k5')?1:0);comboK=1;best=max(best,combo);const b=RANK.filter(r=>combo>=r[0]).length;if(b>a){P.rank={s:RANK[b-1][1],t:0};SND.play('chime',.5,1+b*.12)}}
+function addCombo(n=1){const a=RANK.filter(r=>combo>=r[0]).length;combo+=n;L.cbm=max(L.cbm||0,combo);comboT=2.6+(bl('k5')?1:0);comboK=1;best=max(best,combo);const b=RANK.filter(r=>combo>=r[0]).length;if(b>a){P.rank={s:RANK[b-1][1],t:0};SND.play('chime',.5,1+b*.12)}}

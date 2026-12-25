@@ -8,7 +8,7 @@ const PAPER='#e9dbbc';let A=null;
 /* tufts at the foot of things; they lean, part and can be mown. every country has its own grass */
 const tuft=(c,q,i)=>{seed(i*31+q.k.length*7+q.k.charCodeAt(0));const dry=/huang|ming|chang/.test(q.k),n=dry?8:12,cs=q.grass;for(let j=0;j<n;j++){const x=rr(-15,15),h=rr(12,30)*(q.k==='ze'?1.25:1),l=rr(-9,9);stroke(c,[[x,2],[x+l*.35,-h*.55],[x+l,-h]],rr(1.6,3.4),cs[R()*4|0],rr(.8,1),{pr:k=>1.1-k})}
  if(q.k==='feng'&&i%2)for(let j=0;j<4;j++){c.fillStyle=['#c8321f','#e98b35'][j%2];c.beginPath();c.ellipse(rr(-13,13),rr(-4,1),4,2.2,rr(0,3),0,7);c.fill()}
- if(q.k==='qing'||q.k==='home')for(let j=0;j<3;j++){const x=rr(-12,12),y=-rr(10,28);for(let k=0;k<5;k++){const a=k/5*TAU;c.fillStyle=['#f4bccb','#ffe6ea'][j%2];c.beginPath();c.ellipse(x+cos(a)*2.6,y+sin(a)*2.6,2.4,1.8,a,0,7);c.fill()}}
+ if(q.k==='qing'||q.k==='home'||q.k==='yi')for(let j=0;j<3;j++){const x=rr(-12,12),y=-rr(10,28);for(let k=0;k<5;k++){const a=k/5*TAU;c.fillStyle=['#f4bccb','#ffe6ea'][j%2];c.beginPath();c.ellipse(x+cos(a)*2.6,y+sin(a)*2.6,2.4,1.8,a,0,7);c.fill()}}
  if(q.k==='huang')for(let j=0;j<2;j++){const x=rr(-10,10);stroke(c,[[x,0],[x+3,-14],[x+rr(-8,12),-rr(20,30)]],2,'#6a4a24',.9,{pr:k=>1-k})}
  if(q.k==='zhong'&&i%3===0)candle(c,rr(-8,8),2,7,rr(10,20),{sd:i});if(q.k==='ze'&&i%2)shroom(c,rr(-8,8),2,rr(14,24),rr(14,22),i%4?'#8a4a7a':'#5a7a3a');if(q.k==='tian')for(let j=0;j<4;j++){c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.ellipse(rr(-15,15),rr(-3,2),rr(5,10),rr(2,4),0,0,7);c.fill()}
  if(q.k==='ming'&&i%2)crystal(c,rr(-6,6),2,rr(16,30),2,i)};
@@ -58,9 +58,9 @@ function shelf(c,w,q,sd,f){seed(sd*7+w);const C=q.wood,k=q.k,G=(y0,y1)=>lin(c,0,
  if(k==='tian'||k==='ming'){capOn(c,w,q,sd);icicles(c,0,13,w*.8,k==='ming'?26:16,sd+4)}else if(k==='huang')capOn(c,w,q,sd)}
 /* get a whole level ready ahead of time, a little per frame, so nothing stalls once play begins */
 function* bakeLevel(L){let n=0;for(const _ of paintScene(L.sc)){n++;yield min(.8,n/24)}for(const k in A.s.led)GL.drop(A.s.led[k].t);A.s.led={};yield .82;L.fd=GL.field(landField(L));L.fb=[0,L.y0,Math.ceil(L.len/4)*4,Math.ceil((L.y1-L.y0)/4)*4];yield .9;for(const l of L.led){if(l.k==='c'||l.k==='t'){let h=999;for(const x of[l.x0+30,(l.x0+l.x1)/2,l.x1-30]){const y=colY_(x,l.y+20);if(y!==null)h=min(h,y-l.y)}l.dh=h<200?54:h<280?82:h<360?118:0}ledge(l)}for(const g of L.gm)if(g.led)ledge(g.led);yield .94;
- for(const _ of minionPaint(L))yield .94;if(L.folk&&!FSK){FSK=GL.tex(folkSheet(),{lod:2});yield .95}if(L.roads)for(const r of L.roads){r.pic=roadPic(r);yield .96}const bk=L.boss&&L.boss.k;if(bk==='kun'){kunSkin();yield .96;seaTex();yield .97}if(L.sea){seaTex();yield .97}if(bk&&JU[bk]){juSkin();yield .97}if(bk==='dragon'){zhuSkin();yield .97}if(bk==='liu'){xlSkin();yield .97}if(bk==='kua'){kuaSkin();yield .97;kuaArt();yield .98;seaTex();yield .98}
- L.tf=[];const thin=/huang|chang|ming/.test(L.sc)?.52:.20,put_=(x,y)=>L.tf.push({x,y,i:Math.random()*7|0,s:.7+Math.random()*.55,f:Math.random()<.5?-1:1,b:0,v:0,cut:0,fr:Math.random()<.30});
- for(let x=20;x<L.len-20;x+=15+Math.random()*24){const i=x/COL|0,c=L.co[i],a=L.co[i-2],b=L.co[i+2];if(!c||!a||!b)continue;for(let j=0;j<c.length;j+=2){const y=c[j+1];if(y>=VOID||c[j+1]-c[j]<90)continue;const p=a[gap_(a,y)+1],q=b[gap_(b,y)+1];if(abs(p-y)>9||abs(q-y)>9||h1(x/170|0,y/90|0)<thin||L.bare&&L.bare.some(r=>x>r[0]&&x<r[1]&&abs(y-r[2])<60))continue;put_(x,y+2)}}for(const l of L.led)if(l.k==='c'||l.k==='t')for(let x=l.x0+8;x<l.x1-8;x+=18+Math.random()*34)put_(x,l.y+3)}
+ for(const _ of minionPaint(L))yield .94;if(L.folk&&!FSK){FSK=GL.tex(folkSheet(),{lod:2});yield .95}if(L.roads)for(const r of L.roads){r.pic=roadPic(r);yield .96}const bk=L.boss&&L.boss.k;if(bk==='kun'){kunSkin();yield .96;seaTex();yield .97}if(L.sea){seaTex();yield .97}if(bk&&JU[bk]){juSkin();yield .97}if(bk==='dragon'){zhuSkin();yield .97}if(bk==='liu'){xlSkin();yield .97}if(bk==='kua'){kuaSkin();yield .97;kuaArt();yield .98;seaTex();yield .98}{const p=PLACE[L.sc],q=[...(p&&p.bake?[p.bake(L)]:[]),...(bk&&FT[bk].bake?[FT[bk].bake(L)]:[])];for(const g of q)for(const _ of g)yield .98}
+ L.tf=[];const thin=/huang|chang|ming/.test(L.sc)?.52:.20,put_=(x,y,l)=>L.tf.push({x,y,l,ox:l?x-l.x0:0,oy:l?y-l.y:0,i:Math.random()*7|0,s:.7+Math.random()*.55,f:Math.random()<.5?-1:1,b:0,v:0,cut:0,fr:Math.random()<.30});
+ for(let x=20;x<L.len-20;x+=15+Math.random()*24){const i=x/COL|0,c=L.co[i],a=L.co[i-2],b=L.co[i+2];if(!c||!a||!b)continue;for(let j=0;j<c.length;j+=2){const y=c[j+1];if(y>=VOID||c[j+1]-c[j]<90)continue;const p=a[gap_(a,y)+1],q=b[gap_(b,y)+1];if(abs(p-y)>9||abs(q-y)>9||h1(x/170|0,y/90|0)<thin||L.bare&&L.bare.some(r=>x>r[0]&&x<r[1]&&abs(y-r[2])<60))continue;put_(x,y+2)}}for(const l of L.led)if(l.k==='c'||l.k==='t')for(let x=l.x0+8;x<l.x1-8;x+=18+Math.random()*34)put_(x,l.y+3,l)}
 const dropLevel=L=>{if(L&&L.fd){GL.drop(L.fd);L.fd=null}if(L&&L.roads)for(const r of L.roads)if(r.pic){GL.drop(r.pic.t);r.pic=null}};
 /* what hangs in the sky of each country */
 const CEL={
@@ -86,18 +86,20 @@ function drawLand(L,cam,Z,W,H,T,o){const s=A.s,q=s.q,mod=(a,b)=>(a%b+b)%b,x0=cam
  if(q.k==='ming')farFish(W,H,hz,hs,T,cam);
  for(let j=0;j<3;j++){const par=.05+.05*j,S_=(.30+.10*j)*hs,wd=2500*S_,d=mod(-cam.x*par*Z-j*430,wd);for(let i=-1;i<W/wd+1;i++)GL.put(s.far[j],d+i*wd,hz+H*.09*j-H*.06,S_,q.night?.62+.18*j:.42+.17*j)}
  {const S_=.74*Z*max(1,H/760*.9),wd=1760*S_,d=mod(-cam.x*.42*Z,wd),y=H*.86-dy*Z*.62;for(let i=-1;i<W/wd+1;i++)GL.put(s.mid,d+i*wd,y,S_,.92)}
- GL.setView(Z,ox,oy);const mc=q.night?HX(q.bk[0]==='#2c2444'?'#6a3a4a':'#8a86b8',.62):undefined;for(let i=Math.floor(x0/330)-2;i<x1/330+2;i++)GL.put(A.mist[mod(i,4)],i*330+h1(i,3)*170+sin(T*.1+i)*30,cam.y+130+240*h1(i,5),1.2+h1(i,6),q.night?.34:.62);
+ GL.setView(Z,ox,oy);const mc=q.mist?HX(q.mist,.62):q.night?HX(q.bk[0]==='#2c2444'?'#6a3a4a':'#8a86b8',.62):undefined;for(let i=Math.floor(x0/330)-2;i<x1/330+2;i++)GL.put(A.mist[mod(i,4)],i*330+h1(i,3)*170+sin(T*.1+i)*30,cam.y+130+240*h1(i,5),1.2+h1(i,6),q.night?.34:.62);
  const D=(d,S)=>{const p=S[d.i%S.length],sh=(d.k==='hang'?sin(T*1.1+d.x)*.03:sin(T*.8+d.x)*.010)+(d.q||0),kx=(p.nf?1:d.f)*d.s,X0=d.x+p.x*kx+(d.jx||0),X1=X0+p.w*kx,Y1=d.y+(p.y+p.h)*d.s,Y0=d.y+p.y*d.s*(1+(d.sq||0));if(d.k==='hang'){const e=sh*(p.h*d.s);GL.quad(p.t.t,X0,Y0,X1,Y0,X1+e,Y1,X0+e,Y1,0,0,1,1,GL.WHITE,0)}else GL.quad(p.t.t,X0-sh*(p.y*d.s),Y0,X1-sh*(p.y*d.s),Y0,X1,Y1,X0,Y1,0,0,1,1,GL.WHITE,0);if(p.mv)ecDraw(d,p,kx,sh)},see=d=>d.x>x0-300&&d.x<x1+300&&d.y>y0-300&&d.y<y1+700;
  const G={S:L.fd,C:s.C,I:s.I,box:L.fb,...s.o};
- if(L.back.some(b=>b.x1>x0&&b.x0<x1&&b.y1>y0&&b.y0<y1))GL.land(G,1);
+ if(o.veil)o.veil(x0,y0,x1,y1);if(L.back.some(b=>b.x1>x0&&b.x0<x1&&b.y1>y0&&b.y0<y1))GL.land(G,1);
  for(const d of L.dec)if(see(d)&&!d.k)D(d,s.out);
  for(const d of L.dec)if(see(d)&&d.k)D(d,d.k==='hang'?s.hang:s.ins);
- if(o.back)o.back();
- for(const t of L.tf)if(!t.fr&&t.x>x0-40&&t.x<x1+40&&t.y>y0-10&&t.y<y1+50)drawTuft(t,T);
+ if(o.back)o.back();{const p=pl_();if(p&&p.under)p.under(x0,x1,y0,y1)}
+ for(const t of L.tf)if(!t.fr&&t.x>x0-40&&t.x<x1+40&&t.y>y0-10&&t.y<y1+50){const a=tuftA(t);if(a>.02)drawTuft(t,T,a)}
  GL.land(G,2);
  for(const l of L.led)if(!l.hid&&l.k!=='p'&&l.x1>x0-60&&l.x0<x1+60&&l.y>y0-60&&l.y<y1+160){const a=l.a??1;if(a>.01)GL.put(ledge(l),(l.x0+l.x1)/2+(l.jx||0),l.y+(l.k==='b'||l.k==='s'||l.k==='p'?0:2)+(l.jy||0),1,a)}
  if(o.decals)o.decals();
  for(let i=Math.floor(x0/520)-1;i<x1/520+1;i++){const x=i*520+h1(i,13)*300-T*9%520,y=colY_(x,cam.y+60);if(y===null||y>y1+300||y<y0)continue;GL.put(A.mist[mod(i+2,4)],x,max(y+300,cam.y+210)+90*h1(i,15),1.5,q.night?.26:.55)}GL.flush()}
 /* something very large goes by, a long way out */
 function farFish(W,H,hz,s,T,cam){const u=(T*.018)%1,x=W*(1.35-1.7*u)-cam.x*.02,y=hz+34*s+10*s*sin(T*.5),k=1.5*s,c=HX('#1c3a4e',.42);GL.putr(FXS.disc,x,y,.04*sin(T*.4),3.1*k,.62*k,1,c);GL.putr(FXS.disc,x+90*k,y-3*k,.1,1.6*k,.32*k,1,c);const t=x+190*k,w=.35*sin(T*1.1);GL.quad(GL.white.t,t-40*k,y-6*k,t+66*k,y-(44+20*w)*k,t+30*k,y,t+66*k,y+(34-20*w)*k,0,0,1,1,c,0)}
-function drawTuft(t,T){const s=t.cut?A.s.stub:A.s.tuft[t.i],k=t.s,w=sin(T*1.9+t.x*.021)*.10+sin(T*4.3+t.x*.05)*.04+t.b,h=-s.y*k,X0=t.x+s.x*k*t.f,X1=X0+s.w*k*t.f,Y0=t.y+s.y*k*(1-min(.5,abs(t.b)*.3)),Y1=t.y+(s.y+s.h)*k,d=w*h;GL.quad(s.t.t,X0+d,Y0,X1+d,Y0,X1,Y1,X0,Y1,0,0,1,1,GL.WHITE,0)}
+/* what grows on a ledge shakes with it, falls with it and is gone while it is gone */
+const tuftA=t=>{const l=t.l;if(!l)return 1;t.x=l.x0+t.ox+(l.jx||0);t.y=l.y+t.oy+(l.jy||0);return l.a??1};
+function drawTuft(t,T,a=1){const s=t.cut?A.s.stub:A.s.tuft[t.i],k=t.s,w=sin(T*1.9+t.x*.021)*.10+sin(T*4.3+t.x*.05)*.04+t.b,h=-s.y*k,X0=t.x+s.x*k*t.f,X1=X0+s.w*k*t.f,Y0=t.y+s.y*k*(1-min(.5,abs(t.b)*.3)),Y1=t.y+(s.y+s.h)*k,d=w*h;GL.quad(s.t.t,X0+d,Y0,X1+d,Y0,X1,Y1,X0,Y1,0,0,1,1,a<1?HX('#ffffff',a):GL.WHITE,0)}

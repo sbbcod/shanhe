@@ -77,5 +77,5 @@ const KIT={lang:{c:['L1','L2','L3','L4'],in:'RL'},dou:{c:['D1','D2','D3'],in:'D1
 for(const w in KIT)CHAIN[w]=KIT[w].c;
 for(const n in MO)MO[n].id=n;
 MO.Y1.stamp=1;MO.Y2.stamp=1;MO.Y3.deton=1;MO.YC.deton=1;for(const n of['EX1','EX2','EX3'])MO[n].exec=1;
-const kitOf=n=>KIT[run.w][n]||n;
-const armOpen=(F,A,t)=>{F.fopen=!!(A&&(A.a!==undefined?t>=A.a-.075&&t<=max(A.b,A.b2||0)+.07:A.hold||A.wide))};
+const kitOf=n=>KIT[P.F.away?'quan':run.w][n]||n;
+const armOpen=(F,A,t)=>{F.fopen=F.pen==='san'?A&&A.op?A.op(t):0:!!(A&&(A.a!==undefined?t>=A.a-.075&&t<=max(A.b,A.b2||0)+.07:A.hold||A.wide))};

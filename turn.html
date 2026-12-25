@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>一笔山河</title>
+<!-- the stage a phone plays on. The game is made to be wide, and a phone is often upright: its turning is switched off, or the browser it is opened in never turns (Huawei's own, and most that live inside a chat).
+     So the game sits in a frame, and while the page is taller than it is wide the frame lies on its side. Turn the phone by hand and it is right; if the page then turns as well, the frame stands up again, and nothing is loaded twice.
+     index.html sends phones here; anything else that opens this page is sent back -->
+<script>if(!(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=560)&&!/#dev/.test(location.hash))location.replace('index.html'+location.search)</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="水墨画风的横版动作肉鸽。红衣侠客带两件兵器闯十三个地方，打《山海经》里的神兽，打过的地方从灰墨变回青绿。手机、电脑打开就能玩。">
+<meta property="og:type" content="website"><meta property="og:title" content="一笔山河"><meta property="og:description" content="水墨横版动作肉鸽。斩一只墨妖，还一片青绿。手机、电脑打开就能玩。"><meta property="og:url" content="https://sbbcod.github.io/shanhe/"><meta property="og:image" content="https://sbbcod.github.io/shanhe/og.jpg">
+<meta name="theme-color" content="#e9dbbc"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="一笔山河"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+html,body{position:fixed;inset:0;margin:0;overflow:hidden;background:#e9dbbc;overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%}
+#g{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#e9dbbc}
+/* how much of each side belongs to the phone: the notch, the bar one swipes home with */
+#p{position:fixed;visibility:hidden;pointer-events:none;inset:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+/* upright, and to be read upright: turn me */
+#h{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 5vh);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 26px 13px;color:#f4e9cf;background:rgba(29,26,30,.86);border-radius:8px 13px 9px 15px;box-shadow:0 0 0 2px #cda44a;font:500 18px/1.4 "Noto Serif SC","Songti SC",serif;white-space:nowrap;pointer-events:none;transition:opacity .5s}
+#h[hidden]{display:none}#h.off{opacity:0}#h i{width:34px;height:60px;border:3px solid currentColor;border-radius:7px;animation:t 2.2s cubic-bezier(.6,0,.3,1) infinite}@keyframes t{0%,22%{transform:none}62%,100%{transform:rotate(-90deg)}}
+</style>
+</head>
+<body>
+<div id="p"></div>
+<iframe id="g" title="一笔山河" allow="fullscreen; autoplay; gamepad; screen-wake-lock" allowfullscreen scrolling="no"></iframe>
+<div id="h" hidden><i></i><span>把手机横过来，顶朝左</span></div>
+<script>
+const g=document.getElementById('g'),h=document.getElementById('h'),p=document.getElementById('p');let was='';
+g.src='index.html'+(location.search||'')+(location.hash||'');
+/* what the game sees: always wide */
+function fit(){const w=innerWidth,H=innerHeight,up=H>w*1.05,c=getComputedStyle(p),[t,r,b,l]=['Top','Right','Bottom','Left'].map(k=>parseFloat(c['padding'+k])||0),s=g.style,k=[w,H,t,r,b,l].join();
+ if(k!==was){was=k;s.width=(up?H:w)+'px';s.height=(up?w:H)+'px';s.transform=up?`translate(${w}px,0) rotate(90deg)`:'none'}
+ if(window.turned!==undefined&&window.turned!==up)g.contentWindow?.turn_?.();window.turned=up;if(!up)h.classList.add('off');
+ // the sides turn with it: what was the top of the phone is now the left of the picture
+ const q=g.contentWindow;if(q&&q.inset_)q.inset_(...(up?[t,r,Math.max(b,8),Math.max(l,14)]:[l,t,r,b]))}
+for(const e of['resize','orientationchange','pageshow'])addEventListener(e,()=>{fit();setTimeout(fit,120);setTimeout(fit,600)});
+/* the game calls when it is there; waiting for the frame to finish loading would mean waiting for a font from abroad */
+window.here=q=>{fit();q.focus();q.addEventListener('pointerdown',()=>h.classList.add('off'),true)};
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+fit();h.hidden=!window.turned;
+</script>
+</body>
+</html>

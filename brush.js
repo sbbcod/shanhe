@@ -1,4 +1,7 @@
 'use strict';
+/* two things that phones a few years old do not know (before Safari 16, Chrome 99). without them the game would not even open there */
+if(![].at)for(const k of[Array,String])Object.defineProperty(k.prototype,'at',{configurable:true,writable:true,value(i){return this[i<0?this.length+i:i]}});
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r=0){const q=[].concat(r);let a=q[0]||0,b=q[1]??a,c=q[2]??a,d=q[3]??b;const k=Math.min(1,...[[w,a+b],[w,c+d],[h,a+d],[h,b+c]].map(([l,s])=>s>0?l/s:1));a*=k;b*=k;c*=k;d*=k;this.moveTo(x+a,y);this.lineTo(x+w-b,y);this.arcTo(x+w,y,x+w,y+b,b);this.lineTo(x+w,y+h-c);this.arcTo(x+w,y+h,x+w-c,y+h,c);this.lineTo(x+d,y+h);this.arcTo(x,y+h,x,y+h-d,d);this.lineTo(x,y+a);this.arcTo(x,y,x+a,y,a);this.closePath()};
 const PI=Math.PI,sin=Math.sin,cos=Math.cos,abs=Math.abs,max=Math.max,min=Math.min,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,lp=(a,b,k)=>a+(b-a)*k,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 let S=1;const R=()=>{S=(S+0x6D2B79F5)|0;let q=Math.imul(S^S>>>15,1|S);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296},rr=(a,b)=>a+(b-a)*R(),seed=s=>{S=s*7919+13};
 const h1=(i,s)=>{let x=Math.imul((i|0)^0x9E3779B9,0x85EBCA6B)^Math.imul((s*1000)|0,0xC2B2AE35);x^=x>>>13;x=Math.imul(x,0x27D4EB2F);x^=x>>>15;return(x>>>0)/4294967296};

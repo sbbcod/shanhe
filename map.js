@@ -30,16 +30,41 @@ const ZI={
  亚:{h:[[0,0,3],[2,0,3]],v:[[1,0,2],[2,0,2],[.3,1,2],[2.7,1,2]]},
  圭:{h:[[1,.3,1.7],[2,0,2],[3,.3,1.7],[4,0,2]],v:[[1,0,4]]},
  丰:{h:[[1,.2,1.8],[2,.35,1.65],[3,0,2]],v:[[1,0,4]]},
- 且:{h:[[0,.4,1.6],[1,.4,1.6],[2,.4,1.6],[3,0,2]],v:[[.4,0,3],[1.6,0,3]]}
+ 且:{h:[[0,.4,1.6],[1,.4,1.6],[2,.4,1.6],[3,0,2]],v:[[.4,0,3],[1.6,0,3]]},
+ /* the harder ones. x: a piece that only joins two parts which the brush leaves apart. it is a road like any other, but no stroke: the little map draws it as a hair */
+ 凸:{h:[[0,.9,2.1],[1,0,.9],[1,2.1,3],[2,0,3]],v:[[.9,0,1],[2.1,0,1],[0,1,2],[3,1,2]]},
+ 凹:{h:[[0,0,.9],[0,2.1,3],[1,.9,2.1],[2,0,3]],v:[[0,0,2],[3,0,2],[.9,0,1],[2.1,0,1]]},
+ 旦:{h:[[0,.2,1.8],[1,.2,1.8],[2,.2,1.8],[3,0,2]],v:[[.2,0,2],[1.8,0,2],[1,2,3]],x:{v:[[1,2,3]]}},
+ 吕:{h:[[0,.3,1.5],[1,.3,1.5],[2,0,1.8],[3,0,1.8]],v:[[.3,0,1],[1.5,0,1],[0,2,3],[1.8,2,3],[.9,1,2]],x:{v:[[.9,1,2]]}},
+ 申:{h:[[1,0,2],[2,0,2],[3,0,2]],v:[[0,1,3],[2,1,3],[1,0,4]]},
+ 曲:{h:[[1,0,2.4],[2,0,2.4],[3,0,2.4]],v:[[0,1,3],[.8,0,3],[1.6,0,3],[2.4,1,3]]},
+ 冊:{h:[[0,.5,2.9],[1,0,3.4]],v:[[.5,0,2],[1.3,0,2],[2.1,0,2],[2.9,0,2]]},
+ 皿:{h:[[0,.5,2.9],[2,0,3.4]],v:[[.5,0,2],[1.3,0,2],[2.1,0,2],[2.9,0,2]]},
+ 耳:{h:[[0,0,2.2],[1,.5,1.7],[2,.5,1.7],[3,0,2.2]],v:[[.5,0,3],[1.7,0,4]]},
+ 韭:{h:[[0,0,.9],[1,0,.9],[2,0,.9],[0,1.7,2.6],[1,1.7,2.6],[2,1.7,2.6],[3,0,2.6]],v:[[.9,0,3],[1.7,0,3]]},
+ 回:{h:[[0,0,3],[3,0,3],[1,1,2],[2,1,2]],v:[[0,0,3],[3,0,3],[1,1,2],[2,1,2],[1.5,0,1]],x:{v:[[1.5,0,1]]}},
+ 匡:{h:[[0,0,2.6],[4,0,2.6],[1,.8,2.4],[2,.9,2.3],[3,.8,2.4]],v:[[0,0,4],[1.6,0,3]],x:{v:[[1.6,0,1]]}},
+ 亞:{h:[[0,.2,2.2],[1,0,.8],[1,1.6,2.4],[2,0,.8],[2,1.6,2.4],[3,0,2.4]],v:[[.8,0,1],[1.6,0,1],[0,1,2],[2.4,1,2],[.8,2,3],[1.6,2,3]]},
+ 里:{h:[[0,.2,1.8],[1,.2,1.8],[2,.2,1.8],[3,.4,1.6],[4,0,2]],v:[[.2,0,2],[1.8,0,2],[1,0,4]]},
+ 車:{h:[[0,0,2.2],[1,.3,1.9],[2,.3,1.9],[3,.3,1.9],[4,0,2.2]],v:[[.3,1,3],[1.9,1,3],[1.1,0,5]]},
+ 直:{h:[[1,0,2],[2,.4,1.6],[3,.4,1.6],[4,.4,1.6],[5,0,2]],v:[[1,0,2],[.4,2,5],[1.6,2,5]]},
+ 品:{h:[[0,1,2.8],[1,1,2.8],[2,0,1.5],[3,0,1.5],[2,2.3,3.8],[3,2.3,3.8]],v:[[1,0,1],[2.8,0,1],[0,2,3],[1.5,2,3],[2.3,2,3],[3.8,2,3],[1,1,2],[2.8,1,2]],x:{v:[[1,1,2],[2.8,1,2]]}},
+ 門:{h:[[0,0,1],[1,0,3],[2,0,1],[0,2,3],[2,2,3]],v:[[0,0,4],[1,0,2],[2,0,2],[3,0,4]],x:{h:[[1,1,2]]}},
+ 囯:{h:[[0,0,3],[4,0,3],[1,.7,2.3],[2,.8,2.2],[3,.7,2.3]],v:[[0,0,4],[3,0,4],[1.5,0,3]],x:{v:[[1.5,0,1]]}},
+ 昌:{h:[[0,.2,1.6],[1,.2,1.6],[2,.2,1.6],[3,0,1.8],[4,0,1.8],[5,0,1.8]],v:[[.2,0,2],[1.6,0,2],[0,3,5],[1.8,3,5],[.9,2,3]],x:{v:[[.9,2,3]]}},
+ 亘:{h:[[0,0,2.2],[1,.3,1.9],[2,.3,1.9],[3,.3,1.9],[4,0,2.2]],v:[[.3,1,3],[1.9,1,3],[1.1,0,1],[1.1,3,4]],x:{v:[[1.1,0,1],[1.1,3,4]]}}
 };
-const ZIA=[['山','土','工','上','下','止','王','己','士'],['正','弓','巨','日','中','出','古','占','井'],['目','田','由','甲','亚','圭','丰','且']],ZIR=['','一','二','三'];
+/* what each act may be written with. the first mountain anyone climbs is 山; the eight he has walked last are left alone for a while */
+const ZIA=[['山','王','己','止','正','弓','巨','日','中','出','古','占','井','凸','凹','旦','吕'],['目','田','由','甲','申','亚','圭','丰','且','曲','冊','皿','耳','韭','回'],['亞','里','車','直','品','門','囯','昌','亘','匡']],ZIR=['','一','二','三'],
+/* the copybook: those one may still meet, and those he met before the lists were made harder */
+ ziAll=()=>[...new Set([...ZIA.flat(),...Object.keys(save.zi||{}).filter(z=>ZI[z])])];
 /* the same number, the same mountain: a run that is put down and taken up again finds the road where it was */
 const rng_=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 /* ================= the strokes as a graph ================= */
 function graph(z){const N=[],E=[],at=(x,y)=>{let i=N.findIndex(n=>abs(n.x-x)<.01&&n.y===y);if(i<0){i=N.length;N.push({x,y,e:[]})}return i},cut=(a,b,q)=>[a,...q.filter(v=>v>a+.01&&v<b-.01),b].sort((p,q)=>p-q);
  for(const[y,a,b]of z.h){const q=z.v.filter(v=>v[0]>=a-.01&&v[0]<=b+.01&&v[1]<=y&&v[2]>=y).map(v=>v[0]),c=[...new Set(cut(a,b,q))];for(let i=1;i<c.length;i++)E.push({v:0,a:at(c[i-1],y),b:at(c[i],y),s:z.h.findIndex(h=>h[0]===y&&h[1]===a)})}
  for(const[x,a,b]of z.v){const q=z.h.filter(h=>h[1]<=x+.01&&h[2]>=x-.01&&h[0]>a&&h[0]<b).map(h=>h[0]),c=cut(a,b,q);for(let i=1;i<c.length;i++)E.push({v:1,a:at(x,c[i-1]),b:at(x,c[i])})}
- E.forEach((e,i)=>{N[e.a].e.push(i);N[e.b].e.push(i)});return{N,E}}
+ const X=z.x||{};E.forEach((e,i)=>{N[e.a].e.push(i);N[e.b].e.push(i);const a=N[e.a],b=N[e.b];if(((e.v?X.v:X.h)||[]).some(q=>e.v?q[0]===a.x&&q[1]<=a.y&&q[2]>=b.y:q[0]===a.y&&q[1]<=a.x+.01&&q[2]>=b.x-.01))e.hid=1});return{N,E}}
 /* steps between two places, by the length of the road */
 function roads(G,from){const D=G.N.map(()=>1e9),V=G.N.map(()=>-1),q=new Set(G.N.keys());D[from]=0;while(q.size){let u=-1;for(const i of q)if(u<0||D[i]<D[u])u=i;q.delete(u);if(D[u]>=1e9)break;for(const j of G.N[u].e){const e=G.E[j],w=e.a===u?e.b:e.a,d=D[u]+e.len;if(d<D[w]){D[w]=d;V[w]=j}}}return{D,V,path(to){const p=[];while(to!==from&&V[to]>=0){const e=G.E[V[to]];p.unshift(V[to]);to=e.a===to?e.b:e.a}return p}}}
 /* ================= the rooms =================
@@ -99,19 +124,21 @@ const STAND={chang:'spear',huapi:'ci',ghost:'crow',wuyong:'blade',qi:'blade',wut
 /* ================= the mountain itself ================= */
 function buildMap(b,sc,o={}){const sd=o.sd??(run.sd=run.sd||Math.random()*2**31|0),rnd=rng_(sd),q=SCN[sc],pick=a=>a[rnd()*a.length|0],mod=run&&run.mod||'',Df=run?run.df||0:0,few=mod==='you'?.70:1;
  // a character he has not walked yet, if there is one
- const done=save.zi||{},past=run&&run.zi||[],all=ZIA[b].filter(z=>!past.includes(z)),fresh=all.filter(z=>!done[z]),nm_=pick(fresh.length?fresh:all.length?all:ZIA[b]),name=o.zi||run&&run.zn||nm_,z=ZI[name];if(run)run.zn=name;const G=graph(z),{N,E}=G;
+ const done=save.zi||{},past=[...(run&&run.zi||[]),...(save.lz||[])],all=ZIA[b].filter(z=>!past.includes(z)),fresh=all.filter(z=>!done[z]),nm_=pick(fresh.length?fresh:all.length?all:ZIA[b]),name=o.zi||run&&run.zn||(b||save.seen.base||run&&run.demo?nm_:'山'),z=ZI[name];if(run){if(!run.zn&&!o.zi&&!run.demo)save.lz=[name,...(save.lz||[]).filter(z=>z!==name)].slice(0,8);run.zn=name}const G=graph(z),{N,E}=G;
  const Hn=E.reduce((a,e)=>a+(e.v?0:N[e.b].x-N[e.a].x),0),Vn=E.reduce((a,e)=>a+(e.v?N[e.b].y-N[e.a].y:0),0),GX=cl((10100+900*b-Vn*ROWH*.7)/Hn,1140,3200);for(const e of E)e.len=e.v?(N[e.b].y-N[e.a].y)*ROWH:(N[e.b].x-N[e.a].x)*GX;
  /* loose ends: both ends of every stroke across, and any stroke down that stops in the air */
  const PT=[];z.h.forEach(([y,a,c],i)=>{for(const s of[-1,1]){const n=N.findIndex(n=>abs(n.x-(s<0?a:c))<.01&&n.y===y);PT.push({n,s,v:0,st:i,cor:N[n].e.some(j=>E[j].v)})}});for(const[x,a,c]of z.v)for(const y of[a,c]){const n=N.findIndex(n=>abs(n.x-x)<.01&&n.y===y);if(!N[n].e.some(j=>!E[j].v))PT.push({n,s:0,v:y===a?-1:1})}
  // two rows of the same height must leave each other room
  const OC=[...N.map(n=>[n.x,n.y]),...z.v.flatMap(([x,a,c])=>{const o=[];for(let y=a+1;y<c;y++)o.push([x,y]);return o})],roomOn=(n,s)=>{let m=1e9;for(const[x,y]of OC)if(y===n.y&&(x-n.x)*s>.01)m=min(m,abs(x-n.x)*GX);return m};for(const p of PT){const n=N[p.n];if(p.v){const l=roomOn(n,-1),r=roomOn(n,1);p.s=l===r?(rnd()<.5?-1:1):l>r?-1:1;p.cor=true}p.room=roomOn(n,p.s)}
+ // two ends that look at each other share what is between them; one that looks at the foot of a shaft leaves that its landing
+ for(const p of PT){const n=N[p.n];let d=1e9,o=null;for(const q of PT){const m=N[q.n],l=(m.x-n.x)*p.s*GX;if(q.n!==p.n&&m.y===n.y&&l>1&&l<d){d=l;o=q}}if(!o||d>p.room+1)continue;const back=o.s===-p.s,h=d/2-100,r=o.v&&!p.v?min(back?h:1e9,d-500):back?h:o.v?d-440:1e9;if(r<1e8)p.room=min(p.room,r+(p.cor?368:320))}
  const RD=PT.map(p=>roads(G,p.n));let best=[];{let mx=0;const c=[];for(let i=0;i<PT.length;i++)for(let j=0;j<PT.length;j++)if(PT[i].n!==PT[j].n){const d=RD[i].D[PT[j].n];mx=max(mx,d);c.push([i,j,d])}best=c.filter(q=>q[2]>=mx*.58)}
  // from the far left to the far right is the one thing it should seldom be
- const side=p=>N[p.n].x*2/Math.max(...N.map(n=>n.x))-1,wt=([i,j])=>(side(PT[i])<-.5&&side(PT[j])>.5?.25:1)*(PT[j].v>0?1.5:1)*(PT[i].v<0?1.3:1)*(PT[i].v>0?.2:1);let S=0;for(const c of best)S+=wt(c);let t=rnd()*S,ck=best[0];for(const c of best)if((t-=wt(c))<=0){ck=c;break}const[si,xi]=ck;PT[si].g='start';PT[xi].g='exit';
+ const side=p=>N[p.n].x*2/Math.max(...N.map(n=>n.x))-1,tight=(p,w)=>p.room-(p.cor?600:320)<w?.06:1,wt=([i,j])=>tight(PT[i],700)*tight(PT[j],520)*(side(PT[i])<-.5&&side(PT[j])>.5?.25:1)*(PT[j].v>0?1.5:1)*(PT[i].v<0?1.3:1)*(PT[i].v>0?.2:1);let S=0;for(const c of best)S+=wt(c);let t=rnd()*S,ck=best[0];for(const c of best)if((t-=wt(c))<=0){ck=c;break}const[si,xi]=ck;PT[si].g='start';PT[xi].g='exit';
  const main=new Set(RD[si].path(PT[xi].n)),off=p=>{const path=RD[si].path(p.n);return path.filter(e=>!main.has(e)).reduce((a,e)=>a+E[e].len,0)};
  // what waits at the rest of them. the worst thing at the end of the longest way round
  const free=PT.filter(p=>!p.g).map(p=>[off(p)+rnd()*500,p]).sort((a,b)=>b[0]-a[0]).map(q=>q[1]),want=['altar','trial','page','chest','secret','chest','soul'];let onway=['shop'];{const c=rnd(),d=rnd(),e=rnd();if(b&&d<.45)want.splice(2,0,'curse');if(c<.42)want.splice(1,0,'ren');if(b>1||b&&e<.5){want.splice(4,0,'shop');onway=[]}}if(mod==='bao')want.splice(4,0,'chest','chest');const inl=onway;for(const g of want){const need=GW[g]||400,i=free.findIndex(p=>p.room>need+(p.cor?600:320));if(i<0){if(/altar|shop|chest|page/.test(g)&&!inl.includes(g))inl.push(g);continue}free[i].g=g;free.splice(i,1)}for(const p of free)p.g='nook';
- for(const p of PT)p.w=min(GW[p.g]||240,p.room>=1e9?1e9:p.room-(p.cor?600:320));
+ for(const p of PT)p.w=min(GW[p.g]||240,p.room>=1e9?1e9:max(40,p.room-(p.cor?600:320)));
  /* onto the ground */
  let lo=1e9,hi=-1e9;const XO=[],Yr=r=>r*ROWH;for(const p of PT){const x=N[p.n].x*GX,e=x+p.s*((p.cor?NCELL:0)+p.w);p.e=e;lo=min(lo,e,p.v?x-340:1e9);hi=max(hi,e,p.v?x+340:-1e9)}const MX=260-lo,len=Math.ceil((hi+MX+260)/COL)*COL,X_=n=>MX+n.x*GX;for(const n of N){n.X=X_(n);n.Y=Yr(n.y)}
  const L=blankLevel('map',b,sc,len),mr=Math.max(...N.map(n=>n.y)),mn=Math.min(...N.map(n=>n.y));L.zi=name;L.y0=Yr(mn)-960;L.y1=Yr(mr)+350;L.sd=sd;L.mod=mod;const co=L.co,ceil=(x,y)=>y-HEAD-34*(fb(x*.006,y*.01+3)*2-1)-14*(fb(x*.03,y)*2-1);
@@ -156,7 +183,7 @@ function buildMap(b,sc,o={}){const sd=o.sd??(run.sd=run.sd||Math.random()*2**31|
  for(const p of PT){const n=N[p.n],x0=min(p.X,n.X+(p.cor?p.s*NCELL:0)),w=abs(p.X-n.X)-(p.cor?NCELL:0);GO[p.g](L,roomAt(L,x0,w,n.Y,p.s,rnd,q,{pool:pool(1),gift,big,p,b,n}))}
  XO.forEach(([A,B,Y],i)=>{for(const r of RS[i])if(r.g)GO[r.g](L,roomAt(L,r.a,r.b-r.a,Y,1,rnd,q,{pool:pool(1),gift,big,b,inl:1}))});
  /* there is more for the feet to do than for the brush: no more wait on the roads than did before, only further apart */
- for(let o=L.foes.length-Math.round((b?16:15)*few),n=nf;o>0&&n>6;n--){const i=rnd()*n|0;if(!L.foes[i].el){L.foes.splice(i,1);o--}}
+ for(let o=L.foes.length-Math.round((b?17:15)*cl(Hn*GX/(10100+900*b-Vn*ROWH*.7),1,1.3)*few),n=nf;o>0&&n>6;n--){const i=rnd()*n|0;if(!L.foes[i].el){L.foes.splice(i,1);o--}}
  /* up on the ledges, for whoever goes and looks: something to eat, and a little ink */
  {const C=L.led.filter(l=>!l.mv&&!l.hole&&!l.hid&&!l.bl&&l.v!=='blink'&&l.x1-l.x0>84).map(l=>[rnd(),l]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]),put=(k,o)=>{const l=C.find(l=>{const x=(l.x0+l.x1)/2;return!l.gift&&sit(L,x,l.y+60)-l.y>124&&!L.items.some(i=>Math.hypot(i.x-x,i.y-l.y)<300)&&!AR.some(a=>abs(XO[a.i][2]-l.y)<500&&x>a.x&&x<a.x+a.w)&&!SH.some(s=>abs(s.x-x)<SHW/2+30)});if(!l)return;l.gift=1;L.items.push({x:(l.x0+l.x1)/2,y:l.y,k,...o})};for(let i=0;i<pc;i++)put('peach');for(let i=0;i<3;i++)put('soul',{n:3+i});for(const l of L.led)delete l.gift}
  /* waves. a handful with a shape to it, not a heap */
@@ -168,7 +195,7 @@ function buildMap(b,sc,o={}){const sd=o.sd??(run.sd=run.sd||Math.random()*2**31|
  for(const[A,B,Y]of[...XO,...PT.filter(p=>p.v).map(p=>[p.X0,p.X1,N[p.n].Y]),...SH.filter(s=>s.mid).map(s=>[s.x-280,s.x+280,s.y0])]){for(let x=A+40;x<B-40;x+=74+rnd()*150){const v=sit(L,x,Y);if(abs(v-Y)>240||abs(sit(L,x-40,Y)-v)>14||abs(sit(L,x+40,Y)-v)>14||SH.some(s=>abs(s.x-x)<SHW/2+34&&(abs(s.y0-Y)<9))||!clear__(x,v))continue;const c=co[Math.floor(x/COL)],h=v-c[gap_(c,v)];if(h>2000){L.dec.push({x,y:v+4,i:rnd()*6|0,s:.70+rnd()*.5,f:rnd()<.5?-1:1})}else{const s=min(1,(h-20)/330)*(.74+rnd()*.26);L.dec.push({k:'in',x,y:v+4,i:rnd()*9|0,s,f:rnd()<.5?-1:1});x+=60+rnd()*90}}
   for(let x=A+60;x<B-60;x+=90+rnd()*190){const c=co[Math.floor(x/COL)];if(!c)continue;const t=c[gap_(c,Y-20)],s=.55+rnd()*.45,off=[-58*s,-26,26,58*s].some(d=>{const q=co[Math.floor((x+d)/COL)];return!q||abs(q[gap_(q,Y-20)]-t)>(abs(d)>26?34:20)});if(t<=SKY/2||off||L.win.some(w=>abs(w.x-x)<120&&abs(w.y-Y)<400)||L.gm.some(g=>g.k==='pend'&&abs(g.x-x)<90||g.k==='press'&&abs((g.b.x0+g.b.x1)/2-x)<110))continue;L.dec.push({k:'hang',x,y:t+4,i:rnd()*3|0,s,f:rnd()<.5?-1:1})}}
  if(run&&run.gt)for(const i of L.items)if(i.k==='page'&&run.gt.includes(sd+'page'+Math.round(i.x)))i.got=1;
- L.nav={N,E,PT,st:PT[si],ex:PT[xi],main:[...main]};navInit(L);L.total=L.foes.length+L.ar.reduce((a,q)=>a+q.w.reduce((c,w)=>c+w.length,0),0)+4;return L}
+ L.nav={N,E,PT,st:PT[si],ex:PT[xi],main:[...main]};navInit(L);plMade(L,rnd);qianMade(L,rnd);L.total=L.foes.length+L.ar.reduce((a,q)=>a+q.w.reduce((c,w)=>c+w.length,0),0)+4;return L}
 /* ================= the ways up ================= */
 function shaft(L,s,q,rnd,b){const{x,y0,y1}=s,n=4,dy=(y1-y0)/n,d=rnd()<.5?1:-1,own={spring:'spring',shroom:'spring',draft:'draft',spout:'draft',lift:'lift'}[q.up],k=(()=>{const t=rnd();return own?t<.42?own:t<.72?'vine':'shelf':t<.5?'vine':'shelf'})(),way=[];const shelf_=(i,sd)=>{const y=y1-i*dy,in_=y>y1-HEAD+50,w=132,X=x+sd*(SHW/2-w/2);L.led.push({x0:X-w/2,x1:X+w/2,y,k:in_?'c':'s',f:in_?0:sd,s:rnd()*4|0});way.push([X,y])};
  if(k==='shelf'){for(let i=1;i<n;i++)shelf_(i,i%2?d:-d)}
@@ -199,6 +226,6 @@ const GO={
 };
 /* ================= what he has walked, and where it leads ================= */
 const CELL=150;
-function navInit(L){const{N,E}=L.nav;for(const e of E){const a=N[e.a],b=N[e.b];e.n=max(2,Math.round((e.v?b.Y-a.Y:b.X-a.X)/CELL));e.seen=new Uint8Array(e.n);e.got=0}L.nav.sum=E.reduce((a,e)=>a+e.n,0);L.nav.got=0}
+function navInit(L){const{N,E}=L.nav;for(const e of E){const a=N[e.a],b=N[e.b];e.n=max(2,Math.round((e.v?b.Y-a.Y:b.X-a.X)/CELL));e.seen=new Uint8Array(e.n);e.got=0}L.nav.sum=E.reduce((a,e)=>a+(e.hid?0:e.n),0);L.nav.got=0}
 /* once in a while is often enough */
-function navStep(L){const V=L.nav;if(!V||!P)return;const{N,E}=V,x=P.x,y=P.y-30;let hit=0;for(const e of E){const a=N[e.a],b=N[e.b];if(e.v){if(abs(x-a.X)>SHW/2+40||y<a.Y-60||y>b.Y)continue}else if(y<a.Y-HEAD-240||y>a.Y+130||x<a.X-60||x>b.X+60)continue;const u=e.v?(y-a.Y)/(b.Y-a.Y):(x-a.X)/(b.X-a.X),i=cl(u*e.n|0,0,e.n-1);for(const j of[i-1,i,i+1])if(j>=0&&j<e.n&&!e.seen[j]){e.seen[j]=1;e.got++;V.got++;hit=1}}for(const p of V.PT)if(!p.seen){const n=N[p.n];if(abs(y-n.Y+150)<330&&x>min(p.X,n.X)-10&&x<max(p.X,n.X)+10&&abs(x-n.X)>(p.cor?NCELL-30:-9)){p.seen=1;hit=1}}if(hit)V.v=(V.v||0)+1;return hit}
+function navStep(L){const V=L.nav;if(!V||!P)return;const{N,E}=V,x=P.x,y=P.y-30;let hit=0;for(const e of E){const a=N[e.a],b=N[e.b];if(e.v){if(abs(x-a.X)>SHW/2+40||y<a.Y-60||y>b.Y)continue}else if(y<a.Y-HEAD-240||y>a.Y+130||x<a.X-60||x>b.X+60)continue;const u=e.v?(y-a.Y)/(b.Y-a.Y):(x-a.X)/(b.X-a.X),i=cl(u*e.n|0,0,e.n-1);for(const j of[i-1,i,i+1])if(j>=0&&j<e.n&&!e.seen[j]){e.seen[j]=1;e.got++;if(!e.hid)V.got++;hit=1}}for(const p of V.PT)if(!p.seen){const n=N[p.n];if(abs(y-n.Y+150)<330&&x>min(p.X,n.X)-10&&x<max(p.X,n.X)+10&&abs(x-n.X)>(p.cor?NCELL-30:-9)){p.seen=1;hit=1}}if(hit)V.v=(V.v||0)+1;return hit}

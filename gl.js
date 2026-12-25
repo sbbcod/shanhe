@@ -26,9 +26,11 @@ void main(){if(vD<0.)discard;vec3 n=normalize(vN);vec2 u=vU;bool cloth=vM>.5&&vM
 const FSV=`out vec2 vU;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vU=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
 const OLF=`in vec2 vU;uniform sampler2D C,A,N;uniform vec2 px;uniform float r;uniform vec3 ink;uniform vec4 V;out vec4 o;
 float dz(vec4 a){return a.r*65280.+a.g*255.;}
+// how far one thing must stand before another to be inked: little between strangers, much within one body, half that between ids 128 apart (a sleeve and its coat)
+float kin(float d){return d<.002?92.:abs(d-.50196)<.002?54.:16.;}
 void main(){vec4 a0=texture(A,vU);float hit=a0.a;for(int i=0;i<4;i++){vec2 d=vec2(i<2?(i==0?1.:-1.):0.,i>1?(i==2?1.:-1.):0.);hit+=texture(A,vU+d*px*r*1.5).a;}if(hit<.5)discard;
  vec2 w=(gl_FragCoord.xy-V.zw)/V.xy;float nr=r*(.55+1.05*texture(N,w*vec2(.013,-.013)).r),z0=dz(a0),e=0.;
- for(int i=0;i<14;i++){float t=float(i)*2.39996,q=i<10?1.:.55;vec2 d=vec2(cos(t),sin(t))*q;vec4 a=texture(A,vU+d*nr*px);float dd=dz(a)-z0;float f=a0.a<.5?step(.5,a.a):step(.5,a.a)*step(abs(a.b-a0.b)>.002?16.:92.,dd);e+=f;}
+ for(int i=0;i<14;i++){float t=float(i)*2.39996,q=i<10?1.:.55;vec2 d=vec2(cos(t),sin(t))*q;vec4 a=texture(A,vU+d*nr*px);float dd=dz(a)-z0;float f=a0.a<.5?step(.5,a.a):step(.5,a.a)*step(kin(abs(a.b-a0.b)),dd);e+=f;}
  float l=smoothstep(.02,.26,e/14.);vec4 c=texture(C,vU);o=vec4(mix(c.rgb*c.a,ink,l),max(c.a,l));}`;
 const CPF=`in vec2 vU;uniform sampler2D C;uniform float a;out vec4 o;void main(){o=texture(C,vU)*a;}`;
 /* a brush stroke through the air: u runs head to tail, v across; it tears into flying white as it ages */
@@ -40,9 +42,11 @@ const TRF=`in vec4 vQ,vC,vH;uniform sampler2D B,N;out vec4 o;void main(){float u
 /* where colour has come back */
 const MKV=`in vec2 p;in vec4 q;out vec4 vQ;void main(){vQ=q;gl_Position=vec4(p,0.,1.);}`;
 const MKF=`in vec4 vQ;out vec4 o;void main(){float d=length(vQ.xy);if(d>1.)discard;float k=1.-d;o=vec4(smoothstep(0.,.42,k),smoothstep(0.,.10,k)*(1.-smoothstep(.10,.30,k))*vQ.z,0.,1.);}`;
-const WLF=`in vec2 vU;uniform sampler2D C,M,N;uniform vec4 V;uniform vec2 sz;uniform vec3 ga,gb,gc;out vec4 o;void main(){vec4 c=texture(C,vU);vec2 w=(gl_FragCoord.xy-V.zw)/V.xy;vec3 n=texture(N,w*vec2(.0016,-.0016)).rgb,n2=texture(N,w*vec2(.0062,-.0062)).rgb;vec2 m=texture(M,vU+(n.rg-.5)*.05).rg;
+const WLF=`in vec2 vU;uniform sampler2D C,M,N;uniform vec4 V;uniform vec2 sz;uniform vec3 ga,gb,gc;uniform float hk;out vec4 o;void main(){vec4 c=texture(C,vU);vec3 c0=c.rgb;vec2 w=(gl_FragCoord.xy-V.zw)/V.xy;vec3 n=texture(N,w*vec2(.0016,-.0016)).rgb,n2=texture(N,w*vec2(.0062,-.0062)).rgb;vec2 m=texture(M,vU+(n.rg-.5)*.05).rg;
  float k=smoothstep(.40,.60,m.r+(n.r-.5)*.55*step(.01,m.r)+(n2.g-.5)*.22*step(.01,m.r));float L=dot(c.rgb,vec3(.30,.59,.11));vec3 g=mix(ga,gb,L);c.rgb*=gc;
- float e=k*(1.-k)*4.;vec3 col=mix(g,c.rgb,k);col*=1.-.16*e;col+=vec3(.95,.62,.22)*m.g*.35*smoothstep(.35,.9,n2.r+.2);o=vec4(col,1.);}`;
+ float e=k*(1.-k)*4.;vec3 col=mix(g,c.rgb,k);col*=1.-.16*e;col+=vec3(.95,.62,.22)*m.g*.35*smoothstep(.35,.9,n2.r+.2);
+ // a land may keep its fire: what is red hot stays so, grey or not, and burns as bright as it is told
+ if(hk>0.){float t=(c0.r-min(c0.g,c0.b))/max(c0.r,.01);col=mix(col,c0*hk,smoothstep(.70,.86,t)*smoothstep(.24,.52,c0.r)*step(c0.g,c0.r)*step(c0.b,c0.g+.03));}o=vec4(col,1.);}`;
 /* the rock: S says how far the skin is and how deep one lies, C is the scene's own texture stroke, I the far country that shows inside a thick wall.
    edges are walked on, so tops stay where they are; walls and undersides may wander */
 const LDF=`in vec2 vU;uniform sampler2D S,N,C,I;uniform vec4 V,B;uniform vec3 pal[12];uniform vec4 cap,kn,bk;uniform vec3 ink,pap,gold;uniform vec2 ts;uniform float md;out vec4 o;
@@ -127,8 +131,8 @@ function strip(n,at,col,hot){if(n<2)return;flush();if(tn+n*2>23000)trails();cons
 let ts=[];function trails(){if(!tn)return;flush();g.useProgram(P.tr.p);g.uniform4fv(P.tr.u.V,VW);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,brist.t);g.uniform1i(P.tr.u.B,0);g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,noise.t);g.uniform1i(P.tr.u.N,1);g.bindVertexArray(tv);g.bindBuffer(g.ARRAY_BUFFER,tvb);g.bufferSubData(g.ARRAY_BUFFER,0,TF,0,tn*8);for(let i=0;i<ts.length;i+=2)g.drawArrays(g.TRIANGLE_STRIP,ts[i],ts[i+1]*2);ts=[];tn=0}
 /* the land in grey, colour where blooms lie; list: [x,y,r,edge] in px */
 function world(B){flush();const m=F.mk;bind(m);g.disable(g.BLEND);g.clearColor(0,0,0,1);g.clear(g.COLOR_BUFFER_BIT);g.enable(g.BLEND);g.blendEquation(g.MAX);g.useProgram(P.mk.p);const a=[];for(const b of B){const x=b[0]/W*2-1,y=1-b[1]/H*2,rx=b[2]/W*2,ry=b[2]/H*2;for(const[i,j]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])a.push(x+i*rx,y+j*ry,i,j,b[3]||0,0)}if(a.length){g.bindVertexArray(mv);g.bindBuffer(g.ARRAY_BUFFER,mvb);g.bufferData(g.ARRAY_BUFFER,new Float32Array(a),g.STREAM_DRAW);g.drawArrays(g.TRIANGLES,0,a.length/6)}g.blendEquation(g.FUNC_ADD);g.disable(g.BLEND);
- bind(F.mn);g.useProgram(P.wl.p);const U=P.wl.u;[F.bg.c[0],m.c[0],noise.t].forEach((t,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t)});g.uniform1i(U.C,0);g.uniform1i(U.M,1);g.uniform1i(U.N,2);g.uniform4f(U.V,vk,-vk,vx,H-vy);g.uniform3fv(U.ga,GR[0]);g.uniform3fv(U.gb,GR[1]);g.uniform3fv(U.gc,GR[2]);g.bindVertexArray(null);g.drawArrays(g.TRIANGLES,0,3);g.enable(g.BLEND)}
-/* two inks for a land without colour: its darkest and its lightest; and what light falls on it once it has colour */
+ bind(F.mn);g.useProgram(P.wl.p);const U=P.wl.u;[F.bg.c[0],m.c[0],noise.t].forEach((t,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t)});g.uniform1i(U.C,0);g.uniform1i(U.M,1);g.uniform1i(U.N,2);g.uniform4f(U.V,vk,-vk,vx,H-vy);g.uniform3fv(U.ga,GR[0]);g.uniform3fv(U.gb,GR[1]);g.uniform3fv(U.gc,GR[2]);g.uniform1f(U.hk,GR[3]||0);g.bindVertexArray(null);g.drawArrays(g.TRIANGLES,0,3);g.enable(g.BLEND)}
+/* two inks for a land without colour: its darkest and its lightest; what light falls on it once it has colour; and, fourth, how brightly its fire burns through the grey (none: not at all) */
 const GR0=[[.030,.0275,.032],[1,.98,.923],[1,1,1]];let GR=GR0;const grade=a=>{GR=a||GR0};
 /* the rock, over whatever has been painted so far. o: S C I textures, box [x0,y0,w,h], pal 36 numbers, and the scene's few measures */
 function land(o,md){flush();g.useProgram(P.ld.p);const U=P.ld.u;[o.S.t,noise.t,o.C.t,o.I.t].forEach((t,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t)});g.uniform1i(U.S,0);g.uniform1i(U.N,1);g.uniform1i(U.C,2);g.uniform1i(U.I,3);g.uniform4f(U.V,vk,-vk,vx,th-vy);g.uniform4fv(U.B,o.box);g.uniform3fv(U.pal,o.pal);g.uniform4fv(U.cap,o.cap);g.uniform4fv(U.kn,o.kn);g.uniform4fv(U.bk,o.bk);g.uniform3fv(U.ink,o.ink);g.uniform3fv(U.pap,o.pap);g.uniform3fv(U.gold,o.gold);g.uniform2fv(U.ts,o.ts);g.uniform1f(U.md,md);g.bindVertexArray(null);g.drawArrays(g.TRIANGLES,0,3);g.activeTexture(g.TEXTURE0)}
@@ -148,7 +152,7 @@ function init(cv_){g=cv_.getContext('webgl2',{alpha:false,antialias:false,depth:
  noise=mkNoise();brist=mkBristle();const w=document.createElement('canvas');w.width=w.height=4;const q=w.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,4,4);white=tex(w);g.disable(g.CULL_FACE);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);return true}
 function size(w,h,s){W=w;H=h;ss=s||1;F.bg=target(F.bg,w,h);F.mn=target(F.mn,w,h);F.mk=target(F.mk,Math.max(2,w>>2),Math.max(2,h>>2));F.ch=target(F.ch,w*ss|0,h*ss|0,2,1,1);F.ol=target(F.ol,w*ss|0,h*ss|0)}
 return{init,size,tex,drop,land,field,grade,put,putr,quad,flush,setView,M,light,figures,strip,trails,world,print,rgb8,hexc,WHITE,
- begin(r=.913,gg=.858,b=.737){bind(F.bg);g.enable(g.BLEND);g.clearColor(r,gg,b,1);g.clear(g.COLOR_BUFFER_BIT)},main(){bind(F.mn)},clearMain(r,gg,b){bind(F.mn);g.clearColor(r,gg,b,1);g.clear(g.COLOR_BUFFER_BIT)},
+ get pic(){return F.ol&&F.ol.c[0]},begin(r=.913,gg=.858,b=.737){bind(F.bg);g.enable(g.BLEND);g.clearColor(r,gg,b,1);g.clear(g.COLOR_BUFFER_BIT)},main(){bind(F.mn)},clearMain(r,gg,b){bind(F.mn);g.clearColor(r,gg,b,1);g.clear(g.COLOR_BUFFER_BIT)},
  rect(x,y,w,h,c){quad(white.t,x,y,x+w,y,x+w,y+h,x,y+h,0,0,1,1,c,0)},
  /* one colour running into another without a step: down the page, or across it */
  fade(x,y,w,h,c,d,over){over?quad(white.t,x,y+h,x,y,x+w,y,x+w,y+h,0,0,1,1,c,0):quad(white.t,x,y,x+w,y,x+w,y+h,x,y+h,0,0,1,1,c,0);const o=(sn-1)*24;SU[o+16]=SU[o+22]=d},get white(){return white},get noise(){return noise},get W(){return W},get H(){return H},get k(){return vk},get ss(){return ss},get lost(){return lost},ctx:()=>g,finish(){const p=new Uint8Array(4);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,p)}}

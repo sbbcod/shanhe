@@ -35,12 +35,12 @@ function boomFx(x,y,k,el){const c=el==='f'?['#ff6a2a','#ffb03a','#e02a1a']:el===
 function iceFx(x,y,k=1,big){FX.lit(x,y,170*k,1.2,.24,HX('#9fe0ff'));FX.add({s:'glow',x,y,k0:.8*k,k1:2*k,l:.2,a:.7,c:HX('#9fe0ff'),ad:0xff000000,z:2});FX.add({s:'star',x,y,k0:.4*k,k1:1*k,l:.14,c:C_WHITE,r:rnd(0,3),z:2});for(let i=0;i<(big?22:9);i++){const a=rnd(0,TAU),v=rnd(120,big?640:300);FX.add({s:i%3?'shard':'lens',x:x+cos(a)*10,y:y+sin(a)*16,vx:cos(a)*v,vy:sin(a)*v-80,g:900,dr:1.2,l:rnd(.35,.8),k0:i%3?rnd(.16,.42)*k:rnd(.1,.22),k1:.05,r:a,vr:rnd(-9,9),c:HX(any(['#eafaff','#a6def5','#5fb0d8'])),hold:.6,z:1})}}
 /* ---- patches on the ground ---- */
 const ZN={fire:{tk:.34,c:'#e0481c'},lava:{tk:.30,c:'#ff6a1a'},ink:{tk:.40,c:'#16131a'},seal:{tk:.40,c:'#b8261c'},frost:{tk:.5,c:'#7fc4e6'},efire:{tk:.2,c:'#b02a4a'}};
-function zone(k,x,y,w,l,d=0,o={}){if(y===undefined||y===null)y=colY(x);if(y===null||y<-9e4)return null;if(zones.length>34)zones.shift();const z={k,x,y,w,l,d,t:0,n:0,s:Math.random()*99|0,...o};zones.push(z);return z}
+function zone(k,x,y,w,l,d=0,o={}){if(y===undefined||y===null)y=k==='efire'||k==='ven'?colY(x):floorY(x);/* his own lie where he stands, a beast's on the rock below */if(y===null||y<-9e4)return null;if(zones.length>34)zones.shift();const z={k,x,y,w,l,d,t:0,n:0,s:Math.random()*99|0,...o};zones.push(z);return z}
 function zoneStep(h){for(const z of zones){z.t+=h;if(z.t<0)continue;const Z_=ZN[z.k];
   if(z.k==='fire'||z.k==='lava'||z.k==='efire'){if(Math.random()<h*z.w*(z.k==='lava'?.55:.42)&&z.t<z.l-.2)FX.add({s:'flame'+(rnd(0,2)|0),x:z.x+rnd(-z.w,z.w),y:z.y,vy:-rnd(50,z.k==='lava'?190:130),k0:rnd(.24,.52),k1:.06,l:rnd(.25,.5),c:HX(any(z.hot?['#ff4a1a','#ff8a3a','#ff2a4a']:z.k==='efire'?['#c23a6a','#7a2a8a','#e0506a']:['#ff6a2a','#ffb03a','#e02a1a'])),ad:0x90000000,z:Math.random()<.5?0:1})}
   if(z.k==='ven'&&Math.random()<h*z.w*.25&&z.t<z.l-.2)FX.add({s:'dot',x:z.x+rnd(-z.w,z.w)*.9,y:z.y-2,vy:-rnd(20,70),k0:rnd(.10,.26),k1:.05,l:rnd(.3,.7),a:.85,c:HX(any(['#5ad06a','#2f7a3a','#a8e07a'])),z:1});
   if(z.k==='frost'){if(!z.b&&z.t>z.fuse){z.b=1;iceFx(z.x,z.y-26,1.5,1);SND.play('ice',.7,.9,pan(z.x));around(z.x,z.y-36,86,(q,p)=>{eb(q,z.d,{x:p[0],y:p[1],nc:6});chill(q,z.fr)});z.l=z.t+.35}continue}
-  if((z.n-=h)>0)continue;z.n=Z_.tk;if(z.k==='efire'||z.k==='ven'){if(abs(P.x-z.x)<z.w+8&&abs(P.y-z.y)<16&&P.inv<=0&&!P.dead&&(z.hc||0)<=0){hurtHero(z.d,0,null,{zone:1});z.hc=2}else z.hc=(z.hc||0)-1;continue}
+  if((z.n-=h)>0)continue;z.n=Z_.tk;if(z.k==='efire'||z.k==='ven'){if(abs(P.x-z.x)<z.w+8&&abs(P.y-z.y)<16&&P.inv<=0&&!P.dead&&(z.hc||0)<=0){hurtHero(z.d,0,null,{zone:1,by:z.k==='ven'?'zven':'haz_fire'});z.hc=2}else z.hc=(z.hc||0)-1;continue}
   for(const e of foes.slice()){if(!alive(e)||e.B.fly||!e.gr||abs(e.x-z.x)>z.w+e.r*.6||abs(e.y-z.y)>28)continue;if(z.k==='ink'){soak(e,1.6);if(z.d)eb(e,z.d*epow())}else if(z.k==='seal'){e.chl=max(e.chl,.6)}else{if(z.d)eb(e,z.d*epow(),{nc:5});ignite(e,1.6)}}}
  zones=zones.filter(z=>z.t<z.l)}
 function zoneDraw(){for(const z of zones){if(z.t<0)continue;const a=min(1,z.t*7)*min(1,(z.l-z.t)*2.4),k=z.w/62;if(z.k==='ink'){GL.putr(FXS['spl'+(z.s&3)],z.x,z.y+2,0,1.05*k*(z.s&1?-1:1),.30,a*.94,C_INK);GL.putr(FXS['spl'+(z.s+1&3)],z.x+z.w*.3,z.y+1,0,.6*k,.17,a*.9,C_INK);GL.putr(FXS.lens,z.x-z.w*.2,z.y-1,0,.42*k,.24,a*.5,HX('#6a7a86'))}
@@ -55,7 +55,7 @@ function clingDraw(e){const[x,y]=cxy(e),k=e.r/22;if(e.frz>0){const a=min(1,e.frz
 /* once a step for every body: what clings, fades; returns how fast time runs for it */
 function clingStep(e,h){let r=1;zStep(e,h);if(e.soak>0){e.soak-=h;r*=.74;if(Math.random()<h*9*(e.r/22))FX.add({s:'drop',x:e.x+rnd(-e.r,e.r)*.8,y:e.y-rnd(4,e.cy*1.7),vy:rnd(10,50),g:700,l:rnd(.3,.5),k0:rnd(.12,.26),vel:1,ink:1,z:1});if(bl('xzm')){e.xz=(e.xz??.5)-h;if(e.xz<0){e.xz=1;thunder(e.x,e.y,15*epow());if(e.dead)return 0}}}
  if(e.frost>0){r*=1-.10*e.frost;if((e.fct-=h)<0)e.frost=0}if(e.chl>0){e.chl-=h;r*=.68}
- if(e.burn>0){e.burn-=h;e.bt=(e.bt||0)-h;if(Math.random()<h*26)FX.add({s:'flame'+(rnd(0,2)|0),x:e.x+rnd(-14,14)*e.r/22,y:e.y-rnd(10,e.cy*1.6),vy:-rnd(40,120),k0:rnd(.24,.44),k1:.05,l:rnd(.25,.45),c:HX(any(['#ff6a2a','#ffb03a'])),ad:0x90000000,z:1});if(e.bt<=0){e.bt=.4;eb(e,4.4*epow()*(1+.01*bv('f7')),{nc:5,fire:1,stag:0});if(e.dead)return 0}}
+ if(e.burn>0){e.burn-=h;e.bt=(e.bt||0)-h;if(Math.random()<h*26)FX.add({s:'flame'+(rnd(0,2)|0),x:e.x+rnd(-14,14)*e.r/22,y:e.y-rnd(10,e.cy*1.6),vy:-rnd(40,120),k0:rnd(.24,.44),k1:.05,l:rnd(.25,.45),c:HX(any(['#ff6a2a','#ffb03a'])),ad:0x90000000,z:1});if(e.bt<=0){e.bt=.4;eb(e,4.4*epow()*(shen('zhu')?2:1)*(1+.01*bv('f7')),{nc:5,fire:1,stag:0});if(e.dead)return 0}}
  return r}
 /* how a body is coloured by it */
 const tintOf=e=>e.frz>0?e.rock?[.40,.39,.44]:[.52,.86,1.0]:e.soak>0?[.55,.60,.68]:e.frost>0||e.chl>0?[1-.13*(e.frost||2),1-.03*(e.frost||2),1]:null;
@@ -67,20 +67,21 @@ function procs(e,d,A,q){const{o,x,y,lv,fin,crit}=q,pc=o.pc??1,R=()=>Math.random(
    if(bl('i1'))chill(e,bv('i1')*pc);if(af('han'))chill(e,.5*pc);if((bl('m1')||af('bao'))&&R()<pc)soak(e);if(o.soak)soak(e);if(o.chill)chill(e,o.chill);if(o.sp&&bl('i5'))chill(e,bv('i5')*min(1,pc*1.4))}}
  if(o.sk||o.el)return;
  if(bl('z1')){run.hz=(run.hz||0)+pc;if(run.hz>=5){run.hz-=5;thunder(e.x,e.y,bv('z1')*epow())}}
- relHit(e,pc);if(af('lei')){run.hl=(run.hl||0)+pc;if(run.hl>=8){run.hl-=8;thunder(e.x,e.y,22*epow())}}
+ relHit(e,pc);
  if(bl('m6')){run.hm=(run.hm||0)+pc;if(run.hm>=12){run.hm-=12;crn()}}
- if(o.pj)return;
- if(af('yan')&&R()<.25)wave_(P.f,11,40);
- if(af('zhen')&&lv>=2&&!q.a.zh){q.a.zh=1;later(.02,()=>slamHit(x,P.y,1,15*epow(),{lv:1}))}
- if(lv>=2&&bl('xfj')&&!q.a.lv_&&P.gr){q.a.lv_=1;zone('lava',cl(x,P.x-150,P.x+150),null,52,3,8)}
- if(!fin||q.a.fn)return;q.a.fn=1;
- if(bl('f2')){let n=0;around(x,y,150,(b,p)=>{if(b.burn>0&&n<5){n++;b.burn=0;boomFx(b.x,b.y-b.cy,.9,'f');SND.play('boom',.6,1.1,pan(b.x));around(b.x,b.y-b.cy,100,(c,r)=>eb(c,bv('f2')*epow()*.8,{lv:1,kx:140,ky:-120,x:r[0],y:r[1],nc:5,fire:1,stag:1.5}))}})}
- if(bl('z2'))for(let i=0;i<3;i++)later(.05+i*.09,()=>{const t=nearest(x+P.f*i*70,y,210);const X=t?t.x:x+P.f*i*70;thunder(X,colY(X)??P.y,bv('z2')*epow())});
- if(bl('m2'))zone('ink',cl(x,P.x-160,P.x+160),null,74,3.4,bv('m2'));
- if(bl('j2'))later(.03,()=>slamHit(cl(x,P.x-150,P.x+150),P.y,1.15,bv('j2')*epow(),{lv:1}));
+ if(o.pj&&!o.fi)return;
+ if(!o.fi&&af('zhen')&&lv>=2&&!q.a.zh){q.a.zh=1;later(.02,()=>slamHit(x,P.y,1,15*epow(),{lv:1}))}
+ if(!o.fi&&lv>=2&&bl('xfj')&&!q.a.lv_&&P.gr){q.a.lv_=1;zone('lava',cl(x,P.x-150,P.x+150),null,52,3,8)}
+ const fr=o.fi||q.a;if(!fin||fr.fn)return;fr.fn=1;
+ // struck by hand it happens before his feet; thrown, where it struck
+ const nx_=r=>o.fi?x:cl(x,P.x-r,P.x+r),fy=o.fi?e.on?e.on.y:floorY(e.x,e.y)??e.y:P.y;
+ if(bl('f2')){let n=0;around(x,y,150,(b,p)=>{if(b.burn>0&&n<5){n++;b.burn=0;boomFx(b.x,b.y-b.cy,.9,'f');SND.play('boom',.6,1.1,pan(b.x));around(b.x,b.y-b.cy,100,(c,r)=>eb(c,bv('f2')*epow(),{lv:1,kx:140,ky:-120,x:r[0],y:r[1],nc:5,fire:1,stag:1.5}))}})}
+ if(bl('z2'))for(let i=0;i<3;i++)later(.05+i*.09,()=>{const t=nearest(x+P.f*i*70,y,210);const X=t?t.x:x+P.f*i*70;thunder(X,t&&o.fi?t.B.fly?t.y-t.cy+44:t.y:floorY(X,fy)??fy,bv('z2')*epow())});
+ if(bl('m2'))zone('ink',nx_(160),floorY(nx_(160),fy),74,3.4,bv('m2'));
+ if(bl('j2'))later(.03,()=>slamHit(nx_(150),fy,1.15,bv('j2')*epow(),{lv:1}));
  if(bl('k2')){P.flow=5;FX.say(P.x,P.y-124,'一气呵成',4,.8)}
  if(bl('xik'))shots.push({k:'frw',own:1,x:P.x+P.f*50,y:P.y-52,vx:P.f*820,vy:0,r:52,t:0,l:.6,hit:new Set(),f:P.f})}
 /* the ground passes a blow on to all who stand near */
 function slamHit(x,y,s,d,o={}){slamFx(x,y,s*.8);SND.play('quake',.5,1.1,pan(x),.3);shove(0,1,1);around(x,y-34,118*s,(q,p)=>eb(q,d,{lv:o.lv||1,kx:130,ky:-330,launch:o.up,x:p[0],y:p[1],dir:sgn(q.x-x)||1,stag:2}))}
 /* ---- rage ---- */
-function rage(n){if(P.rg>0||P.dead)return;const r=run.rage;run.rage=min(100,r+n*(1+.3*af('ju')+(bl('k6')?.25:0)+(rl('dragon')?.6:0)));if(r<100&&run.rage>=100){SND.play('gong',.7);FX.ring(P.x,P.y-50,160,16,.4);P.F.flash=.7;FX.say(P.x,P.y-128,'狂',1,1.3);if(!save.seen.rg)tip(by('狂意满了：按 R 进入狂草','狂意满了：点「狂」','狂意满了：按下左摇杆，进入狂草'),4)}}
+function rage(n){if(P.rg>0||P.dead)return;const r=run.rage;run.rage=min(100,r+n*(1+(bl('k6')?.25:0)+(rl('dragon')?.6:0)));if(r<100&&run.rage>=100){SND.play('gong',.7);FX.ring(P.x,P.y-50,160,16,.4);P.F.flash=.7;FX.say(P.x,P.y-128,'狂',1,1.3);if(!save.seen.rg)tip(by('狂意满了：按 R 进入狂草','狂意满了：点「狂」','狂意满了：按下左摇杆，进入狂草'),4)}}

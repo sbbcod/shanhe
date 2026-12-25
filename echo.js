@@ -37,7 +37,7 @@ function ecZones(d){const g=d.k==='hang'?'h':d.k?'i':'o',S=A.s&&A.s.k===L.sc&&A.
 /* the pedlar's stall and the two gates stand in front of the rest: they answer for themselves, and what is wholly behind a curtain does not.
    the last number of a part says whether one can see through it */
 function ecFront(){const o=[],gate=(g,x,y,k,pan)=>o.push({o:g,z:[...(pan?[['cloth',x-53,x+53,y-170,y-10,1]]:[]),...[[-160,190],[-64,234],[64,234],[160,190]].map(([u,t])=>['wood',x+(u-8)*k,x+(u+8)*k,y-t*k,y,0])]}),g=L.gate0,e=L.exit,s=L.shop;
- if(g&&run&&run.at==='map')gate(g,g.x,sit(L,g.x,g.y),.92);if(e&&e.to&&!e.pic)gate(e,e.x,e.y,1,1);if(s)o.push({o:s,z:[['cloth',s.x-216,s.x+216,s.y-236,s.y-66,1],['wood',s.x-206,s.x+206,s.y-66,s.y,1]]});return o}
+ if(g&&run&&run.at==='map')gate(g,g.x,sit(L,g.x,g.y),.92);if(e&&e.to&&!e.pic)gate(e,e.x,e.y,1,1);if(s)o.push({o:s,z:s.inn?[['wood',s.x-375,s.x+321,s.y-206,s.y,1]]:[['cloth',s.x-216,s.x+216,s.y-236,s.y-66,1],['wood',s.x-206,s.x+206,s.y-66,s.y,1]]});return o}
 /* one stroke wakes each thing once; a stroke of many blows, once a blow. o.by: whatever did it, when it was not the brush in his hand */
 function echoHit(ax,ay,bx,by,w=1,o={}){if(!L||!P)return 0;const a=o.by||P.act||P,sub=o.by?0:P.act?(a.sub+2)*4+a.w:T;if(a.ecS!==sub||!a.ecH){a.ecS=sub;a.ecH=new Map()}const X0=min(ax,bx),X1=max(ax,bx),Y0=min(ay,by),Y1=max(ay,by),f=o.f||P.f,H_=a.ecH;let n=0;
  // in a fight the blows come first: the scenery is quieter, and never holds his hand or moves the picture. a stroke reaches the scenery before it reaches

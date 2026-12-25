@@ -7,7 +7,8 @@ const shM=e=>{if(!e.mem){e.mem=[];e.cnt={};e.rec=[];e.seq=[];e.nb=0}return e};
 Object.assign(FT,{sheng:{hp:460,d:15,s:9,r:30,cy:50,big:1,wt:4,pm:160,ex:3,mini:1,fig:1,wp:'none',top:92,topF:e=>e.cn>0?114:88,ph:[[1,'伏行人走'],[.66,'其状如禺'],[.3,'知往不知来']],
  exTop:e=>[e.F.J.head[0],e.F.J.head[1]-16*e.sc],
  parts:e=>{const J=e.F.J,s=e.sc;return[[J.hip[0],J.hip[1],15*s],[J.chest[0],J.chest[1],17*s],[J.head[0],J.head[1],11*s]]},
- guard:(e,o)=>{shM(e);if(e.cn>1||o.exec)return null;const g=shGrp(o);if(!g)return null;const a=P.act||e,new_=a!==e.la,z=e.act;e.la=a;if(new_)e.seen=T;
+ bot:e=>e.act&&e.act.k==='zhi'?0:undefined,
+ guard:(e,o)=>{shM(e);if(e.act&&e.act.zo&&o.stag)o.stag*=1.5;if(o.exec)return null;if(e.zh)return zhGuard(e,o);if(e.cn>1)return null;const g=shGrp(o);if(!g)return null;const a=P.act||e,new_=a!==e.la,z=e.act;e.la=a;if(new_)e.seen=T;
   if(z&&/daze|turn|fall/.test(z.k))return null;
   // 接: it has seen this one
   if(e.mem.includes(g)){if(new_){FX.say(e.x,e.y-150*e.sc,'接',1,1.35);SND.play('clash',.7,.8,pan(e.x),.3);e.ct_=T;if(!z||z.n!=='XS'&&!(z.go||z.c&&z.u>=z.A.a)){e.seq=[];if(e.tr)e.tr.end();shStart(e,{n:'XS',tell:.44})}}e.F.kick({ax:180,cP:-120});return{block:1}}
@@ -16,7 +17,7 @@ Object.assign(FT,{sheng:{hp:460,d:15,s:9,r:30,cy:50,big:1,wt:4,pm:160,ex:3,mini:
    if(e.mem.length&&T>(e.dz||0)&&!(z&&(z.go||z.c&&z.u>=z.A.a))){e.dz=T+3;e.seq=[];e.tr.end();e.F.gl=0;e.act={k:'daze',t:0,l:.62,go:1};e.F.blend(30);FX.say(e.x,e.y-150*e.sc,'愣',4,1.3);SND.play('growl',.5,1.9,pan(e.x));o.dmg=Math.round(o.dmg*1.6)}
    if(e.cnt[g]>=need){e.cnt[g]=0;e.mem.push(g);if(e.mem.length>(e.cn>0?2:1))e.mem.shift();e.mt=T;FX.say(e.x,e.y-150*e.sc,'记住了',1,1.15);SND.play('coin',.6,.8);FX.ring(e.x,e.y-60*e.sc,120,14,.3)}}
   return null},
- over:(e,y)=>{if(!e.mem||!e.hi)return;const n=e.mem.length,b=1+.5*max(0,1-(T-(e.mt||0))*3);e.mem.forEach((g,i)=>{const x=e.x+(i-(n-1)/2)*40;GL.putr(FXS.disc,x,y-44,0,.46*b,.46*b,.92,HX('#b8261c'));GL.putr(text(g,24,2),x,y-44,0,b)})}}});
+ over:(e,y)=>{if(!e.mem||!e.hi||y===undefined)return;const n=e.mem.length,b=1+.5*max(0,1-(T-(e.mt||0))*3);e.mem.forEach((g,i)=>{const x=e.x+(i-(n-1)/2)*40;GL.putr(FXS.disc,x,y-44,0,.46*b,.46*b,.92,HX('#b8261c'));GL.putr(text(g,24,2),x,y-44,0,b)})}}});
 Object.assign(BNAME,{sheng:['狌狌','其状如禺而白耳，伏行人走']});COINS.sheng=28;SCX.sheng=1.42;ALT[0].push('sheng');HIP.sheng=1.45;
 LORE.sheng=['《山海经·南山经》：有兽焉，其状如禺而白耳，伏行人走，其名曰狌狌，食之善走。《淮南子》：猩猩知往而不知来。','同一路招用上几下它就记住了，头顶会写出来，再用就被接住。换一路打，它会愣住。它不识字，写字它学不会。'];
 /* ---- how it holds itself. on its knuckles; and upright ---- */
@@ -35,19 +36,31 @@ MO.XT=anim(.92,[[0,{}],[.20,{...APQ,y:22,cP:66,nP:0,ax:20,ay:-42,az:7,lx:18,ly:-
 const APJ=G2({...APQ,y:38,hP:60,cP:70,nP:-6,ax:30,ay:6,az:12,lx:30,ly:2,lz:-12,px:-24,py:14,pp:60,qx:-14,qy:10,qp:60}),APF=G2({...APU,y:40,rot:80,hP:4,cP:-6,nP:-34,ax:10,ay:26,az:26,lx:10,ly:24,lz:-26,px:-8,py:8,pp:40,qx:8,qy:10,qp:40,vy:4}),
  APD=G2({...APU,y:12,rot:84,vx:0,vy:0,hP:0,cP:-4,nP:-16,nR:30,ax:6,ay:22,az:22,lx:10,ly:26,lz:-22,px:-4,py:-28,pp:46,qx:6,qy:-26,qp:46}),APS=G2(DOWNP_()),APK=G2({...APU,y:36,x:-4,hP:-6,cP:-18,nP:-52,cY:52,nY:44,ax:0,ay:-26,az:20,lx:17,ly:28,lz:3,px:-16,qx:16});
 function DOWNP_(){return{y:12,rot:-86,vx:0,vy:0,hP:0,cP:-8,nP:-8,cY:58,hY:50,px:4,py:-26,pp:40,qx:11,qy:-20,qp:44,aa:120,ar:0,ax:-14,ay:20,az:24,lx:-6,ly:22,lz:-24,gw:0}}
-const shStart=(e,c)=>{const M=MO[c.n];startAct(e,{n:c.n,pre:c.pre,tell:c.tell/(e.enr?.8:1),d:c.d||1,nx:null,red:0});e.act.cp=c.cp;e.act.dr=c.dr;if(c.cp&&M)strokeSay(e,M)};
-const strokeSay=(e,A)=>{if(A.stroke)FX.say(e.x+e.f*30,e.y-150*e.sc,A.stroke,1,1.1)};
+const shStart=(e,c)=>{const M=MO[c.n];startAct(e,{n:c.n,pre:c.pre,tell:c.tell,d:c.d||1,nx:null,red:0});e.act.cp=c.cp;e.act.dr=c.dr;if(c.cp&&M)strokeSay(e,M)};
+const strokeSay=(e,A)=>{if(A.stroke){FX.say(e.x+e.f*(e.zh?88:30),e.y-(e.zh?124:150)*e.sc,A.stroke,1,e.zh?1.35:1.1);e.nm_=FX.n[FX.n.length-1]}};
 /* the hero's last strokes, in its own hand */
-const shKeep=(e,a)=>{const A=a.A;if(!A||A.a===undefined||!A.id||/^EX|^GP|^X/.test(A.id))return;const q=A.air||A.plunge?{n:'JUMP',st:A.stroke}:a.g==='CR'?{n:A.id,pre:kitOf('CH')}:A.cast?{n:CHAIN[run.w][0]}:{n:A.id};q.w=run.w;e.rec.push(q);if(e.rec.length>7)e.rec.shift()};
+const shKeep=(e,a)=>{const A=a.A;if(!A||A.a===undefined||!A.id||/^EX|^GP|^X/.test(A.id))return;const q=A.air||A.plunge?{n:'JUMP',st:A.stroke}:a.g==='CR'?{n:A.id,pre:kitOf('CH')}:A.cast?{n:CHAIN[run.w][0]}:{n:A.id};q.w=run.w;q.g=shGrp({});q.t=T;e.rec.push(q);if(e.rec.length>7)e.rec.shift();(e.past||(e.past=[])).push(q);if(e.past.length>9)e.past.shift()};
+/* 知往不知来: too drunk to learn, it still remembers. it scratches its head, looks back over its shoulder, and there he is, three times over, in red ink, doing what he did last. then it does the same.
+   what he has used in the last ten seconds it knows, and catches; anything else it never saw coming */
+const ZHT=[.70,.17,.12],ZHP={cY:96,cP:8,cR:-9,nY:140,nP:-6,nR:-14,ax:-6,ay:26,az:-6,lx:2,ly:-16,lz:-17},ZHQ={cY:84,nY:66,nP:-12,ax:-6,ay:26,az:-6,lx:6,ly:26,lz:2},ZHR={aa:160,ar:10,wr:0,wt:0};
+function zhPlan(e){const L_=(e.past||[]).filter(q=>T-q.t<10),M=L_.filter((q,i)=>!i||q.n!=='JUMP'||L_[i-1].n!=='JUMP').slice(-3),ks=[],w=run.w;for(let i=0;M.length<3;i++)M.push({n:CHAIN[w][i%CHAIN[w].length],w,g:WPN[w].z});for(const q of[...L_].reverse().concat(M))if(ks.length<3&&!ks.includes(q.g))ks.push(q.g);return{M,ks,i:0}}
+function zhShade(e,q,i){const A=q.n==='JUMP'?MO.A3:MO[q.n];if(!A)return;const lo=lock?lock[0]+26:-1e9,hi=lock?lock[1]-26:1e9,sp=cl(((e.f>0?e.x-lo:hi-e.x)-78)/3,20,66),fl=x=>{const g=colY(x,e.y-60);return g!==null&&abs(g-e.y)<120};let w=82+i*sp;while(w>30&&!fl(cl(e.x-e.f*w,lo,hi)))w-=18;const x=cl(e.x-e.f*w,lo,hi),y=(fl(x)?colY(x,e.y-60):e.y)-(q.n==='JUMP'?52:0),F=new Figure('hero','brush',q.w);F.f=e.f;F.wind=0;Object.defineProperty(F,'tn_',{get:()=>ZHT,set(){}});F.snap(P.F.P);F.update(.01,x,y,e.f,F.T);F.play(A,60);
+ shades.push({x,y,f:e.f,F,n:0,k:0,t:0,l:9,out:0,wait:1,zh:e,act:{A:{...A,waves:0,multi:null},t:0,hit:{has:()=>1,add(){},clear(){}},w:0,sub:-1}});FX.ink(x,y-50,-PI/2,7,220,{sp:2.4,c:HX('#b8261c')});SND.play('cut',.4,1.1+i*.15,pan(x))}
+/* it is over, one way or the other: the brush goes, and so does he */
+function zhEnd(e){const F=e.F;e.zh=null;e.mem=[];e.seq=[];for(const s of shades)if(s.zh===e)s.l=min(s.l,s.t+.14);if(e.cn>1&&F.wp!=='none'){F.wp='none';FX.ink(F.J.haR[0],F.J.haR[1],-PI/2,14,380,{sp:2});SND.play('wood',.6,.8,pan(e.x));F.blend(20)}}
+function zhGuard(e,o){const g=shGrp(o),Z=e.zh;if(!g)return null;const a=P.act||e,n=a!==e.la;e.la=a;
+ if(!Z.ks.includes(g)){if(e.nm_)e.nm_.t=max(e.nm_.t,.84);zhEnd(e);if(e.tr)e.tr.end();e.F.gl=0;e.F.fopen=0;e.act={k:'daze',t:0,l:1.95,go:1,tell:0,zo:1};e.vx=0;e.F.blend(34);e.F.kick({cP:-260,nP:-300});FX.say(e.x,e.y-150*e.sc,'不知来',4,1.7);SND.play('growl',.9,1.9,pan(e.x));SND.play('gong',.5,1.5,pan(e.x),.3);slowmo(.25,.26);shove(-e.f,.3,2);o.dmg=Math.round(o.dmg*1.6);e.po=min(e.pm-1,e.po+e.pm*.30);return null}
+ if(n){e.seen=T;if(!e.mem.includes(g)){e.mem.push(g);e.mt=T}FX.say(lp(e.x,P.x,.5),e.y-96*e.sc,'接',1,1.2);SND.play('clash',.7,.8,pan(e.x),.3)}e.F.kick({ax:180,cP:-120});return{block:1}}
 BEAST.sheng=(e,h)=>{const F=e.F,TT=F.T,dx=P.x-e.x,ad=abs(dx),dy=P.y-e.y,Df=df(),n_=e.cn|0,S=e.sc,W_=22,G_=1750,tm=(n_?.94:1)*(1-.045*(run.df||0));shM(e);F.lift=e.gr&&!e.act&&n_===1?1:0;F.wl=9;F.home_=n_===0?HOME.sheng:n_===1?HOME.shengB:HOME.shengU;e.home=F.home_;
  const fin=()=>{shFace(e,h);F.update(h,e.x,e.y,e.f,TT);e.tr.update(T)},still=o=>{e.vx=0;walk(e,h,W_,{g:G_,...o})};
  if(e.aw)yaoHi(e);if(e.st==='spawn')e.st='idle';if(P.act!==e.pa){e.pa=P.act;if(P.act&&e.aw&&ad<640)shKeep(e,P.act)}F.drk=lp(F.drk||0,n_>1?1:0,min(1,h*2));F.dk=0;
- if(chTurn(e,h,k=>{e.mem=[];e.cnt={};e.seq=[];if(k===2)e.rec=[]},{p:e.due===2?1.7:1.3,l:e.due===2?2.1:1.7})){const a=e.act;still();const n=a.n,u=a.go?a.t-a.tell:0;
+ if(chTurn(e,h,k=>{e.mem=[];e.cnt={};e.seq=[];if(k===2){e.rec=[];e.nuF=e.nuN=1}},{p:e.due===2?1.7:1.3,l:e.due===2?2.1:1.7})){const a=e.act;still();const n=a.n,u=a.go?a.t-a.tell:0;
   if(!a.go){TT.set(n===2?HOME.shengU:HOME.sheng);TT[PX.y]-=6;TT[PX.cP]+=12;TT[PX.x]+=sin(T*60)*.8}
   else if(n===1){// up on its hind legs, drumming; then it finds a brush
    TT.set(HOME.shengU);const b=u*15,l=cl(u*5);TT[PX.y]=41;TT[PX.cP]=lp(20,-14,l);TT[PX.hP]=0;TT[PX.nP]=-34*l;const q=sin(b);if(u<.95){TT[PX.ax]=8;TT[PX.ay]=-2+max(0,q)*13;TT[PX.az]=8+max(0,q)*15;TT[PX.lx]=8;TT[PX.ly]=-2+max(0,-q)*13;TT[PX.lz]=-8-max(0,-q)*15;const k=sgn(q);if(k!==a.bt){a.bt=k;SND.play('stamp',.7,.7,pan(e.x),.2);shove(0,.3,0);FX.ring(e.x+e.f*14,e.y-70*S,70,9,.18)}}else{if(!a.pen){a.pen=1;F.wp='brush';F.pen=run.w;F.tf=0;F.wpts=null;F.blend(24);SND.play('cut',.7,.9,pan(e.x));SND.play('cloth',.6,.9);puffAt(e.x+e.f*30,e.y-60*S);FX.say(e.x,e.y-152*S,WPN[run.w].n,1,1.3)}TT.set(HOME.shengB);TT[PX.aa]=70;TT[PX.ar]=26;TT[PX.wr]=12;TT[PX.ay]=6}}
   else{TT.set(u<.35?HOME.shengU:APK);if(F.wp!=='none'){F.wp='none';FX.ink(F.J.haR[0],F.J.haR[1],-PI/2,16,420,{sp:2});SND.play('wood',.6,.8,pan(e.x));F.blend(20)}F.dk=u>.25?1:0;if(u>.45){TT[PX.nP]+=sin(u*16)*4;if((a.gp=(a.gp||0)-h)<0){a.gp=.34;SND.play('gulp',.8,rnd(.8,1),pan(e.x));for(let i=0;i<3;i++)FX.add({s:'drop',x:F.J.head[0]+e.f*8,y:F.J.head[1],vx:e.f*rnd(20,120),vy:-rnd(0,160),g:900,k0:rnd(.12,.24),k1:.05,l:.5,c:HX('#d9a24a'),z:1})}}}
   fin();return}
+ if(e.zh&&(e.broken>0||e.st==='hurt'||!e.act||e.act.k!=='zhi'&&!e.act.c))zhEnd(e);
  if(e.broken>0||e.st==='broken'){e.st='broken';e.act=null;e.seq=[];still({fr:6});TT.set(KNEEL);for(const[k,v]of[['ax',14],['ay',-26],['az',14],['ar',0],['lx',12],['ly',-26],['lz',-14]])TT[PX[k]]=v;TT[PX.nP]+=sin(T*5)*6;yaoStars(e,h,92*S);if(e.broken<=0&&!e.exq){e.st='idle';e.cd=.6;F.blend(12)}fin();return}
  if(e.st==='hurt'){e.act=null;e.seq=[];still({fr:6});TT.set(e.home);recoil(TT,e);if(e.t>e.dur){e.st='idle';e.cd=max(e.cd,.35);F.blend(18)}fin();return}if(/stun|air|down|rec/.test(e.st))e.st='idle';
  let a=e.act;
@@ -55,10 +68,20 @@ BEAST.sheng=(e,h)=>{const F=e.F,TT=F.T,dx=P.x-e.x,ad=abs(dx),dy=P.y-e.y,Df=df(),
   // strokes, its own or stolen
   if(a.c){if(a.cp){armOpen(F,a.A,a.u);if(a.t<a.tell)e.f===sgn(dx)||ad<30||turnFoe(e,sgn(dx))}
    action(e,h,dx,ad,false);if(e.act===a&&a.dr){const q=sin(a.t*13)*7*(a.t<a.tell?1:.3);TT[PX.cR]+=q;TT[PX.nR]-=q}if(a.A.limb&&!a.cf&&a.u>=a.A.a+.02){a.cf=1;const l=limbAt(F.J,a.A.limb)[1];clawFx(l[0]+e.f*10,l[1],e.f,.62*S)}
-   if(!e.act&&e.st!=='hurt'&&e.st!=='broken'){F.fopen=0;if(e.st==='rec')e.st='idle';const q=e.seq.shift();if(q&&!P.dead){if(q.w&&q.w!==F.pen){F.pen=q.w;F.tf=0;F.wpts=null;F.wh=[]}shStart(e,q)}else{e.seq=[];e.cd=[.5,.55,.35][n_]*rnd(.8,1.3)*Df.cd;e.nb++}}
+   if(!e.act&&e.st!=='hurt'&&e.st!=='broken'){F.fopen=0;if(e.st==='rec')e.st='idle';const q=e.seq.shift();if(q&&!P.dead){if(q.w&&q.w!==F.pen){F.pen=q.w;F.tf=0;F.wpts=null;F.wh=[]}shStart(e,q)}else{e.seq=[];e.cd=[.5,.55,.35][n_]*rnd(.8,1.3)*Df.cd;e.nb++;if(e.zh){zhEnd(e);e.act={k:'daze',t:0,l:1.1,go:1,tell:0}}}}
    else if(e.act&&e.act!==a)e.act=null;fin();return}
   a.t+=h;
-  if(k==='daze'){still();TT.set(e.home);TT[PX.nR]=22*sin(a.t*9);TT[PX.nP]=-14;TT[PX.cP]-=14;TT[PX.lx]=16;TT[PX.ly]=16;TT[PX.lz]=6;if(a.t>a.l){e.act=null;e.cd=.25;F.blend(16)}fin();return}
+  if(k==='zhi'){const Z=e.zh,J=F.J;
+   if(!a.i){still();if(ad>14&&sgn(dx)!==e.f&&a.t<a.tell*.3)turnFoe(e,sgn(dx));const u=cl(a.t/a.tell),b=ss(0,.16,u)*(1-ss(.86,1,u)),w=sin(a.t*38);
+    if(!a.s){a.s=1;F.blend(18);FX.say(e.x-e.f*(54+20*Z.ks.length),e.y-128*S,'知往',0,1.4);SND.play('growl',.6,1.6,pan(e.x))}
+    while(Z.i<3&&u>.12+Z.i*.18){const q=Z.M[Z.i];zhShade(e,q,Z.i++);if(!e.mem.includes(q.g)){e.mem.push(q.g);e.mt=T}}
+    TT.set(HOME.shengU);TT[PX.y]-=4*b;TT[PX.cY]=lp(44,ZHP.cY,b);TT[PX.cP]=lp(20,ZHP.cP,b);TT[PX.cR]=ZHP.cR*b;TT[PX.nY]=lp(34,ZHP.nY,b)+6*sin(a.t*6);TT[PX.nP]=ZHP.nP*b;TT[PX.nR]=ZHP.nR*b+2*w;TT[PX.ax]=lp(3,ZHP.ax,b)+1.6*w*b;TT[PX.ay]=lp(-27,ZHP.ay,b)+2.4*sin(a.t*38+1)*b;TT[PX.az]=lp(21,ZHP.az,b);TT[PX.lx]=ZHP.lx;TT[PX.ly]=ZHP.ly;TT[PX.lz]=ZHP.lz;
+    if((a.z=(a.z??.12)-h)<0){a.z=.16;SND.play('paper',.35,1.8,pan(e.x))}
+    if(u>=1){a.i=1;a.t=0;a.go=1;for(const g of Z.ks)if(!e.mem.includes(g))e.mem.push(g);F.wp='brush';F.pen=Z.M[0].w;F.tf=0;F.wpts=null;F.wh=[];F.blend(26);puffAt(J.haR[0],J.haR[1]);SND.play('cut',.7,.9,pan(e.x))}fin();return}
+   // as straight at him as it can manage
+   const q=Z.M[0],rg=q.n==='JUMP'?400:q.w==='bian'?240:q.pre?270:160;if(ad<rg&&a.t>.04||a.t>.85||P.dead){const L_=Z.M.map((r,i)=>({n:r.n,pre:r.pre,w:r.w,cp:1,dr:1,tell:(i?.34:.46)*tm,d:i?.9:1.05})),f=L_.shift();e.seq=L_;shStart(e,f);fin();return}
+   if(sgn(dx)!==e.f&&ad>14)turnFoe(e,sgn(dx));e.vx=e.f*lp(140,470,cl(a.t/.2));hopUp(e,230);if(e.hop>0){e.hop-=h;e.vx=e.hv}walk(e,h,W_,{g:G_,edge:1});e.ph=(e.ph+abs(e.vx)*h/(STRIDE*F.sc*.80)+1)%1;TT.set(HOME.shengB);runPose(TT,e.ph,.85);for(const i of ARMS)TT[i]=HOME.shengB[i];for(const q in ZHR)TT[PX[q]]=ZHR[q];TT[PX.cP]+=16;TT[PX.cR]=9*sin(a.t*11);TT[PX.nP]-=10;if(Math.random()<h*22)FX.dust(e.x,e.y,-e.f,1,.8);fin();return}
+  if(k==='daze'){still();TT.set(e.home);TT[PX.nR]=22*sin(a.t*9);TT[PX.nP]=-14;TT[PX.cP]-=14;TT[PX.lx]=16;TT[PX.ly]=16;TT[PX.lz]=6;if(a.zo){const w=sin(a.t*5.4);TT[PX.y]-=9;TT[PX.x]=-7+3*w;TT[PX.rot]=7*w;TT[PX.cY]=ZHQ.cY;TT[PX.nY]=ZHQ.nY+24*sin(a.t*8);TT[PX.nP]=ZHQ.nP;TT[PX.ax]=ZHQ.ax;TT[PX.ay]=ZHQ.ay+3*sin(a.t*21);TT[PX.az]=ZHQ.az;TT[PX.lx]=ZHQ.lx;TT[PX.ly]=ZHQ.ly+3*sin(a.t*21+2);TT[PX.lz]=ZHQ.lz;yaoStars(e,h,104*S)}if(a.t>a.l){e.act=null;e.cd=.25;F.blend(16)}fin();return}
   if(k==='pounce'){if(!a.go){if(ad>14&&sgn(dx)!==e.f)turnFoe(e,sgn(dx));still({edge:1});TT.set(HOME.sheng);const u=cl(a.t/a.tell);TT[PX.y]=lp(28,19,u);TT[PX.x]=-9*u;TT[PX.cP]=62;TT[PX.px]=-22;TT[PX.x]+=sin(T*50)*.6*u;yaoGlint(e,a,[F.J.haR[0],F.J.haR[1]]);if(a.t>a.tell){a.go=1;a.t=0;e.vy=-560;e.gr=false;e.jumped=1;a.hv=cl(dx/.60,-680,680);F.blend(34);FX.dust(e.x,e.y,-e.f,6,S);SND.play('jump',.7,1.1,pan(e.x));SND.play('growl',.6,1.4,pan(e.x))}fin();return}
    if(!a.ld){e.vx=a.hv;walk(e,h,W_,{g:G_});TT.set(APJ);TT[PX.cP]+=cl(e.vy*.03,-14,20);const J=F.J;if(!a.hit)for(const p of[J.haR,J.haL,J.chest])if(Math.hypot(P.x-p[0],P.y-48-p[1])<44){if(hurtHero(e.d*1.05,sgn(e.vx)||e.f,e)){a.hit=1;e.hs=.06}else if(P.inv>0)a.hit=1;if(e.act!==a){fin();return}break}if(e.gr&&a.t>.1){a.ld=1;a.t=0;F.blend(30);clawFx(e.x+e.f*40,e.y-24,e.f,.8,1);FX.dust(e.x,e.y,1,5,S);FX.dust(e.x,e.y,-1,5,S);SND.play('land',.8,1,pan(e.x));shove(0,.6,1)}fin();return}
    e.vx=e.f*200*Math.exp(-7*a.t);walk(e,h,W_,{g:G_,edge:1});TT.set(HOME.sheng);TT[PX.y]-=9*(1-cl(a.t/.4));TT[PX.ax]+=10;TT[PX.lx]+=14;if(a.t>.52){e.act=null;e.cd=rnd(.25,.6)*Df.cd;e.nb++}fin();return}
@@ -87,6 +110,7 @@ BEAST.sheng=(e,h)=>{const F=e.F,TT=F.T,dx=P.x-e.x,ad=abs(dx),dy=P.y-e.y,Df=df(),
   else if(n_===1){// what he did, done to him, in the order he did it
    const q=e.rec.slice(-3).filter((r,i,A)=>!i||r.n!==A[i-1].n||r.n!=='JUMP').map((r,i)=>({n:r.n,pre:r.pre,w:r.w,cp:1,tell:(i?.32:.54)*tm,d:i?.9:1.05}));while(q.length<2)q.push({n:CHAIN[F.pen][q.length],w:F.pen,cp:1,tell:(q.length?.32:.54)*tm});
    const rg=q[0].n==='JUMP'?420:F.pen==='bian'?250:q[0].pre?300:170;if(ad<rg){const f=q.shift();if(f.w!==F.pen){F.pen=f.w;F.tf=0;F.wpts=null;F.wh=[]}e.seq=q;shStart(e,f)}else if(ad>340&&R<h*2.4)shStart(e,{n:'JUMP',tell:.5*tm,cp:1})}
+  else if(nuOwn(e,'zhi','')){e.last='zhi';e.zh=zhPlan(e);e.mem=[];e.act={k:'zhi',i:0,t:0,tell:.62*tm}}
   else if(e.nb>=e.lim_){e.act={k:'fall',t:0,l:2.1,go:1};e.lim_=2+(Math.random()*2|0)}
   else{e.lim_=e.lim_||2;k=ad<190?(R<.56?'reel':R<.78?'spew':'flop'):ad<420?(R<.5?'spew':'flop'):'';if(k===e.last)k=k==='reel'?'flop':'reel';if(k==='reel'&&ad>230)k='spew';if(k)e.last=k;
    if(k==='reel'){const L_=['XAu','XBu','XCu'],q=[0,1,2].map(i=>({n:any(L_),tell:rnd(.28,.62)*tm,d:.95,dr:1}));q[0].tell=max(.42,q[0].tell);const f=q.shift();e.seq=q;shStart(e,f)}else if(k)e.act={k,t:0,tell:(k==='spew'?.74:.52)*tm}}

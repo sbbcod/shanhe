@@ -4,6 +4,12 @@ let padUI=0,padB='xb',padI=-1;
 const PADN={xb:{BK:'视图',ST:'菜单'},ps:{A:'✕',B:'○',X:'□',Y:'△',LB:'L1',RB:'R1',LT:'L2',RT:'R2',BK:'创建',ST:'选项'},nin:{A:'B',B:'A',X:'Y',Y:'X',LB:'L',RB:'R',LT:'ZL',RT:'ZR',BK:'－',ST:'＋'}},
  PADC={xb:{A:'#2c7a4b',B:'#b8261c',X:'#2a5f93',Y:'#a8700f'},ps:{A:'#2f5f9c',B:'#b8261c',X:'#a5447c',Y:'#23806a'},nin:{}};
 const padBrand=id=>/045e|xbox|xinput/i.test(id||'')?'xb':/054c|playstation|dualsense|dualshock/i.test(id||'')?'ps':/057e|nintendo|switch|joy-?con|pro controller/i.test(id||'')?'nin':'xb';
+/* a browser that does not know a Sony pad hands its wires over as they are: □ × ○ △ come first, the cross is a dial on axis 9, the right stick sits on 2 and 5. here they go where every other pad has them */
+const padDial={};
+function padFix(g){if(g.mapping===undefined||g.mapping==='standard'||!/054c|dualsense|dualshock/i.test(g.id||''))return g;const a=i=>+g.axes[i]||0,h=a(9),no={pressed:false,value:0},b=[1,2,0,3,4,5,6,7,8,9,10,11].map(i=>g.buttons[i]||no);let x=0,y=0;
+ // the dial rests outside its round. until it has been seen there, nought may only mean that nobody has touched it yet
+ if(abs(h)>1.01)padDial[g.index]=1;else if(padDial[g.index]){const d=Math.round((h+1)*3.5)*PI/4;x=Math.round(sin(d));y=-Math.round(cos(d))}
+ for(const v of[y<0,y>0,x<0,x>0])b.push({pressed:v,value:+v});return{id:g.id,index:g.index,connected:true,mapping:'standard',axes:[a(0),a(1),a(2),a(5)],buttons:b,vibrationActuator:g.vibrationActuator}}
 const padL=k=>PADN[padB][k]||k,padC=k=>PADC[padB][k]||'#1d1a1f',round_=k=>'ABXY'.includes(k);
 /* one line for the keyboard, one for the glass, one for the pad */
 const by=(key,glass,pad)=>padUI?pad:touch?glass:key;

@@ -116,10 +116,10 @@ const TALK={
  tie:['笔杆子断了也别扔，我能接。','铜要烧到发白，人也一样。','好兵器不挑人，挑的是手。','这把轻了，给你添二两。'],
  ran:['想穿什么颜色，先问山里那几位借。','血洗得掉，墨洗不掉。','红的显眼，挨打也显眼。','晾三天，比新的还好看。'],
  cha:['刚沏的，不要钱。','往前就没有茶喝了。','上一位客官，也往那幅画里走了。','刀放下，手暖一暖。'],
- zhang:['存进来，走一程生三成。','铜钱揣在身上，人倒了就散了。','小本买卖，概不赊账。']};
+ zhang:['寄回家的，才是你的。','铜钱揣在身上，人倒了就散了。','当九给十三，一文不多要。','小本买卖，概不赊账。']};
 const folk=(L,k,x,y,f=-1,o={})=>{if(!DRESS['n_'+k])DRESS['n_'+k]=FOLK[k]();const F=new Figure('n_'+k,FPEN[k]?'brush':'none',FPEN[k]||'lang');F.f=f;F.snap(FP[k]);F.x=x;F.y=y;const q={k,F,x,y,s:null,st:0,i:-1,cd:0,ph:Math.random()*9,...o};(L.folk=L.folk||[]).push(q);return q};
 function folkStep(h){for(const q of L.folk||[]){const F=q.F,d=abs(P.x-q.x);if(d>1100||abs(P.y-q.y)>700)continue;const t=F.T;idlePose(t,T+q.ph,{p:FP[q.k]});if(q.cage){t[PX.y]-=9;t[PX.cP]+=16;t[PX.nP]-=10}else if(BUSY[q.k])BUSY[q.k](q,t,F);if(d<420&&d>16&&sgn(P.x-q.x)!==F.f&&!q.cage)F.turn();F.update(h,q.x,q.y,F.f,t,{wind:8});
- if(q.s){q.st+=h;if(q.st>q.sl){q.s=null;q.cd=6}}else if((q.cd-=h)<0&&d<190&&abs(P.y-q.y)<120&&!q.mute&&TALK[q.k]&&st==='play'){const a=TALK[q.k];let i=Math.random()*a.length|0;if(i===q.i)i=(i+1)%a.length;q.i=i;sayFolk(q,q.cage?'解开，快解开。':a[i])}
+ if(q.s){q.st+=h;if(q.st>q.sl){q.s=null;q.cd=6}}else if((q.cd-=h)<0&&d<190&&abs(P.y-q.y)<120&&!q.mute&&TALK[q.k]&&st==='play'&&!L.folk.some(o=>o.s)){const a=TALK[q.k];let i=Math.random()*a.length|0;if(i===q.i)i=(i+1)%a.length;q.i=i;sayFolk(q,q.cage?'解开，快解开。':a[i])}
  if(q.go!==undefined&&(q.go-=h)<0){puffAt(q.x,q.y-50);puffAt(q.x,q.y-70);SND.play('paper',.6);q.gone=1}}
  if(L.folk&&L.folk.some(q=>q.gone))L.folk=L.folk.filter(q=>!q.gone)}
 const sayFolk=(q,s)=>{q.s=s;q.st=0;q.sl=2.2+s.length*.13};

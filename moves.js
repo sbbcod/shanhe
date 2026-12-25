@@ -10,7 +10,29 @@ function runPose(T,ph,w,o={}){T.set(GUARD);const a=ph*TAU,c=cos(a),s=sin(a),k=lp
  S('px',runX(ph)*k);S('py',runY(ph)*k);S('pp',runP(ph)*k);S('pz',5);S('qx',runX(ph+.5)*k);S('qy',runY(ph+.5)*k);S('qp',runP(ph+.5)*k);S('qz',-4);
  if(o.hold){T[PX.aa]=GUARD[PX.aa]+6*s;return T}
  S('aa',-118-7*c);S('ar',20);S('wr',-58+6*s+5*cos((ph-.05)*2*TAU));S('wt',-20);S('ax',-1);S('ay',-1);S('az',8);S('lx',4+17*c*k);S('ly',-13+6*c*k);S('lz',-9);return T}
+/* ---- his own run, the way the masters cross a field: the trunk laid forward and still, the arms not swinging at all, all of it in the legs. each step is a long low leap,
+   the weapon one long line behind. H: how this weapon is carried (a pose: trunk and arms), u: 1 as he sets off, 0 once under way */
+const DT=[0,.07,.15,.22,.31,.43,.57,.72,.88,1],dashX=loopc(DT,[18,4.3,-11.4,-25,-39,-41,-18,17,33,18]),dashY=loopc(DT,[0,0,0,0,8,21,25,20,9,0]),dashP=loopc(DT,[-8,0,6,26,64,92,74,20,-16,-8]);
+const DASH=196;
+function dashPose(T,ph,w,H,u=0){T.set(H);const c=cos(ph*TAU),s=sin(ph*TAU),k=lp(.5,1,w),b=cos((ph-.11)*2*TAU),S=(n,v)=>T[PX[n]]=v,D=(n,v)=>T[PX[n]]+=v;D('y',(1-w)*4-b*3.3*k-u*6);D('hY',-15*c*k);D('hR',3*s*k);D('hP',(w-1)*16+u*8);D('cY',5*c*k);D('cP',(w-1)*24+u*14-b*1.6);D('nP',(w-1)*5-u*4);D('cR',-2*s);
+ D('ay',b*1.1);D('ly',b*1.3);D('wr',b*1.6+u*8);S('px',dashX(ph)*k);S('py',dashY(ph)*k);S('pp',dashP(ph)*k);S('pz',5);S('qx',dashX(ph+.5)*k);S('qy',dashY(ph+.5)*k);S('qp',dashP(ph+.5)*k);S('qz',-4);return T}
+/* pulling up: he comes in low on a long front leg and rises out of it. u: 1 as he digs in, 0 when he stands */
+function skid(T,u){const e=u*u*(3-2*u),D=(n,v)=>T[PX[n]]+=v*e;D('y',-9.5);D('x',-3);D('px',-8);D('pp',22);D('qx',9);D('cP',5);D('hP',4);D('cR',-3);D('nP',-3)}
 function idlePose(T,t,o={}){T.set(o.p||GUARD);const b=sin(t*2.1),c=sin(t*2.1-.7);T[PX.y]+=b*.75-.3;T[PX.cP]+=c*1.5;T[PX.nP]-=c*1.1;T[PX.cY]+=sin(t*1.05)*1.6;T[PX.aa]+=c*1.6;T[PX.wr]+=b*1.5;T[PX.ly]+=c*.9;T[PX.lx]+=b*.5;return T}
+/* hands where they should be, weapon pointing where it should: rh, lh are counted from the chest, rd, ld are directions.
+   the arm keeps the angle it has in b, so that going from b to this it travels as little as can be */
+function hold(b,o){const{rh,rd,lh,ld,...q}=o,p=pose({gw:0,...q},b),g=n=>p[PX[n]],aim=d=>{const up=d[1]>0?1:-1;return[Math.atan2(d[2]*up,d[1]*up),Math.atan2(Math.hypot(d[1],d[2])*up,d[0])]};
+ if(rh){const[wt,wa]=aim(rd),a=g('aa')*DG,r=g('ar'),A=[cos(a),sin(a)*cos(wt),sin(a)*sin(wt)];p[PX.wt]=wt/DG;p[PX.wr]=g('wr')+wr180(wa/DG-g('aa')-g('wr'));['ax','ay','az'].forEach((n,i)=>p[PX[n]]=rh[i]-A[i]*r)}
+ if(lh)['lx','ly','lz'].forEach((n,i)=>p[PX[n]]=lh[i]);if(ld){const[t,a]=aim(ld);p[PX.la]=a/DG;p[PX.lt]=t/DG}return p}
+/* ---- nobody near: he turns to whoever is holding the scroll. chest open, feet where they were. b: the guard he turns from ---- */
+const facing=(b,o)=>hold(b,{x:-1.5,y:44.2,hY:76,hP:-1,hR:4,cY:81,cP:1,cR:-4,nY:86,nP:-7,nR:2,px:-15,py:0,pp:0,pz:7,qx:18,qy:0,qp:0,qz:-6,...o});
+/* eyes first, then the shoulders, the hips and hands last */
+const FWIN=PF.map(k=>k[0]==='n'?[0,.62]:k[0]==='c'?[.08,.80]:[.20,1]),FQ_=new Float32Array(NP);
+/* u: how far round he is, 0 to 1; t: the clock; s: seconds he has stood. now and then a look down the road, now and then a finger to the hat */
+const hump=(s,a,b,e)=>ss(a,a+e,s)*(1-ss(b-e,b,s));
+function facePose(T,p,u,t,s){const Q=FQ_,b=sin(t*2.1),c=sin(t*2.1-.7),w=sin(t*.8),q=s%12,l=hump(q,3.6,5.6,.42),n=hump(q,8.8,10.5,.40);Q.set(p);const add=(k,v)=>Q[PX[k]]+=v;add('y',b*.8-.2);add('x',w*1.1);add('hR',w*1.6);add('cR',-w*1.5);add('nR',w*.9);add('cP',c*1.5);add('nP',-c*1.1+n*5-l*1);add('ay',c*.8);add('nY',-l*46);add('cY',-l*10);add('ly',c*.8);
+ if(n>0){Q[PX.lx]=lp(Q[PX.lx],16,n)+sin(n*PI)*5;Q[PX.ly]=lp(Q[PX.ly],21.5,n);Q[PX.lz]=lp(Q[PX.lz],10,n);add('cR',n*2);add('nR',n*-3)}
+ for(let i=0;i<NP;i++)T[i]=lp(T[i],Q[i],ss(FWIN[i][0],FWIN[i][1],u));const k=sin(PI*ss(.2,.85,u));T[PX.qy]+=k*4;T[PX.qp]+=k*14;T[PX.y]-=k*1.2;return n}
 const LEGS_UP={px:-16,py:3,pp:62,qx:11,qy:24,qp:34},LEGS_DN={px:-9,py:13,pp:40,qx:9,qy:4,qp:16};
 const RISE=pose({y:47,x:1,hP:8,cP:8,cY:36,hY:22,nP:-10,...LEGS_UP,lx:12,ly:5,lz:-10,aa:-112,wr:-62,ar:21,wt:-18},GUARD),APEX=pose({y:49,hP:12,cP:16,px:-10,py:17,pp:56,qx:11,qy:22,qp:34,lx:15,ly:-1,lz:-10,aa:-100,wr:-74},GUARD),FALL=pose({y:46,x:0,hP:2,cP:12,cY:44,nP:6,...LEGS_DN,lx:11,ly:13,lz:-12,aa:-140,wr:-18,ar:22,wt:-24,ay:2},GUARD);
 function airPose(T,vy){const u=ss(-330,-60,vy),d=ss(-40,300,vy);for(let i=0;i<NP;i++)T[i]=lp(lp(RISE[i],APEX[i],u),FALL[i],d);return T}

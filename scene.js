@@ -17,6 +17,17 @@ const SCN={
  ting:{n:'歇脚处',sub:'茶还热着，刀先放下',b:0,foes:[],late:[],night:1,pal:[['#3a4a6a','#6a7a8a','#b08a6a'],['#4a4a6c','#7a7a90','#b8926e'],['#34586a','#648a8c','#b08c6c'],['#4a4a6c','#7a7a90','#b8926e']],cap:['#5a5a48',4],kn:[.8,.5,.9,1],bk:['#4a4a62',.95],sky:['#1e2440','#4a4468','#a8706a','#e0a070'],cun:'hemp',leaf:{s:['dot'],c:['#ffd98a','#ffb45a','#d8e87a'],vx:8,vy:-14,n:18,k:.13,ad:1},grass:['#3a4a4a','#5a6a5a',INK,'#8a7a5a'],rk:['#46587a','#74849a','#a89a90','#d8bc98'],haz:'stake',plat:'raft',up:'spring',sw:'none',wood:['#7a4a2c','#8f5a35','#5a3420']}
 };
 for(const k in SCN){const q=SCN[k];q.k=k;q.mul=MUL[q.b]}
+/* ---- a place that comes with a file of its own says there what it is, and what it does while he is in it. everything is optional:
+   made(L,rnd)   put its own things on a map, or into a den (L.kind), as the last step of building it; the same rnd, the same things
+   bake(L)       a generator: textures it needs beside its scenery          skin(c,H_,y)  its people's clothes, on a strip 2048 × 256 of the soldiers' sheet, y down
+   start(L)      he has just come in        step(h)  a tick of the world       clear()  let go of everything
+   slip(x,y)     how the ground holds a foot: [grip, speed], [1,1] is rock     hit(x0,y0,x1,y1,w)  a blow has gone through here
+   draw(z,x0,x1,y0,y1)  0 behind everyone, 1 in front of them, 2 over the finished picture, where colour stays colour in a grey land
+   teach         [[key,when,words,seconds]…], said once each                   glyphs   big characters it paints that are nobody's name
+   traps of its own go into GIM (a step) and GIMD (a picture); a beast with a sheet of its own has pass(e) in FT, and bake(L) ---- */
+const PLACE={},PLY={zhang:2816,yan:3072,bing:3328,xuan:3584},GR1=[1,1];
+const newPlace=(k,q,o={})=>{q.k=k;q.mul=MUL[q.b];SCN[k]=q;SCS[q.b].push(k);SCOF[q.boss]=k;if(!BOSSES[q.b].includes(q.boss))BOSSES[q.b].push(q.boss);PLACE[k]=o};
+const pl_=()=>L&&PLACE[L.sc],slipAt=()=>{const p=pl_();return p&&p.slip&&p.slip(P.x,P.y)||GR1},plStep=h=>{const p=pl_();if(p&&p.step)p.step(h)},plDraw=(z,...a)=>{const p=pl_();if(p&&p.draw)p.draw(z,...a)},plMade=(L,r)=>{const p=PLACE[L.sc];if(p&&p.made)p.made(L,r)};
 /* ================= the textures of nine kinds of stone =================
    a square that meets itself on every side. what is drawn near an edge is drawn on the other side too */
 const wrapC=(c,n,f)=>{for(const X of[-n,0,n])for(const Y of[-n,0,n]){c.save();c.translate(X,Y);f(X,Y);c.restore()}};

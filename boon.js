@@ -2,6 +2,16 @@
 /* ---- six schools of hand. each lesson changes one habit; two schools together make a third thing ---- */
 const SCH={F:{n:'丹砂',c:'#c8371c',z:'丹',d:'火'},I:{n:'寒江',c:'#2f7fb5',z:'寒',d:'霜'},Z:{n:'惊雷',c:'#8a5bc4',z:'雷',d:'雷'},M:{n:'泼墨',c:'#1f6f66',z:'墨',d:'墨'},K:{n:'狂草',c:'#b07a1c',z:'狂',d:'快'},J:{n:'金石',c:'#6b5a4a',z:'金',d:'重'},W:{n:'文房',c:'#4a4452',z:'文',d:'补给'},X:{n:'合璧',c:'#a3241c',z:'璧',d:''}};
 const SLOT={g:'连招',s:'收尾',r:'翻滚',p:'格挡',t:'特技',h:'画招',w:'换笔',k:'狂草',b:'常驻'};
+/* the same, for somebody who has never opened a scroll: what each school is after, and when each kind of lesson counts */
+const SCHD={F:'点着了就一直掉血，碰上墨当场炸开',I:'霜叠满三层就冻住，再来一下重的，碎冰',Z:'雷会跳到下一个身上，碰上墨跳得更远',M:'浸了墨更怕疼，再碰上火或雷都会炸',K:'出手快，连击多，狂意涨得快',J:'挡得稳，打得崩，处决更狠',W:'补给，收下马上见效',X:'两家的路数合成一招，都学过才遇得到'},
+ SLOTD={g:'平常连斩，每一下都算',s:'整套连招打到最后一下才算',r:'翻滚的时候',p:'格挡、弹反的时候',t:'放特技的时候',h:'画「斩山日雷」的时候',w:'换兵器的那一下',k:'狂草的时候',b:'不用按，一直有'},
+ /* the button it lives on: on the glass, on the keyboard, on a pad */
+ SLOTB={g:['斩','J','[X]'],s:['斩','J','[X]'],r:['闪','Shift','[B]'],p:['格','I','[LB]'],t:['技','U','[Y]'],h:['画','1','[RT]'],w:['换','O','[RB]'],k:['狂','R','']},SLOTC={g:'b1',s:'b1',r:'b3',p:'b6',t:'b7',h:'b11',w:'b8',k:'b9'};
+const ownOf=k=>Object.keys(run.b).filter(i=>BN[i]&&BN[i].s===k&&run.b[i]).length;
+/* what is said about the one he is looking at */
+function boonWords(o){const b=o.b,a=[`${SCH[b.s].n}：${SCHD[b.s]}。`];if(b.s==='X')return[...a,`${SCH[b.a].n}和${SCH[b.b].n}，你两家都有了。`];
+ const n=ownOf(b.s),d=Object.values(BN).find(q=>q.s==='X'&&!run.b[q.id]&&(q.a===b.s&&ownOf(q.b)||q.b===b.s&&ownOf(q.a)));
+ return[...a,d?`跟你的${SCH[d.a===b.s?d.b:d.a].n}凑够三卷，能遇上合璧「${d.n}」。`:`${SLOT[b.k]}：${SLOTD[b.k]}。${n>1?`这一家你有 ${n} 卷了。`:''}`]}
 /* id: [school, slot, name, [first, per level], words]. off: no longer dealt, kept so that an old run still knows it */
 const BN={};{const add=(id,s,k,n,v,d,o)=>BN[id]={id,s,k,n,v,d,...o};
 add('f1','F','g','笔走龙火',[26,12],v=>`连招命中时 ${v}% 几率点燃`);
@@ -75,6 +85,5 @@ function dealBoons(n=3){const own=k=>Object.keys(run.b).filter(i=>BN[i]&&BN[i].s
  for(let i=0;i<n;i++){let b=null;if(duos.length&&!out.some(o=>o.b.s==='X')&&R()<.34){b=any(duos)}else if(R()<.13){const q=Object.values(BN).filter(b=>b.s==='W'&&!b.off&&!used.has(b.id)&&(run.b[b.id]||0)<3);b=q.length?any(q):null}
   for(let t=0;t<30&&!b;t++){const ks=['F','I','Z','M','K','J'],w=ks.map(k=>1+min(3,own(k))*.85);let x=R()*w.reduce((a,c)=>a+c,0),j=0;while((x-=w[j])>0)j++;const c=Object.values(BN).filter(q=>q.s===ks[j]&&!q.off&&!used.has(q.id)&&(run.b[q.id]||0)<5);if(!c.length)continue;const q=any(c),same=Object.keys(run.b).some(o=>o!==q.id&&BN[o]&&BN[o].k===q.k&&q.k!=='b'&&run.b[o]);if(same&&R()<.35)continue;b=q}
   if(!b||used.has(b.id)){i--;if(used.size>40)break;continue}used.add(b.id);const x=R()-lk,have=run.b[b.id]||0;out.push({b,lv:b.s==='X'?1:have?min(5,have+1):x<.07?3:x<.36?2:1,have})}return out}
-function takeBoon(o){const b=o.b;run.b[b.id]=o.lv;run.path.push(b.id);if(b.id==='w1')run.hp=min(maxHp(),run.hp+fmtv(b,1));if(b.id==='w2')run.flask+=1;if(b.id==='w3')run.ink=maxInk()}
-/* a found weapon: kind, grade, words */
-function rollPen(not=[],bonus=0){const R=Math.random,lk=pm('luck')*.03+(L?L.b:0)*.09+(run.df||0)*.03+bonus,x=R()-lk,q=x<.02?3:x<.13?2:x<.46?1:0,k=Object.keys(AFF),a=[];while(a.length<q){const c=any(k);if(!a.includes(c))a.push(c)}let c=WK.filter(w=>!not.includes(w));if(!c.length)c=WK;return{w:any(c),q,af:a,cd:0}}
+function takeBoon(o){const b=o.b;run.b[b.id]=o.lv;run.path.push(b.id);if(b.id==='w1')run.hp=min(maxHp(),run.hp+fmtv(b,o.lv));if(b.id==='w2')run.flask+=max(1,o.lv-(o.have||0));if(b.id==='w3')run.ink=maxInk()}
+

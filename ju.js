@@ -188,6 +188,8 @@ ARMS_.ganqi=(F,rod)=>{const M=GL.M,J=F.J,S=F.sc,W=F.wd,N=F.wn,U=UVS,big=UVS.yue;
   [[8.4,.3],[8,3.6],[6.6,7.4],[5.2,12],[3,16.4],[0,20],[-2,19.6]].forEach(([h,R_],i)=>{for(let c=0;c<3;c++){LC[i*3+c]=o[c]+n[c]*h*S;LA[i*3+c]=up[c];LB[i*3+c]=sd[c]}RB[i]=R_*S;RA[i]=R_*1.16*S});loft(7,26,fl?U.shd:U.torsoG);
   // rim, and the beast on its face
   M.id=49;M.sp=1;const m=25;for(let i=0;i<m;i++){const a=i/(m-1)*TAU;pt(i,P(a,20,0));RA[i]=RB[i]=1.5*S}frames(m,n[0],n[1],n[2]);loft(m,6,U.gold);
+   // every blow thrown back leaves a crack, and the cracks stay
+   if(F.crk){const hh=r=>r>16.4?lp(3,0,(r-16.4)/3.6):r>12?lp(5.2,3,(r-12)/4.4):r>7.4?lp(6.6,5.2,(r-7.4)/4.6):7.8;M.r=.05;M.g=.03;M.b=.05;M.sp=.1;for(let i=0;i<F.crk;i++)for(const[b,l]of[[0,1],[.62,.62],[-.5,.46]]){const L_=[];for(let j=0;j<6;j++){const r=19.6-17*l*j/5;L_.push(P([2.35,-.62,.9][i%3]+b*j/5+(j%2?.11:-.09),r,hh(r)+.8))}wisp(L_,[1.7,1.5,1.2,1,.7,.1].map(v=>v*S),U.flat,51,5)}M.r=M.g=M.b=1;M.sp=1}
   if(fl)stare(o,sd,up,n,S,F);
   else ball(mad3(J.haL,n,10*S),q,r,n,5.4*S,U.gold,9)}};
 DRESS.xing={...DRESS.xing,own:xingBody,more:null,sw:15.4,cr:1.5,rt:[13.8,9.6,10,12.8,13.4,5.4],skirt:{f:{nx:7,ny:7,len:50,w0:46,w1:62},b:{nx:9,ny:7,len:62,w0:88,w1:122},uv:'gen'}};
@@ -238,15 +240,28 @@ function chiBody(F,z){const M=GL.M,J=F.J,K=F.K,H=F.H,C=F.C,N=F.N,S=F.sc,U=UVS,t=
   for(let i=0;i<3;i++){const g_=(i-1)*.62,d=nrm(mad3([0,0,0],A,1,B,sin(g_)*.9)),p=mad3(a,C.R,s*S,C.U,1.4*S,d,10.4*S);wisp([p,mad3(p,d,4.4*S),mad3(p,d,8.6*S,C.U,1.6*S)],[2.2*S,1.5*S,.1*S],U.horn,id+66,7)}M.sp=.4}
  fist(J.haR,F.wd,S,15);fist(J.haL,F.wd,S,14);plain();if(!o_hide(F))F.weapon();plain();
  for(const q of F.cl)q.mesh();M.mat=0;M.sp=.1;M.fl=M.ds=M.gw=0;M.r=M.g=M.b=1;M.tr=M.tg=M.tb=1}
-/* what he made with them: dagger-axe, sword, melon hammer, battle-axe */
-const juArms=F=>{const M=GL.M,J=F.J,C=F.C,S=F.sc,f=F.f,U=UVS,t=F.t,w_=F.swg||0,gl=F.gl||0,V=[U.bron[0],lp(U.bron[1],U.bron[3],.14),U.bron[2],lp(U.bron[1],U.bron[3],.76)];
- [[1,128,-34,'ge',.0,.2],[-1,58,30,'jian',1.9,.25],[1,176,-52,'mace',3.4,-.3],[-1,12,44,'yue',5.1,-.35]].forEach(([s,a0,sw,w,ph,ez],i)=>{const sh=mad3(s>0?J.shR:J.shL,C.F,-3.4*S,C.U,(i<2?1:-6)*S),an=(a0+sin(t*2+ph)*7+sw*w_*sin(PI*min(1,w_)*.5+.2)*(1+.3*sin(t*13+ph)*w_))*DG,B=nrm([f*cos(an),-sin(an),s*.42+ez*.4]),h=mad3(sh,B,(25+2.4*sin(t*1.7+ph))*S),m=[0,0,0];ik(sh,h,14.4*S,14.4*S,-f*(i===3?-.2:.5),i<2?.7:.95,s*.35,m,1.08);
-  M.sp=.35;brawn(sh,m,h,S,.80,U.armG,52+i);M.sp=.8;cuff(m,h,.40,.88,5.6,4.6,S,V,76+i);const D=nrm([f*cos(an+(i===0?-.5:i===1?.35:i===2?-1.1:1.0)),-sin(an+(i===0?-.5:i===1?.35:i===2?-1.1:1.0)),s*.18]);fist(h,D,S,58+i,.86);M.id=80+i;M.sp=.45;const L_={ge:44,jian:8,mace:26,yue:27}[w];for(let k=0;k<3;k++){pt(k,mad3(h,D,lp(-13,L_,k/2)*S));RA[k]=RB[k]=1.8*S}frames(3,0,-1,.2);loft(3,7,U.sDark);M.sp=1;ball(mad3(h,D,-14*S),[1,0,0],[0,0,1],[0,1,0],2.4*S,U.gold,7);M.id=84+i;M.gw=F.glow+gl*.6;const X=nrm([-D[1]*f,D[0]*f,0]),Y=crs(D,X);
-  if(w==='jian'){M.sp=1;for(const[k,r]of[[8,5.4]]){pt(0,mad3(h,D,k*S,X,-r*S));pt(1,mad3(h,D,(k+1.4)*S));pt(2,mad3(h,D,k*S,X,r*S));RA[0]=RB[0]=RA[2]=RB[2]=1.1*S;RA[1]=RB[1]=2.2*S;frames(3,0,0,1);loft(3,7,U.gold)}M.sp=1.4;blade_(h,D,S,[[9,3.1],[13,3.5],[38,3.1],[50,.2]],U.steel,1.1)}
-  else if(w==='ge'){const p=mad3(h,D,38*S);M.sp=1.3;[[-9,2.4,.9],[-3,3.2,1.3],[3,3.4,1.4],[12,3,1.1],[21,2,.7],[27,.15,.1]].forEach(([k,r,q],j)=>{for(let c=0;c<3;c++){LC[j*3+c]=p[c]+(X[c]*k-D[c]*k*k*.012)*S;LB[j*3+c]=D[c];LA[j*3+c]=Y[c]}RB[j]=r*S;RA[j]=q*S});loft(6,9,U.steel);blade_(h,D,S,[[42,2],[47,3],[58,.15]],U.steel,1);M.sp=1;band_(h,D,34,37,2.9,U.gold,S,84,8);M.gw=F.glow;for(let k=0;k<2;k++){const p2=mad3(h,D,33*S),q=sin(t*4+k*2)*2;wisp([p2,[p2[0]-F.wx*.012+q,p2[1]+6*S,p2[2]+k*2],[p2[0]-F.wx*.03+q*2,p2[1]+12*S,p2[2]+k*3]],[1.4*S,1.9*S,.2*S],U.red,88,6)}}
-  else if(w==='yue'){const p=mad3(h,D,24*S);M.sp=.9;[[1,4,2.4],[5,4.6,2],[10,8.4,1.5],[15,12.2,1],[18.6,14.6,.6],[20,15.2,.1]].forEach(([k,r,q],j)=>{for(let c=0;c<3;c++){LC[j*3+c]=p[c]+X[c]*k*S;LB[j*3+c]=D[c];LA[j*3+c]=Y[c]}RB[j]=r*S;RA[j]=q*S});loft(6,12,U.yue)}
-  else{const p=mad3(h,D,31*S);M.sp=.9;ball(p,X,Y,D,7.4*S,V,12,1.1);M.gw=F.glow;M.sp=1;for(let k=0;k<8;k++){const g=k/8*TAU,d=nrm(mad3([0,0,0],X,cos(g),Y,sin(g),D,(k%2)*.9-.45));wisp([mad3(p,d,6*S),mad3(p,d,9*S),mad3(p,d,12.6*S)],[2*S,1.3*S,.1*S],U.gold,85,6)}}
-  M.gw=F.glow})};
+/* what he made with them: dagger-axe, sword, melon hammer, battle-axe. [side, angle at rest, how far it swings along, weapon, its own time, depth, how the weapon sits in the hand, from the grip to the tip] */
+const SIX=[[1,128,-34,'ge',.0,.2,-28.6,56],[-1,58,30,'jian',1.9,.25,20,50],[1,176,-52,'mace',3.4,-.3,-63,41],[-1,12,44,'yue',5.1,-.35,57.3,41]],
+ /* an order for each hand: k how far it obeys (0 it hangs as ever), a angle of the arm (0 forward, 90 up), w angle of the weapon against it, r reach, z depth, gl glint, up size, dig how deep it may bite the ground, off nothing in it */
+ sixOf=F=>F.six||(F.six=SIX.map(()=>({k:0,a:0,w:0,r:25,z:.3,gl:0,up:0,dig:0,off:0})));
+/* where a hand is and which way its weapon points: the picture and the blow both ask here */
+function sixAt(F,i){const J=F.J,C=F.C,S=F.sc,f=F.f,t=F.t,w_=F.swg||0,o=sixOf(F)[i],[s,a0,sw,w,ph,ez,wo,len]=SIX[i],sh=mad3(s>0?J.shR:J.shL,C.F,-3.4*S,C.U,(i<2?1:-6)*S),
+  an=lp(a0+sin(t*2+ph)*7+sw*w_*sin(PI*min(1,w_)*.5+.2)*(1+.3*sin(t*13+ph)*w_),o.a,o.k)*DG,B=nrm([f*cos(an),-sin(an),lp(s*.42+ez*.4,o.z,o.k)]),h=mad3(sh,B,lp(25+2.4*sin(t*1.7+ph),o.r,o.k)*S),m=[0,0,0],lim=F.y-9;if(h[1]>lim)h[1]=lim;ik(sh,h,14.4*S,14.4*S,-f*(i===3?-.2:.5),i<2?.7:.95,s*.35,m,1.08);
+  const wa=an+lp(wo,o.w,o.k)*DG,D=nrm([f*cos(wa),-sin(wa),s*.18]),L_=len*(1+o.up)*S;
+  // it slides along the ground, never through it
+  if(o.k>.4){const lo=F.y-3+o.dig*S;if(h[1]+D[1]*L_>lo){const y=cl((lo-h[1])/L_,-1,1),q=Math.sqrt(1-y*y)/(Math.hypot(D[0],D[2])||1);D[0]*=q;D[2]*=q;D[1]=y}}
+  return{s,i,w,sh,h,m,D,o,L:L_,tip:mad3(h,D,L_)}}
+/* the weapon alone: in a hand, or stuck in the ground where it fell */
+function sixArm(F,i,h,D,S,gl){const M=GL.M,f=F.f,U=UVS,t=F.t,w=SIX[i][3],V=[U.bron[0],lp(U.bron[1],U.bron[3],.14),U.bron[2],lp(U.bron[1],U.bron[3],.76)];M.id=80+i;M.sp=.45;const L_={ge:44,jian:8,mace:26,yue:27}[w];for(let k=0;k<3;k++){pt(k,mad3(h,D,lp(-13,L_,k/2)*S));RA[k]=RB[k]=1.8*S}frames(3,0,-1,.2);loft(3,7,U.sDark);M.sp=1;ball(mad3(h,D,-14*S),[1,0,0],[0,0,1],[0,1,0],2.4*S,U.gold,7);M.id=84+i;M.gw=F.glow+gl;const X=nrm([-D[1]*f,D[0]*f,0]),Y=crs(D,X);
+   if(w==='jian'){M.sp=1;for(const[k,r]of[[8,5.4]]){pt(0,mad3(h,D,k*S,X,-r*S));pt(1,mad3(h,D,(k+1.4)*S));pt(2,mad3(h,D,k*S,X,r*S));RA[0]=RB[0]=RA[2]=RB[2]=1.1*S;RA[1]=RB[1]=2.2*S;frames(3,0,0,1);loft(3,7,U.gold)}M.sp=1.4;blade_(h,D,S,[[9,3.1],[13,3.5],[38,3.1],[50,.2]],U.steel,1.1)}
+   else if(w==='ge'){const p=mad3(h,D,38*S);M.sp=1.3;[[-9,2.4,.9],[-3,3.2,1.3],[3,3.4,1.4],[12,3,1.1],[21,2,.7],[27,.15,.1]].forEach(([k,r,q],j)=>{for(let c=0;c<3;c++){LC[j*3+c]=p[c]+(X[c]*k-D[c]*k*k*.012)*S;LB[j*3+c]=D[c];LA[j*3+c]=Y[c]}RB[j]=r*S;RA[j]=q*S});loft(6,9,U.steel);blade_(h,D,S,[[42,2],[47,3],[58,.15]],U.steel,1);M.sp=1;band_(h,D,34,37,2.9,U.gold,S,84,8);M.gw=F.glow;for(let k=0;k<2;k++){const p2=mad3(h,D,33*S),q=sin(t*4+k*2)*2;wisp([p2,[p2[0]-F.wx*.012+q,p2[1]+6*S,p2[2]+k*2],[p2[0]-F.wx*.03+q*2,p2[1]+12*S,p2[2]+k*3]],[1.4*S,1.9*S,.2*S],U.red,88,6)}}
+   else if(w==='yue'){const p=mad3(h,D,24*S);M.sp=.9;[[1,4,2.4],[5,4.6,2],[10,8.4,1.5],[15,12.2,1],[18.6,14.6,.6],[20,15.2,.1]].forEach(([k,r,q],j)=>{for(let c=0;c<3;c++){LC[j*3+c]=p[c]+X[c]*k*S;LB[j*3+c]=D[c];LA[j*3+c]=Y[c]}RB[j]=r*S;RA[j]=q*S});loft(6,12,U.yue)}
+   else{const p=mad3(h,D,31*S);M.sp=.9;ball(p,X,Y,D,7.4*S,V,12,1.1);M.gw=F.glow;M.sp=1;for(let k=0;k<8;k++){const g=k/8*TAU,d=nrm(mad3([0,0,0],X,cos(g),Y,sin(g),D,(k%2)*.9-.45));wisp([mad3(p,d,6*S),mad3(p,d,9*S),mad3(p,d,12.6*S)],[2*S,1.3*S,.1*S],U.gold,85,6)}}
+   M.gw=F.glow}
+const juArms=F=>{const M=GL.M,S=F.sc,U=UVS,gl=F.gl||0,V=[U.bron[0],lp(U.bron[1],U.bron[3],.14),U.bron[2],lp(U.bron[1],U.bron[3],.76)];
+  for(let i=0;i<4;i++){const q=sixAt(F,i),o=q.o;M.sp=.35;brawn(q.sh,q.m,q.h,S,.80,U.armG,52+i);M.sp=.8;cuff(q.m,q.h,.40,.88,5.6,4.6,S,V,76+i);fist(q.h,q.D,S,58+i,.86);if(!o.off)sixArm(F,i,q.h,q.D,S*(1+o.up),max(gl*.6*(1-o.k),o.gl))}
+  // what has been knocked out of them lies where it fell. it does not flinch when he does
+  if(F.fell&&F.fell.length){const fl=M.fl;M.fl=0;for(const d of F.fell){const D=nrm([cos(d.a),sin(d.a),.12]);sixArm(F,d.i,[d.x,d.y,d.z],D,S,d.gl||0)}M.fl=fl}};
 DRESS.general={...DRESS.general,own:chiBody,more:null,flags:0,pads:0,helm:0,sw:14.6,cr:1.45,rt:[13.2,7.8,8.6,11.6,12.4,4.6],cape:{nx:9,ny:10,len:104,w0:50,w1:108,uv:'capG'},skirt:{f:{nx:7,ny:7,len:52,w0:44,w1:58},b:{nx:9,ny:7,len:62,w0:84,w1:112},uv:'sk2'}};
 /* 偃月: a beast's mouth holding a moon */
 ARMS_.glaive=(F,rod)=>{const M=GL.M,J=F.J,S=F.sc,W=F.wd,N=F.wn,U=UVS,big=!!U.gv,D=nrm(N).map(v=>-v),X=crs(W,D),at=(k,d,x=0)=>mad3(J.haR,W,k*S,D,d*S,X,x*S);M.sp=.4;rod(J.haR,W,-52,56,2.4,'sDark',40);M.sp=1;M.id=41;ball(at(-53,0),X,D,W,3.2*S,U.gold,8,1.2);band_(J.haR,W,-46,-43,3.3,U.gold,S,41);band_(J.haR,W,40,43,3.4,U.gold,S,41);
