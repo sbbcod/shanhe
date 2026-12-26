@@ -201,8 +201,9 @@ function heroStep(h){P.ih=max(0,(P.ih||0)-h);const F=P.F,w=I;w.ut+=h;P.inv-=h;P.
  /* tufts part as he runs through */
  if(P.gr&&abs(P.vx)>60)for(const t of L.tf)if(abs(t.x-P.x)<22&&abs(t.y-P.y)<14)t.v+=P.vx*.05*h*60*.16}
 const lockEdge=()=>{const a=colY(P.x-34),b=colY(P.x+34);return a===null||b===null||a>P.y+60||b>P.y+60||parkHot(P.x,P.y)};
-/* standing still with nothing to fear he turns and looks out of the picture; let anything stir and he is back on guard */
-function regard(h){const F=P.F;P.wary=cine||lock||P.rg>0||nearest(P.x,P.y-50,480)?.7:P.wary-h;P.idle=P.os?0:P.idle+h;const on=P.wary<=0&&P.idle>.05;P.fr=cl(P.fr+(on?h/.27:-h/.20));if(P.fr>0){const n=facePose(F.T,FRONT[run.w]||FRONT.lang,P.fr,T,P.idle),w3=W3[run.w];if(w3&&w3.rest)w3.rest(F.T,P.fr,h);if(n>.9&&!P.tip)F.hv-=150;P.tip=n>.9}}
+/* standing still he keeps his side to us and looks where he is going. he used to turn round and face whoever is watching, and it looked odd ; OURWAY=1 has him do it again, when there is nothing to fear */
+const OURWAY=0;
+function regard(h){if(!OURWAY){P.fr=0;P.idle=P.os?0:P.idle+h;return}const F=P.F;P.wary=cine||lock||P.rg>0||nearest(P.x,P.y-50,480)?.7:P.wary-h;P.idle=P.os?0:P.idle+h;const on=P.wary<=0&&P.idle>.05;P.fr=cl(P.fr+(on?h/.27:-h/.20));if(P.fr>0){const n=facePose(F.T,FRONT[run.w]||FRONT.lang,P.fr,T,P.idle),w3=W3[run.w];if(w3&&w3.rest)w3.rest(F.T,P.fr,h);if(n>.9&&!P.tip)F.hv-=150;P.tip=n>.9}}
 /* at a full run the wet tip skims the ground and writes behind him */
 function dragInk(w){const t=P.F.J.tip,g=floorY(t[0]),q=P.ig,l=q[q.length-1];if(g===null||abs(t[1]+t[2]*.24-g)>12)return;if(l&&abs(l[0]-t[0])<8)return;q.push([t[0],g,T,w,l&&T-l[2]<.07&&abs(l[1]-g)<14?l[4]:q.length?l[4]+1:0])}
 function inkLine(){const q=P.ig,L_=.75;while(q.length&&T-q[0][2]>L_)q.shift();for(let a=0,b;a<q.length;a=b){b=a+1;while(b<q.length&&q[b][4]===q[a][4])b++;const n=b-a;if(n>3)GL.strip(n,i=>{const p=q[a+i],k=cl((T-p[2])/L_),e=min(1,i/6,(n-1-i)/2+.25),w=p[3]*e*(1+.25*sin(p[0]*.05)+.15*sin(p[0]*.13));return[p[0],p[1]-w*1.6,p[0],p[1]+w*.8,.12+.8*k,k,p[4]*.37%1]},C_LINE,C_LINE0)}}
