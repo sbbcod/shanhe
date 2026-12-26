@@ -80,12 +80,12 @@ function xiaBody(F){const M=GL.M,J=F.J,H=F.H,C=F.C,N=F.N,S=F.sc,U=UVS,f=F.f,so=M
   const e=mad3(lp3(el,ha,.49),sag,.97),n=(m-1)*3,X=LB.slice(n,n+3),Y=LA.slice(n,n+3);M.r=.36*fr_;M.g=.30*fr_;M.b=.34*fr_;M.sp=0;[[0,5.6,6.6],[-.5,5.2,6.1],[-3,3.2,3.4]].forEach(([k,p,q],i)=>{pt(i,mad3(e,A,k*S));for(let c=0;c<3;c++){LA[i*3+c]=Y[c];LB[i*3+c]=X[c]}RA[i]=p*S;RB[i]=q*S});M.sub=1;loft(3,10,U.arm,.1,.5);M.sub=2;dim(fr_);
   M.id=id;M.sp=.5;xlimb(a,el,ha,XBRACE,ref,U.xbrc,8,S);return A};
  const AL=arm(J.shL,J.elL,J.haL,-1,farL,10),AR=arm(J.shR,J.elR,J.haR,1,farR,11),hv=[U.hand[0],U.hand[1],U.hand[2],lp(U.hand[1],U.hand[3],.4)],two=F.pen==='pan'||F.pen==='quan'||F.pen==='juan'||/^(mo|suan)$/.test(F.pen),gw=F.P[PX.gw],hit=F.A&&F.A.limb&&F.at<F.A.d;
- M.sp=.1;dim(farR);M.id=15;xfist(J.haR,F.wd,AR,S,hv);dim(farL);M.id=14;if(two||gw>.35||hit)xfist(J.haL,gw>.35?F.wd:F.pen==='pan'?F.ld:nrm(crs(AL,[0,0,1])),AL,S,hv);else xsign(J.haL,AL,S,hv);dim(1);
+ M.sp=.1;dim(farR);M.id=15;xfist(J.haR,F.wd,AR,S,hv);dim(farL);M.id=14;if(F.gk>.4)xfist(J.haL,F.ld,AL,S,hv);else if(two||gw>.35||hit)xfist(J.haL,gw>.35?F.wd:F.pen==='pan'?F.ld:nrm(crs(AL,[0,0,1])),AL,S,hv);else xsign(J.haL,AL,S,hv);dim(1);
  M.id=33;M.sp=.16;M.r=.90;M.g=.86;M.b=.80;xsuo(F,U.xsuo);dim(1);
  // the cloth round his neck: one turn close under the chin, one fallen loose on the chest
  M.id=17;M.sp=.4;for(const[rr_,rf,u,uf,v,t,ub]of[[7.9,7.1,3.1,-3.4,2.7,1.7,1.2],[5.7,6.2,6.6,-.6,2.5,1.6,.6]]){const n=27;for(let i=0;i<n;i++){const a=i/(n-1)*TAU+PI,c_=cos(a),s_=sin(a),up=u+(c_>0?uf*c_*c_:ub*c_*c_)+.32*sin(a*4+rr_)*(1-.4*c_);for(let c=0;c<3;c++){LC[i*3+c]=J.chest[c]+(C.F[c]*(c_*rf-.2)+C.R[c]*s_*rr_+C.U[c]*up)*S;LB[i*3+c]=C.F[c]*c_+C.R[c]*s_;LA[i*3+c]=C.U[c]}RA[i]=(v+.35*sin(a*2+1)+.30*sin(a*7+rf))*S;RB[i]=(t+.34*sin(a*5+rf*2))*S}M.sub=1;loft(n,10,[U.scarf[0],U.scarf[1],U.scarf[2],lp(U.scarf[1],U.scarf[3],.72)]);M.sub=2}
  // head: a jaw, a nose under the mask, hair behind
- const hd=xat(J.head,N,0,.9,0,S);M.id=6;M.sp=.10;xhead(hd,N,S,U.xface);M.sp=.34;loft(xrings(hd,N,XHAIR,S),14,[U.xhair[0],U.xhair[1],U.xhair[2],lp(U.xhair[1],U.xhair[3],.5)]);
+ const hd=xat(J.head,N,0,.9,0,S);M.id=6;M.sp=.10;xhead(hd,N,S,F.sip>.3?U.xface2:U.xface);M.sp=.34;loft(xrings(hd,N,XHAIR,S),14,[U.xhair[0],U.xhair[1],U.xhair[2],lp(U.xhair[1],U.xhair[3],.5)]);
  // what falls from under the hat: three thin locks a side, each ending like a brush
  M.sp=.42;for(const g of[-1,1]){const w=cl(-F.wx*.006,-2.4,2.4);for(const[r0,z0,l,q0,o]of XLOCK){[[0,1],[.36,1.02],[.72,.72],[1,.08]].forEach(([k,q],i)=>{pt(i,xat(hd,N,g*(r0+.9*sin(k*2.6)-.5*k),3.4-l*k,z0+.7*sin(k*3+o),S));LC[i*3]+=w*k*k*(2.2+o*.5)+sin(F.t*2.1+o)*k*.35;RA[i]=q*q0*S;RB[i]=q*q0*.62*S});frames(4,N.F[0],N.F[1],N.F[2]);loft(4,5,[U.xhair[0],U.xhair[1],lp(U.xhair[0],U.xhair[2],.5),U.xhair[3]])}}
  // the hat, low over the eyes from the side, lifted a little when he looks at you
@@ -99,9 +99,11 @@ const lp3=(a,b,k)=>[lp(a[0],b[0],k),lp(a[1],b[1],k),lp(a[2],b[2],k)];
    the last strip of the sheet, y 3840 and down; the face sits where the old one did */
 function xiaSkin(c,H_){const{cell,grad,weave,folds,mottle,cloud}=H_,Y=3840,line=(p,wd,col,a=1,pr)=>stroke(c,p,wd,col,a,{seed:7,pr:pr||(k=>sin(PI*(.08+.92*k)))}),cut=f=>{c.globalCompositeOperation='destination-out';c.fillStyle='#000';f();c.globalCompositeOperation='source-over'};seed(7311);
 /* the face: only a hand's breadth of it shows between hat and mask, so everything it has to say is in brow and eye */
-cell('xface',1280,768,256,256,(w,h)=>{const m=w*.5;c.fillStyle=grad(0,0,0,h,[[0,'#8d5a40'],[.40,'#a26a4a'],[.47,'#d69c72'],[.55,'#eebd92'],[.64,'#e9b58a']]);c.fillRect(0,0,w,h);
+const face=dn=>(w,h)=>{const m=w*.5;c.fillStyle=grad(0,0,0,h,[[0,'#8d5a40'],[.40,'#a26a4a'],[.47,'#d69c72'],[.55,'#eebd92'],[.64,'#e9b58a']]);c.fillRect(0,0,w,h);
  for(const g of[-1,1]){c.fillStyle='rgba(112,48,34,.42)';c.beginPath();c.ellipse(m+g*18,117,17,10,g*.14,0,7);c.fill();c.fillStyle='rgba(255,214,176,.5)';c.beginPath();c.ellipse(m+g*25,133,12,5,g*-.3,0,7);c.fill()}
  line([[m-5,100],[m-6.5,122],[m-8,138]],5,'#8f5337',.5);line([[m+2,104],[m+1.5,122],[m+1,136]],3.4,'#ffe2c0',.8);
+ // what the mask hides: the end of the nose, a mouth, the shadow under the lip
+ if(dn){line([[m-10,142],[m-3,147],[m+3,147],[m+10,142]],3.6,'#8f5337',.8);line([[m-6,139],[m,143],[m+6,139]],4,'#ffe2c0',.6);line([[m-15,163],[m-5,160.5],[m,162],[m+5,160.5],[m+15,163]],4.6,'#7a2a22',.95);line([[m-9,169],[m,171],[m+9,169]],3.4,'#c9805c',.7)}
  for(const g of[-1,1]){const x=m+g*18.5,Q=q=>[x+g*q[0],q[1]];
   c.fillStyle='#f7efe0';c.beginPath();c.moveTo(...Q([-10,124.5]));c.quadraticCurveTo(...Q([-1,113.5]),...Q([13,113.5]));c.quadraticCurveTo(...Q([5,126.5]),...Q([-10,124.5]));c.fill();
   c.fillStyle='#2a1512';c.beginPath();c.ellipse(x+g*1.2,118.6,5,5.6,0,0,7);c.fill();c.fillStyle='#8a3a20';c.beginPath();c.ellipse(x+g*1.4,120.4,3,2.6,0,0,7);c.fill();c.fillStyle='#050406';c.beginPath();c.arc(x+g*1.2,118.4,2.5,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(x-1.6,116.2,1.5,0,7);c.fill();
@@ -116,9 +118,9 @@ cell('xface',1280,768,256,256,(w,h)=>{const m=w*.5;c.fillStyle=grad(0,0,0,h,[[0,
  // a few hairs that will not stay under the hat
  for(const[x,y,e,k]of[[m-20,122,-4,2.6],[m-9,116,3,1.8],[m+15,128,5,2.8],[m+23,112,2,1.8]])line([[x+e*2.4,78],[x+e*.6,98],[x,y]],k,'#120f15',.95,k_=>1.1-k_);
  // the mask: stretched over the nose, gathered at the ears
- const e=[[w*.19,152],[w*.31,144],[w*.42,137],[m,131.5],[w*.58,137],[w*.69,144],[w*.81,152]];c.fillStyle=grad(0,128,0,h,[[0,'#c2301f'],[.30,'#a3201a'],[1,'#5a0d0d']]);c.beginPath();c.moveTo(w*.19,h);e.forEach(q=>c.lineTo(...q));c.lineTo(w*.81,h);c.fill();
- for(const g of[-1,1])for(let i=0;i<7;i++)line([[m+g*rr(2,8),141+i*7],[m+g*rr(24,36),146+i*8],[m+g*rr(64,78),151+i*13]],rr(2,4.8),i%2?'#4d0a0b':'#e0583e',i%2?.6:.42);
- line([[m-1.5,133],[m-2.5,150],[m-1,166]],5,'#f07a58',.42);line([[m+7,137],[m+9,152],[m+5,168]],6,'#4d0a0b',.4);line(e,4,'#3c0809',1,()=>1);line(e.map(q=>[q[0],q[1]+4.6]),2,'#f08a62',.65,()=>1)});
+ const Yd=dn?50:0,e=[[w*.19,152],[w*.31,144],[w*.42,137],[m,131.5],[w*.58,137],[w*.69,144],[w*.81,152]].map((q,i)=>[q[0],q[1]+(i%6?Yd:Yd*.7)+(dn&&i%6?6:0)]);c.fillStyle=grad(0,128+Yd,0,h+Yd,[[0,'#c2301f'],[.30,'#a3201a'],[1,'#5a0d0d']]);c.beginPath();c.moveTo(w*.19,h);e.forEach(q=>c.lineTo(...q));c.lineTo(w*.81,h);c.fill();
+ c.save();c.translate(0,Yd);for(const g of[-1,1])for(let i=0;i<7;i++)line([[m+g*rr(2,8),141+i*7],[m+g*rr(24,36),146+i*8],[m+g*rr(64,78),151+i*13]],rr(2,4.8),i%2?'#4d0a0b':'#e0583e',i%2?.6:.42);
+ line([[m-1.5,133],[m-2.5,150],[m-1,166]],5,'#f07a58',.42);line([[m+7,137],[m+9,152],[m+5,168]],6,'#4d0a0b',.4);c.restore();line(e,4,'#3c0809',1,()=>1);line(e.map(q=>[q[0],q[1]+4.6]),2,'#f08a62',.65,()=>1)};cell('xface',1280,768,256,256,face(0));
 /* straw for the shoulders: two courses, tied through with cord, the ends as they grew */
 cell('xsuo',0,Y,512,256,(w,h)=>{
  // one bundle: bound at the top, open below, running out in a point
@@ -141,4 +143,7 @@ cell('xhair',1024,Y,128,256,(w,h)=>{c.fillStyle='#131017';c.fillRect(0,0,w,h);fo
 /* the cape was cut from the same cloth as before; now its lower edge runs out in dry strokes, front and lining alike */
 {const w=256,h=512,tear=[];for(let x=0;x<w;){const s=rr(4,15),d=(rr(0,1)**1.7)*78+4;tear.push([x,s,d]);x+=s}for(const X of[0,w]){c.save();c.translate(X,0);c.beginPath();c.rect(0,0,w,h);c.clip();c.fillStyle=grad(0,h*.80,0,h,[[0,'rgba(20,13,18,0)'],[.7,'rgba(20,13,18,.72)'],[1,'rgba(20,13,18,.96)']]);c.fillRect(0,h*.80,w,h*.2);for(const[x,s,d]of tear){line([[x+s*.5,h-d-rr(40,120)],[x+s*.5+rr(-3,3),h-d*.6],[x+s*.5,h]],s*rr(.5,1.1),'#140f14',rr(.5,.95),k=>.25+.9*k)}cut(()=>{for(const[x,s,d]of tear){c.beginPath();c.moveTo(x,h+2);c.lineTo(x+s*.18,h-d*.7);c.lineTo(x+s*.45,h-d);c.lineTo(x+s*.7,h-d*.8);c.lineTo(x+s*.8,h+2);c.fill()}});c.restore()}}
 /* a pattern in the weave, seen only where the light lies on it: lozenges, a small blossom in every other one */
-{const pat=(n,k,a,sx,sy)=>{const u=UVS[n],x=u[0]*SK_-3,y=u[1]*SKH_-3,w=(u[2]-u[0])*SK_+6,h=(u[3]-u[1])*SKH_+6;c.save();c.beginPath();c.rect(x,y,w,h*k);c.clip();c.translate(x,y);for(const[o,col]of[[1.2,`rgba(74,6,8,${a})`],[0,`rgba(255,164,120,${a*.62})`]]){c.strokeStyle=col;c.lineWidth=1.3;c.beginPath();for(let i=-20;i<40;i++){c.moveTo(i*sx,-10+o);c.lineTo(i*sx+(h+20)*sx/sy,h+10+o);c.moveTo(i*sx,-10+o);c.lineTo(i*sx-(h+20)*sx/sy,h+10+o)}c.stroke()}for(let j=0;j*sy<h*2;j++)for(let i=-1;i*sx<w+sx;i++)if((i+j)%2===0){const X=i*sx+(j%2)*sx/2,Y_=j*sy/2-10+sy/2;c.fillStyle=`rgba(255,186,120,${a*.9})`;for(let q=0;q<4;q++){const g=q*PI/2;c.beginPath();c.ellipse(X+cos(g)*2.6,Y_+sin(g)*2.6,2,1.5,g,0,7);c.fill()}}c.restore()};pat('torso',.80,.26,26,30);pat('arm',.85,.26,22,26)}}
+{const pat=(n,k,a,sx,sy)=>{const u=UVS[n],x=u[0]*SK_-3,y=u[1]*SKH_-3,w=(u[2]-u[0])*SK_+6,h=(u[3]-u[1])*SKH_+6;c.save();c.beginPath();c.rect(x,y,w,h*k);c.clip();c.translate(x,y);for(const[o,col]of[[1.2,`rgba(74,6,8,${a})`],[0,`rgba(255,164,120,${a*.62})`]]){c.strokeStyle=col;c.lineWidth=1.3;c.beginPath();for(let i=-20;i<40;i++){c.moveTo(i*sx,-10+o);c.lineTo(i*sx+(h+20)*sx/sy,h+10+o);c.moveTo(i*sx,-10+o);c.lineTo(i*sx-(h+20)*sx/sy,h+10+o)}c.stroke()}for(let j=0;j*sy<h*2;j++)for(let i=-1;i*sx<w+sx;i++)if((i+j)%2===0){const X=i*sx+(j%2)*sx/2,Y_=j*sy/2-10+sy/2;c.fillStyle=`rgba(255,186,120,${a*.9})`;for(let q=0;q<4;q++){const g=q*PI/2;c.beginPath();c.ellipse(X+cos(g)*2.6,Y_+sin(g)*2.6,2,1.5,g,0,7);c.fill()}}c.restore()};pat('torso',.80,.26,26,30);pat('arm',.85,.26,22,26)}
+// the same face with the mask pulled under the chin, for drinking. the dice are put back as they were, so that no other cell comes out differently for it.
+// the square is one of the few nobody uses: a cloth's lining lies 256 to the right of its face, so an empty name does not mean an empty place
+{const k=S;seed(7311);cell('xface2',1792,3584,256,256,face(1));S=k}}

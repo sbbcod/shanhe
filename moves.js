@@ -42,7 +42,8 @@ MO.hard=anim(.40,[[0,{y:22,x:3,hP:24,cP:42,nP:-30,px:-20,pp:52,qx:17,lx:18,ly:-2
 MO.flip=anim(.40,[[0,{rot:0,y:46,hP:20,cP:34}],[.06,{rot:40,y:45,x:-8,vx:9,vy:2,hP:48,cP:84,nP:88,nY:20,px:3,py:26,pp:46,qx:8,qy:30,qp:40,lx:16,ly:-15,aa:-70,wr:-76,ar:15},'o'],[.32,{rot:318},'l'],[.40,{rot:360,y:46,x:0,vx:0,vy:9,hP:10,cP:18,nP:0,...LEGS_DN,lx:12,ly:6},'o']]);
 MO.roll=anim(.46,[[0,{y:33,x:3,rot:0,hP:26,cP:48,nP:40}],[.05,{y:27,x:-13,vx:13,vy:-6,rot:48,hP:70,cP:128,nP:150,nY:10,hY:14,cY:14,px:-1,py:12,pp:30,qx:2,qy:13,qp:30,lx:9,ly:-14,lz:-8,aa:-104,ar:11,wr:-66,az:7,wt:-12},'o'],[.30,{rot:322,x:-12},'l'],[.37,{rot:360,x:-2,y:24,vx:0,vy:9,hP:30,cP:44,nP:10,hY:26,cY:40,px:-16,py:0,pp:44,qx:14,qy:0,qp:0,lx:17,ly:-14,ar:20},'o'],[.46,{y:33,cP:22,hP:12,nP:-4,pp:14}]]);
 MO.hurt=anim(.36,[[0,{x:-10,y:37,hP:-20,cP:-44,cR:9,nP:-46,cY:50,nY:20,px:-19,qx:16,qy:12,qp:-32,lx:21,ly:19,lz:-15,aa:-14,ar:22,wr:-154,wt:-20}],[.13,{x:-11,cP:-30,nP:-16,qy:3,qp:-10,lx:18,ly:5},'o'],[.36,'guard']]);
-MO.drink=anim(.62,[[0,{}],[.14,{cP:-4,hP:-2,nP:-26,lx:12,ly:13,lz:-1,cY:26,y:42},'o'],[.44,{cP:-9,nP:-34,lx:11,ly:15.5}],[.62,'guard']]);
+/* tea at a rest stop. the gourd is in hulu.js */
+MO.tea=anim(.62,[[0,{}],[.14,{cP:-4,hP:-2,nP:-26,lx:12,ly:13,lz:-1,cY:26,y:42},'o'],[.44,{cP:-9,nP:-34,lx:11,ly:15.5}],[.62,'guard']]);
 MO.pick=anim(.36,[[0,{}],[.12,{y:30,hP:22,cP:40,lx:20,ly:-20,cY:22,nP:10},'o'],[.36,'guard']]);
 MO.wall=anim(.2,[[0,{y:42,x:-4,hP:-4,cP:2,cY:18,hY:12,nY:10,nP:-24,lx:17,ly:17,lz:-6,px:9,py:14,pp:24,qx:11,qy:32,qp:24,aa:-108,wr:-60,ar:22}]]);
 MO.climb=anim(.26,[[0,{y:42,x:-3,cP:6,hP:2,nP:-16,lx:15,ly:24,lz:-7,px:-2,py:2,pp:40,qx:10,qy:18,qp:26,aa:-108,wr:-60,ar:22}],[.12,{y:36,x:3,cP:44,hP:30,lx:16,ly:-14,qx:14,qy:22,px:-14,py:4,pp:62},'io'],[.26,{y:32,cP:26,hP:14,qx:14,qy:0,qp:0,px:-12,py:0,pp:24}]]);

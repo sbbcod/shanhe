@@ -128,7 +128,7 @@ function buildRest(b){const L=blankLevel('rest',b,'ting',3400),S=run.rs||(restIn
  // the pictures hang on a terrace, three steps up
  for(const[x,h]of[[2600,24],[2636,48],[2672,72]])fill(L.co,x,L.len,u=>und(2672)*.3-h,()=>200);fill(L.co,0,64,SKY,()=>0);fill(L.co,L.len-64,L.len,SKY,()=>0);
  L.start={x:300,y:G(300)};L.gate0={x:180,y:0};L.y1=460;L.st=[];const st_=(k,x,o)=>{const q={k,x,y:G(x),w:70,...o};L.st.push(q);return q};
- st_('tea',600,{lab:()=>S.tea?'':run.hp<maxHp()?'喝茶':'喝茶暖手',w:96,f(){S.tea=1;const k=ren('yao')?.65:.4;run.hp=min(maxHp(),run.hp+maxHp()*k);SND.play('gulp',.9);SND.play('chime',.5,1.1);begin('drink',{bk:60});FX.say(P.x,P.y-96,'茶',1);for(let i=0;i<16;i++)FX.add({s:'dot',x:P.x+rnd(-24,24),y:P.y-rnd(0,80),vy:-rnd(40,130),k0:rnd(.1,.24),k1:.02,l:rnd(.4,.9),c:HX('#8fc07a'),z:1});stash()}});
+ st_('tea',600,{lab:()=>S.tea?'':run.hp<maxHp()?'喝茶':'喝茶暖手',w:96,f(){S.tea=1;const k=ren('yao')?.65:.4;run.hp=min(maxHp(),run.hp+maxHp()*k);SND.play('gulp',.9);SND.play('chime',.5,1.1);begin('tea',{bk:60});FX.say(P.x,P.y-96,'茶',1);for(let i=0;i<16;i++)FX.add({s:'dot',x:P.x+rnd(-24,24),y:P.y-rnd(0,80),vy:-rnd(40,130),k0:rnd(.1,.24),k1:.02,l:rnd(.4,.9),c:HX('#8fc07a'),z:1});stash()}});
  st_('desk',946,{lab:()=>S.scr?'':'展卷',f(){S.scr=1;SND.play('paper',.9);UI.pick()}});
  st_('mill',1230,{lab:()=>'磨笔',f(){UI.tab('mo')}});counter(L,st_,1860);
  folk(L,ren('yao')?'yao':'cha',510,G(510),-1);if(ren('shuo'))folk(L,'shuo',1050,G(1050),-1);if(ren('tie'))folk(L,'tie',1330,G(1330),-1);
