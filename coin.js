@@ -22,10 +22,13 @@ function pawn(o){if(!o||o.k!=='pen'||o.got||o.grp)return;const v=penWorth(o);o.g
 /* ---- grinding ---- */
 /* to have the lines cut anew costs half as much again each time, counted for that weapon as long as this journey lasts. one line may be told to stay: then it is twice that, and only the others go */
 const again=(p,n)=>{const v=bill(p)*Math.pow(1.5,n||0);return v<20?Math.round(v):Math.round(v/5)*5},upCost=q=>bill([25,50,90][q.q]),kept=q=>q.kp&&q.af.length>1&&q.af.includes(q.kp)?q.kp:'',reCost=q=>again(8,(run.rw||{})[q.w])*(kept(q)?2:1);
-function upPen(q){if(q.q>2||!pay(upCost(q),'提品'))return;q.q++;q.af=rollAf(q.w,1,[...q.af]);SND.play('clash',.7,.8);SND.play('chime',.8)}
-function rePen(q){if(!q.af.length||q.q>4||!pay(reCost(q),'换词'))return;const R=run.rw=run.rw||{},w=q.af,n=w.length,s=kept(q);R[q.w]=(R[q.w]||0)+1;/* what was there does not come straight back, as long as there is something else */for(let i=0;i<12;i++){q.af=rollAf(q.w,s?n-1:n,s?[s]:[]);if(!q.af.some(a=>a!==s&&w.includes(a))||i>7&&q.af.join()!==w.join())break}SND.play('clash',.6,1.1)}
+function upPen(q){if(q.q>2||!pay(upCost(q),'提品'))return;q.q++;const a=ciLines(q).slice(0,AFN[q.q]);q.af=rollAf(q.w,AFN[q.q]-a.length,a);if(q===cw())setPen();SND.play('clash',.7,.8);SND.play('chime',.8)}
+function rePen(q){if(!q.q||!q.af.length||q.q>4||!pay(reCost(q),'换词'))return;
+ const R=run.rw=run.rw||{},s=kept(q);R[q.w]=(R[q.w]||0)+1;
+ q.af=rollAf(q.w,AFN[q.q]-(s?1:0),s?[s]:[],q.af);if(q===cw())setPen();
+ SND.play('clash',.6,1.1)}
 /* the pedlar of lessons deals again: first for nothing, then for copper, dearer each time until the next inn */
 const reDeal=()=>again(8,run.rd),payDeal=()=>{const n=reDeal();if(run.coin<n||!pay(n,'重发展卷'))return false;run.rd=(run.rd||0)+1;return true};
 /* first weapons one may set out with */
-const OWN_COST={lang:0,quan:8,pan:8,fei:12,zhu:14,shan:14,dou:16,bian:18,yin:20,juan:22,mo:16,san:18,suan:20};
+const OWN_COST={lang:0,quan:8,pan:8,fei:12,zhu:14,shan:14,dou:16,bian:18,yin:20,juan:22,mo:16,san:18,suan:20,cai:12,dou2:18,chi:14,gong:20,yanchui:22};
 save.own=save.own||{lang:1};if(!WPN[save.s0])save.s0='lang';

@@ -48,18 +48,66 @@ const WPN={
  /* three that ask something of him first and pay for it afterwards. everything about them is in bing2.js */
  mo:{n:'墨锭',z:'锭',d:'按住攻击研墨，磨满一次，六下必暴击',dm:1,st:1.35,blunt:1,sp:'墨潮',sd:'一砖砸下，墨浪往两边推开，过处全是湿的',cd:9},
  san:{n:'油纸伞',z:'伞',d:'挡下一样飞来的东西，八秒内必暴击',dm:1,st:.95,sp:'墨雨',sd:'伞飞到敌人头上，落一阵墨针，再回到手里',cd:9},
- suan:{n:'算盘',z:'算',d:'捡起一文钱，三秒内必暴击，算珠也算',dm:1,st:1.05,blunt:1,sp:'清盘',sd:'满盘算珠飞出一圈再飞回来，去一趟回一趟都打',cd:9}};
+ suan:{n:'算盘',z:'算',d:'捡起一文钱，三秒内必暴击，算珠也算',dm:1,st:1.05,blunt:1,sp:'清盘',sd:'满盘算珠飞出一圈再飞回来，去一趟回一趟都打',cd:9},
+ // Registered before the rack and the saved journey read WK. Motions and rules live in bing3.js.
+ cai:{n:'裁刀',z:'裁',d:'贴身连裁，第二刀绕背，第三刀裁开敌人身上的墨',dm:1,st:.72,sp:'剪山',sd:'双刀交剪三次，最后一刀裁开墨',cd:7},
+ dou2:{n:'墨斗',z:'线',d:'出线钉人或墙，再打收线。按前拉自己，站定拽小敌，过线弹墨',dm:1,st:1,blunt:1,sp:'天网',sd:'三道墨线交错封路，碰线就弹起',cd:9},
+ chi:{n:'戒尺',z:'尺',d:'命中起拍，尺亮时再打，量加一格。满三格再踩准，重击破势',dm:.90,st:1.08,blunt:1,sp:'量天',sd:'一尺量到天上，量越多，落下的尺影越多',cd:8},
+ gong:{n:'笔弓',z:'弓',d:'按住拉弓，松手射。轻点近踢远射。只有三箭，走近拔或等墨凝回',dm:1,st:.95,sp:'落日',sd:'一箭穿阵，收回射出的笔箭',cd:9},
+ yanchui:{n:'砚锤',z:'砚',d:'连打或按住抡砚，越转越重。松手砸地，泼墨成池',dm:1,st:1.24,blunt:1,sp:'翻海',sd:'砚台扫过两圈，砸出一片墨海',cd:10}};
 const WK=Object.keys(WPN),QN=['凡','良','珍','绝','神','逸'],QC=['#6a626e','#2f7a55','#2a6aa6','#a8741a','#17131c','#6a2f78'],QM=[1,1.14,1.30,1.50,1.50,1.30];
 const SK={zhan:{n:'斩',c:25},shan:{n:'山',c:35},ri:{n:'日',c:50},lei:{n:'雷',c:80}};
-/* words cut into a found weapon. the last four are only ever found on a 逸: each asks something of him. y: such a one */
-const AFF={cui:['淬火','命中两成半几率点燃'],han:['寒锋','命中叠半层霜'],bao:['淋墨','命中使敌人浸墨'],xue:['嗜血','回复造成伤害的 3%'],po:['破甲','破势速度 +40%'],chang:['长锋','攻击范围 +18%'],shou:['重收','收尾伤害 +45%'],leng:['凝神','特技冷却短四分之一'],bei:['阴刃','打背后 +45% 伤害'],lin:['临危','生命低于四成时伤害 +35%'],xian:['先手','对满血的敌人伤害 +50%'],zhen:['余震','重击会震动地面'],
- wei:['余笔','收尾多写一笔'],chuan:['穿行','翻滚穿过敌人，写两笔'],ding:['定身','写满的敌人，定住一秒'],jq:['剑气','满血时，每一招带剑气'],yue:['借力','空中打中人，还能再跳'],chu:['一气','处决之后，特技立刻好'],zhong:['沉稳','弹反后三秒，打不断你'],fan:['反书','谁打中你，谁被写三笔'],gou:['勾连','第三击把人拉到跟前'],lao:['咬住','盯着一个打，越打越疼'],
- qiong:['两袖清风','身上不到二十文，伤害多四成'],hui:['挥金','收尾花两文，伤害翻倍'],she:['舍命','伤害多八成，挨打也翻倍'],duan:['断酒','喝不了葫芦，伤害多六成']},AFY=['qiong','hui','she','duan'],AFK=Object.keys(AFF).filter(k=>!AFY.includes(k)),
+/* A number on a slip always comes from the same row as its hit.
+   [name, ordinary, 良..神, also at 绝, also at 神]. 逸 has its own bargain. */
+const AFF={
+ cui:['淬火','#% 点燃',[20,25,30,35],'暴击必燃','重击也必燃'],
+ han:['寒锋','命中加 # 层霜',[.3,.45,.6,.75],'收尾多1层','旁人也沾霜'],
+ bao:['淋墨','浸墨 # 秒',[1.8,2.6,3.4,4.5],'收尾溅墨','重击也溅'],
+ xue:['嗜血','伤害的 #% 回血',[1.8,2.2,2.6,3],'击杀回3墨','再回2狂意'],
+ po:['破甲','破势 +#%',[28,36,44,52],'破势回3墨','再写1笔'],
+ chang:['长锋','攻击范围 +#%',[10,14,18,22],'105外写1笔','再浸墨1秒'],
+ shou:['重收','收尾伤害 +#%',[32,39,46,53],'回3墨','再回3狂意'],
+ leng:['凝神','特技冷却短 #%',[12,18,24,30],'弹反短0.5秒','击杀也算'],
+ bei:['阴刃','背击伤害 +#%',[37,45,53,61],'多写1笔','再加半层霜'],
+ lin:['临危','血少于40%时伤害 +#%',[25,32,39,46],'击中回1狂意','少受15%伤'],
+ xian:['先手','打满血伤害 +#%',[40,47,54,61],'多写1笔','再变慢1秒'],
+ zhen:['余震','近身重击震地伤 #',[10,14,18,22],'挑起','再震半伤'],
+ wei:['余笔','收尾多写 # 笔',[.5,1,1.5,2],'旁人也写1笔','再传1人'],
+ chuan:['穿行','滚过写 # 笔',[1,1.5,2,2.5],'变慢1秒','回2墨'],
+ ding:['定身','写满定 # 秒，大敌变慢',[.55,.8,1.05,1.3],'回2墨','再回2狂意'],
+ jq:['剑气','满血出剑气伤 #',[7,9,11,13],'变慢半秒','背后也出'],
+ yue:['借力','空中近击再跳 # 次',[1,2,3,4],'首次能再闪','再起连招'],
+ chu:['一气','处决退剩下冷却 #%',[60,75,90,100],'另件退一半','两件全好'],
+ zhong:['沉稳','弹反后 # 秒不怕打断',[1.5,2,2.5,3],'架势清空','回2血'],
+ fan:['反书','挨打反写 # 笔',[1,2,3,4],'变慢1秒','回4墨'],
+ gou:['勾连','第三击拉近，多伤 #',[4,6,8,10],'浸墨2秒','再拉1人'],
+ lao:['咬住','连打同敌 +#%，至10层',[2.5,3,3.5,4],'满层加1笔','回1狂意'],
+ ji:['疾书','连打每击攻速+#%，5层共+@%',[2,3,4,5],'满层回1墨','回1狂意'],
+ yan:['流火','命中烧 # 秒',[1,1.4,1.8,2.2],'传1人','火墙4次各伤3'],
+ ci:['墨刺','挨打反刺范围#，伤@',[90,115,145,175],'钉小敌0.7秒','写1笔'],
+ lei:['雷链','雷连2人，每人伤 #',[4,5,6,7],'再连1人','首人浸墨2秒'],
+ bing:['裂冰','结半层霜，再击碎冰伤 #',[8,11,14,17],'周围半伤','带半层霜'],
+ ying:['追影','每3击影刀伤 #',[10,14,18,22],'浸墨2秒','再追半伤'],
+ die:['花翼','墨翅追击伤 #',[5,7,9,11],'分飞另1人','每只回2墨'],
+ hua:['落英','击杀开花炸伤 #',[16,22,28,34],'浸墨2秒','回2血'],
+ xi:['引潮','范围#，吸1个小敌',[140,170,200,230],'再吸1人','浸墨2秒'],
+ hu:['护身','每 # 击挡下次直击一半',[5,4,3,2],'破时回5墨','震伤12'],
+ yu:['飞羽','收尾射羽伤 #',[10,13,16,19],'多射1人','点燃1秒'],
+ yueyin:['回月','滚过回斩伤 #',[9,12,15,18],'浸墨2秒','写1笔'],
+ qiong:['两袖清风','不到20文，伤害 +40%'],hui:['挥金','收尾花2文，伤害翻倍'],she:['舍命','伤害 +80%，挨打也翻倍'],duan:['断酒','喝不了葫芦，伤害 +60%']
+},AFY=['qiong','hui','she','duan'],AFK=Object.keys(AFF).filter(k=>!AFY.includes(k)),
+ ciVal=(k,q)=>q===5?+AFY.includes(k):AFF[k]?.[2]?.[q-1]||0,
+ ciSpikes=q=>8+4*q,ciGap={yan:1.65,die:.86,lei:.9,xi:1.3,yu:.28,wei:.18},
+ ciText=(k,q)=>{const a=AFF[k],v=ciVal(k,q);if(!v)return'';
+  const base=a[1].replace('#',v).replace('@',k==='ji'?v*5:ciSpikes(q));
+  return base+(q===3||q===4&&k!=='chu'?'，'+a[3]:'')+(q===4?'，'+a[4]:'')+(ciGap[k]&&ciGap[k]>.3?'，隔'+ciGap[k]+'秒':'')},
+ ciLines=w=>(w.af||[]).filter(k=>ciVal(k,w.q)),
  /* what a 神 of each kind does that no other of its kind can */
- SHEN={lang:'第四笔，影子替你再写一遍',dou:'泼墨，泼两回',fei:'每一笔甩出两道剑气',zhu:'灼烧叠两层',pan:'勾魂杀了人，马上能再用',quan:'崩拳一下，打掉一半架势',yin:'一次盖两个印',shan:'收尾掷出两把扇',bian:'整条鞭子都算鞭梢',juan:'一次写两个字',mo:'不用磨，永远是满的',san:'挡下的，全部打回去',suan:'钱越多，暴击越疼'},shen=w=>{const c=cw();return c&&c.q===4&&(!w||c.w===w)};
+ SHEN={lang:'第四笔，影子替你再写一遍',dou:'泼墨，泼两回',fei:'每一笔甩出两道剑气',zhu:'灼烧叠两层',pan:'勾魂杀了人，马上能再用',quan:'崩拳一下，打掉一半架势',yin:'一次盖两个印',shan:'收尾掷出两把扇',bian:'整条鞭子都算鞭梢',juan:'一次写两个字',mo:'不用磨，永远是满的',san:'挡下的，全部打回去',suan:'钱越多，暴击越疼',
+ cai:'裁开的墨溅给近处的敌人，各写两笔',dou2:'墨线能把飞来的箭弹回去',chi:'踩准一拍，多写两笔',gong:'拔箭时，箭尖再伤周围的敌人',yanchui:'砸出的墨池里，半秒后再落一砚'},shen=w=>{const c=cw();return c&&c.q===4&&(!w||c.w===w)};
 const PERM=[['hp','生命上限 +12',14],['atk','笔伤 +5%',16],['flask','葫芦多装一口',40],['ink','起手多 20 点墨',18],['luck','运气更好',20],['pick','每次多一次重选',36],['coin','开局多带 20 文',15],['rage','开局带三成狂意',22]],PMAX={hp:6,atk:6,flask:2,ink:3,luck:4,pick:2,coin:3,rage:1};
 /* five grades of ink: each beaten opens the next */
-const DIFF=[{n:'淡墨',d:'初次提笔',hp:1.2,dmg:1.68,cd:.82,lim:0,el:0,fl:0},{n:'浓墨',d:'敌人更凶，精英多一条词缀',hp:1.45,dmg:1.85,cd:.76,lim:1,el:1,fl:0},{n:'焦墨',d:'敌人更密，葫芦少一口',hp:1.8,dmg:2.4,cd:.67,lim:1,el:1,fl:1},{n:'宿墨',d:'精英遍地，出手更快',hp:2.15,dmg:2.8,cd:.59,lim:2,el:2,fl:1},{n:'枯笔',d:'一笔都不能错',hp:2.45,dmg:3.4,cd:.52,lim:3,el:2,fl:2}];
+const DIFF=[{n:'淡墨',d:'初次提笔',hp:1.2,dmg:1.52,cd:.82,lim:0,el:0,fl:0},{n:'浓墨',d:'敌人更凶，精英多一条词缀',hp:1.45,dmg:1.85,cd:.76,lim:1,el:1,fl:0},{n:'焦墨',d:'敌人更密，葫芦少一口',hp:1.8,dmg:2.4,cd:.67,lim:1,el:1,fl:1},{n:'宿墨',d:'精英遍地，出手更快',hp:2.15,dmg:2.8,cd:.59,lim:2,el:2,fl:1},{n:'枯笔',d:'一笔都不能错',hp:2.45,dmg:3.4,cd:.52,lim:3,el:2,fl:2}];
 let save={soul:0,p:{},best:0,win:0,tier:0,df:0,seen:{}};try{save={...save,...JSON.parse(localStorage.getItem('ybsh')||'{}')}}catch(e){}const keep=()=>{try{localStorage.setItem('ybsh',JSON.stringify(save))}catch(e){}},pm=k=>save.p[k]||0;
 /* Keep intact sections of a damaged book. */
 for(const k of ['seen','own','ye','ren','zi','kf','bk','die','tm'])if(save[k]!=null&&(typeof save[k]!=='object'||Array.isArray(save[k])))delete save[k];
@@ -72,12 +120,12 @@ if(typeof save.calm==='boolean')calm=save.calm;
 /* what the hand feels through a pad: [low motor, high motor, how long]. A light touch never cuts a heavy one short, and a pad lying on the table stays still */
 const RMB={hit0:[.08,.42,50],hit1:[.35,.55,80],hit2:[.75,.65,130],hit3:[1,.9,210],kill:[.6,1,150],hurt:[.85,.45,220],guard:[.30,.25,70],parry:[.20,1,110],crack:[1,.7,300],fall:[1,.6,520]},RM={use:-1e9,end:0,w:0};
 function rumble(k){const q=RMB[k],t=performance.now();if(!q||save.rmb===false||t-RM.use>8000||run&&run.demo&&run.at!=='qi')return;const w=q[0]+q[1];if(t<RM.end&&w<RM.w)return;try{for(const g of navigator.getGamepads?.()||[])if(g&&g.connected&&(padI<0||g.index===padI)&&g.vibrationActuator&&g.vibrationActuator.playEffect){RM.end=t+q[2];RM.w=w;const r=g.vibrationActuator.playEffect('dual-rumble',{startDelay:0,duration:q[2],strongMagnitude:q[0],weakMagnitude:q[1]});if(r&&r.catch)r.catch(()=>{});return}}catch(e){}}
-const df=()=>DIFF[run&&run.df||0],cw=()=>run.ws[run.si],af=k=>{const w=cw();return w&&w.af.includes(k)?1:0};
+const df=()=>DIFF[run&&run.df||0],cw=()=>run.ws[run.si],af=(k,w=cw())=>w&&w.q&&w.af.includes(k)&&!CIZ.muted?ciVal(k,w.q):0;
 const bl=k=>run.b[k]||0,bv=k=>{const l=run.b[k];if(!l)return 0;const v=BN[k].v;return v?v[0]+v[1]*(l-1):1};
 const maxHp=()=>100+12*pm('hp')+bv('w1'),maxInk=()=>100+bv('m7')+30*bl('w3'),maxPg=()=>100*(1+.01*bv('j3')+(rl('general')?.5:0));
 /* everything that makes a blow heavier, in one place */
-const power=()=>(run.dojo?run.dojo.k:1)*honed()*WPN[run.w].dm*QM[cw().q]*(1+.05*pm('atk'))*(1+min(.2,combo*.006)+.01*bv('k5')*min(8,combo/10|0)+(P.flow>0?.01*bv('k2'):0)+(P.sww>0?.01*bv('k4'):0)+(af('lin')&&run.hp<maxHp()*.4?.35:0)+(P.gr?0:.01*bv('k7')+(rl('hu')?.35:0))+(rl('xing')&&run.hp<maxHp()*.5?.35:0)+(P.wine>0?.3:0)+(P.rg>0?.18:0)+(af('qiong')&&run.coin<20?.4:0)+(af('she')?.8:0)+(af('duan')?.6:0)+(af('lao')?.04*(P.lao||0):0));
-const aspd=()=>1+.01*bv('k1')+(P.rg>0?.25:0);
+const power=(base=0)=>(run.dojo?run.dojo.k:1)*honed()*(base||WPN[run.w].dm*QM[cw().q])*(1+.05*pm('atk'))*(1+min(.2,combo*.006)+.01*bv('k5')*min(8,combo/10|0)+(P.flow>0?.01*bv('k2'):0)+(P.sww>0?.01*bv('k4'):0)+(P.gr?0:.01*bv('k7')+(rl('hu')?.35:0))+(rl('xing')&&run.hp<maxHp()*.5?.35:0)+(P.wine>0?.3:0)+(P.rg>0?.18:0)+(base?0:(run.hp<maxHp()*.4?.01*af('lin'):0)+(af('qiong')&&run.coin<20?.4:0)+(af('she')?.8:0)+(af('duan')?.6:0)));
+const aspd=()=>1+.01*bv('k1')+(P.rg>0?.25:0)+.01*af('ji')*(P.ciz?.fast||0);
 const say=(s,d,big)=>word={s,d,t:0,big},tip=(s,d=3)=>{const e=$('tip');if(e.dataset.s!==s){e.dataset.s=s;e.replaceChildren(...clauses(s,/[^，。：]+[，。：]?/g))}e.classList.add('on');hintT=d},
  // small news goes under the hero's own things on the left, one line each, and never over the fight
  note=(s,d=3)=>{const h=$('nt'),p=document.createElement('p');for(const q of h.children)if(q.textContent===s)return;p.textContent=s;h.append(p);while(h.children.length>3)h.firstChild.remove();setTimeout(()=>p.classList.add('off'),d*1e3);setTimeout(()=>p.remove(),d*1e3+450)};

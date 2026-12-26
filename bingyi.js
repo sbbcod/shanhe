@@ -337,7 +337,7 @@ function byPass(e){if(!BYT)return;const q=byOn(),M=GL.M,F=e.F,gy=e.gy,fig=(z=900
  else{const D0=e.D[0],D1=e.D[1];const brk=e.act&&e.act.k==='turn'&&e.act.br;let low=0;for(const D of e.D)if(!D.gone)for(let i=0;i<BYN&&!low;i++)if(D.B[i].y+D.B[i].r+(i>BYN-4?78:0)>gy)low=1;
   const dv=e.act&&(e.act.k==='qian'&&e.act.go||e.act.k==='come'||e.act.k==='turn'&&e.act.up),up=e.on_&&(e.y<gy-30||e.ho.some(q=>abs(q.x-e.x)<70&&q.t<q.l-.5));
   if(low&&!brk){M.fl=M.ds=0;for(const[D,c]of[[D1,[42,12,92]],[D0,[2,24,78]]]){const m=M.n;byWyrm(e,D);byDip(m,gy,-1,c)}if(e.on_&&e.y>gy-20){const m=M.n;fig();byDip(m,gy,-1,[6,14,52])}GL.figures(BYT,{line:.01,a:.70});byView();byDeep(e);M.z=900}
-  const m0=M.n;for(const D of[D1,D0]){if(D.gone)continue;M.fl=min(1,D.fl)*.8;M.ds=e.dis||0;byWyrm(e,D)}M.fl=M.ds=0;if(e.on_&&up&&!(e.act&&e.act.k==='turn'))byReins(e);if(!e.on_||up)fig();const o=byDiscAt(e);if(o){M.gw=.05;byDisc(o.c,o.A,o.B,o.Z,o.s,74);M.gw=0}
+  const m0=M.n;for(const D of[D1,D0]){if(D.gone)continue;M.fl=min(1,D.fl)*.8;M.ds=e.dis||0;byWyrm(e,D)}HuCast.figure(e,m0);M.fl=M.ds=0;if(e.on_&&up&&!(e.act&&e.act.k==='turn'))byReins(e);if(!e.on_||up)fig();const o=byDiscAt(e);if(o){M.gw=.05;byDisc(o.c,o.A,o.B,o.Z,o.s,74);M.gw=0}
   if(low)byDip(m0,gy,1,null,dv?e.ho:null);if(e.hs>0){const j=sin(RT_*190)*min(4,e.hs*60);for(let i=m0;i<M.n;i++)M.F[i*8]+=j}GL.figures(BYT,{line:1.9});if(!e.on_&&e.gr){const g=bqAt(e.x,e.y);if(g){byView();bqMir(F,e.x,bqH(g,e.x))}}}
  juOff(q)}
 /* the jade when it is not behind his head */

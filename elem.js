@@ -4,7 +4,7 @@ let zones=[],arcs=[],shades=[],ims=[];
 const epow=()=>QM[cw().q]*(1+.05*pm('atk'))*(1+.32*(L?L.b:0)),cxy=e=>[e.x,e.y-e.cy];
 const alive=e=>e&&!e.dead&&!e.hid&&e.st!=='spawn';
 /* harm that does not come off an edge: it begins nothing further */
-function eb(e,d,o={}){if(!alive(e))return null;const dir=o.dir??(sgn(e.x-P.x)||1),x=o.x??e.x,y=o.y??e.y-e.cy,r=e.hurt({dmg:max(1,Math.round(d*vuln(e))),dir,kx:(o.kx||0)*dir,ky:o.ky||0,lv:o.lv||0,x,y,ang:o.ang??0,launch:o.launch,stag:o.stag??.4,el:1,soft:!o.lv,fire:o.fire});if(!r||r.block)return null;run.dmg+=r.dmg;run.edmg=(run.edmg||0)+r.dmg;if(!o.mute)FX.num(x,y-e.r*.6,r.dmg,dir,0,o.nc);return r}
+function eb(e,d,o={}){if(!alive(e))return null;const dir=o.dir??(sgn(e.x-P.x)||1),x=o.x??e.x,y=o.y??e.y-e.cy,r=CIZ.indirect(e,{dmg:max(1,Math.round(d*vuln(e))),dir,kx:(o.kx||0)*dir,ky:o.ky||0,lv:o.lv||0,x,y,ang:o.ang??0,launch:o.launch,stag:o.stag??.4,el:1,soft:!o.lv,fire:o.fire});if(!r||r.block)return null;run.dmg+=r.dmg;run.edmg=(run.edmg||0)+r.dmg;if(!o.mute)FX.num(x,y-e.r*.6,r.dmg,dir,0,o.nc);return r}
 const vuln=e=>1+(e.B&&!e.B.boss&&!e.B.mini&&knows()?.12:0)+(e.soak>0&&bl('m1')?.01*bv('m1'):0)+((e.frost>0||e.frz>0||e.chl>0)&&bl('i6')?.01*bv('i6'):0);
 /* everyone whose body lies within r of a point */
 const around=(x,y,r,fn)=>{for(const e of foes.slice()){if(!alive(e))continue;for(const p of e.parts())if(Math.hypot(p[0]-x,p[1]-y)<r+p[2]){fn(e,p);break}}};
@@ -63,14 +63,13 @@ const tintOf=e=>e.frz>0?e.rock?[.40,.39,.44]:[.52,.86,1.0]:e.soak>0?[.55,.60,.68
 function procs(e,d,A,q){const{o,x,y,lv,fin,crit}=q,pc=o.pc??1,R=()=>Math.random(),ok=alive(e);
  run.hn=(run.hn||0)+pc;
  if(ok){if(o.sk){if(A.fire||bl('f5'))ignite(e,2.8)}else if(A.fire)ignite(e,2.4);if(run.w==='zhu'&&!o.sk&&!A.fire&&R()<.5*pc)ignite(e,2);
-  if(!o.sk){if(bl('f1')&&R()*100<bv('f1')*pc)ignite(e);if(af('cui')&&R()<.25*pc)ignite(e);if(P.rg>0&&bl('xfk'))ignite(e,2);
-   if(bl('i1'))chill(e,bv('i1')*pc);if(af('han'))chill(e,.5*pc);if((bl('m1')||af('bao'))&&R()<pc)soak(e);if(o.soak)soak(e);if(o.chill)chill(e,o.chill);if(o.sp&&bl('i5'))chill(e,bv('i5')*min(1,pc*1.4))}}
+  if(!o.sk){if(bl('f1')&&R()*100<bv('f1')*pc)ignite(e);if(P.rg>0&&bl('xfk'))ignite(e,2);
+   if(bl('i1'))chill(e,bv('i1')*pc);CIZ.marks(e,pc,fin,crit,lv);if(o.soak)soak(e);if(o.chill)chill(e,o.chill);if(o.sp&&bl('i5'))chill(e,bv('i5')*min(1,pc*1.4))}}
  if(o.sk||o.el)return;
  if(bl('z1')){run.hz=(run.hz||0)+pc;if(run.hz>=5){run.hz-=5;thunder(e.x,e.y,bv('z1')*epow())}}
  relHit(e,pc);
  if(bl('m6')){run.hm=(run.hm||0)+pc;if(run.hm>=12){run.hm-=12;crn()}}
  if(o.pj&&!o.fi)return;
- if(!o.fi&&af('zhen')&&lv>=2&&!q.a.zh){q.a.zh=1;later(.02,()=>slamHit(x,P.y,1,15*epow(),{lv:1}))}
  if(!o.fi&&lv>=2&&bl('xfj')&&!q.a.lv_&&P.gr){q.a.lv_=1;zone('lava',cl(x,P.x-150,P.x+150),null,52,3,8)}
  const fr=o.fi||q.a;if(!fin||fr.fn)return;fr.fn=1;
  // struck by hand it happens before his feet; thrown, where it struck

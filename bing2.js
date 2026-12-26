@@ -12,16 +12,17 @@ PENS.mo={mk:'mo',a:-11,b:0,r:1,L:46,w:1,fl:0,R:116,rad:25,pi:.80,c:21};
 /* what is pressed into it takes the metal of the grade: bare, copper, silver, gold, white gold, violet */
 const MOF=[[.74,.66,.50],[.98,.62,.40],[.72,.88,1],[1,.80,.36],[1,.95,.78],[.78,.52,.98]],MOL=[.98,.60,.17];
 ARMS_.mo=(F,rod)=>{const M=GL.M,h=F.J.haR,S=F.sc,W=F.wd,U=UVS,g=F.pin||0,q=PIN[g],n=F.mn??(g===4?5:0),t=F.t||0,[N,Z]=broad_(W,F.wn),c=MOF[g],up=N[0]*W[1]-N[1]*W[0]>0?1:-1;slung_(F);
- M.sp=.3;tone_(g===2?[.5,.7,1.1]:q.lt||[1,1,1]);rod(h,W,-11,5,3.5,g===1?'mHemp':q.lh,40);tone_();
+ M.sp=.3;tone_(q.t);rod(h,W,-11,5,3.5,q.sh||'mHemp',40);tone_();
  // the sleeve he holds it by, one band for every step of its grade
- M.id=44;M.sp=.7;M.gw=F.glow+(q.gw||0);box_(mad3(h,W,8.4*S),W,N,Z,4.7*S,11.4*S,7.9*S,U[q.m]);M.gw=F.glow;tone_(q.rt);M.sp=1;M.id=43;for(let i=0;i<(q.n||0);i++)box_(mad3(h,W,(5.4+i*3.1)*S),W,N,Z,.75*S,12*S,8.5*S,U[q.rm]);
+ M.id=44;M.sp=.7;M.gw=F.glow+(q.gw||0);box_(mad3(h,W,8.4*S),W,N,Z,4.7*S,11.4*S,7.9*S,U[q.m]);M.gw=F.glow;tone_(q.rt);M.sp=1;M.id=43;const rings=M.n;for(let i=0;i<(q.n||0);i++)box_(mad3(h,W,(5.4+i*3.1)*S),W,N,Z,.75*S,12*S,8.5*S,U[q.rm]);if(q.n)WEN.clearFace(F,rings);
  // the ink itself, and the rim that says it is full
- const rim=n>4?.9+.35*sin(t*7):0,o=mad3(h,W,29*S);tone_([.155,.14,.175]);M.id=42;M.sp=n>0?1.7:.9;M.gw=F.glow+(F.gl||0)*.4;box_(o,W,N,Z,16.6*S,10.4*S,7*S,U.flat);box_(o,W,N,Z,18*S,8.4*S,5.2*S,U.flat);
+ const rim=n>4?.9+.35*sin(t*7):0,o=mad3(h,W,29*S);tone_([.155,.14,.175]);M.id=42;M.sp=n>0?1.7:.9;M.gw=F.glow+(F.gl||0)*.4;if(g<2){box_(o,W,N,Z,16.6*S,10.4*S,7*S,U.flat);box_(o,W,N,Z,18*S,8.4*S,5.2*S,U.flat)}
+ else{const start=M.n;tone_(q.t);cutBlock_(F,'ink',h,W,N,Z,7,U[q.m],U[q.rm]);WEN.clearFace(F,start)}
  M.id=43;M.sp=1;M.gw=F.glow+rim;tone_(rim?MOL:q.rt);box_(mad3(h,W,44.4*S),W,N,Z,1.2*S,11.3*S,7.9*S,U[q.rm]);box_(mad3(h,W,13.8*S),W,N,Z,1*S,11.5*S,8*S,U[q.rm]);
  if(rim){M.gw=F.glow+rim;M.sp=0;tone_(MOL);for(const i of[1,-1])for(const j of[1,-1]){const b=mad3(h,N,i*10.6*S,Z,j*7.1*S);pt(0,mad3(b,W,13*S));pt(1,mad3(b,W,45*S));RA[0]=RB[0]=RA[1]=RB[1]=.95*S;frames(2,0,-1,.2);loft(2,4,U.flat)}}
  // four words, lit one after another
  {const u=U.moF,v=[0,.289,.502,.713,1],k=[14.6,21.9,29.1,36.3,43.4],f=mad3(h,Z,7.2*S);M.id=42;M.sp=.8;for(let i=0;i<4;i++){const l=cl(n-i);M.gw=F.glow+(F.gl||0)*.5+l*(.56+.16*sin(t*5-i*.9));tone_(c.map((x,j)=>lp(x*.72,MOL[j],l)));const b=M.n;for(const[a,s]of[[i,-1],[i,1],[i+1,1],[i+1,-1]]){const p=mad3(f,W,k[a]*S,N,s*up*10.2*S);M.v(p[0],p[1],p[2],Z[0]+N[0]*s*.12,Z[1]+N[1]*s*.12,Z[2]+N[2]*s*.12,s<0?u[0]:u[2],lp(u[1],u[3],v[a]))}M.q(b,b+1,b+2,b+3)}}
- M.gw=F.glow;tone_();M.sp=.4;sui_(F,mad3(h,W,-12.2*S),46,q)};
+ M.gw=F.glow;tone_();M.sp=.4;WEN.trim(F,'mo',h,W,N);sui_(F,mad3(h,W,-12.2*S),46,q)};
 /* standing: under the arm and out in front like a ram. running: the same, hugged close */
 STN.mo={idle:hold(GUARD,{...WIDE,x:-4,y:35.5,cP:9,hY:44,rh:[-7,-13,13],rd:[.965,.25,.06],lh:[21,4,7]}),run:hold(GUARD,{...LEAN,cP:46,rh:[-10,-11,14],rd:[.97,.20,.12],lh:[17,3,9]}),air:grip_({rh:[-3,-11,13],rd:[.88,.46,.1]})};
 Object.assign(STN.mo.air,{lx:20,ly:6,lz:7});
@@ -101,20 +102,34 @@ W3.mo={
 /* ================================ 油纸伞: shut it is a rapier, open it is a wall and a wheel ================================ */
 PENS.san={mk:'san',a:-14,b:0,r:1,L:72,w:1,fl:0,pi:1.12,c:30};
 /* sixteen ribs on a ring and paper between them. o its top, C where that points, op how far open, a how far round it has turned, lit how many of its eight pairs are lit */
-function canopy_(o,C,op,S,a,q,g,lit,t){const M=GL.M,u=UVS.sanP,n=16,R=43*S,G=M.gw,X=nrm(crs(abs(C[1])>.92?[1,0,0]:[0,1,0],C)),Y=crs(C,X),th=lp(.07,1.44,op),V=[0,.36,.72,1],ins=op>.3&&C[2]<.04,Q=(j,s,k)=>{const f=a+j*TAU/n,h=th*(1-.17*op*s),d=[0,1,2].map(c=>X[c]*cos(f)+Y[c]*sin(f));return[mad3(o,C,-R*s*cos(h),d,(1.7*S+R*s*sin(h))*k),d,h]};
- for(let i=0;i<n;i++){const on=lit>(i>>1),mend=i===5,w=on?1+.18*sin(t*6+i):0;M.id=45;M.sp=q.n>2?1:.55;M.gw=G+(q.fg||0)+w*.34+(ins?.10:0);tone_(on?[1,.80,.40]:mend?[.86,.30,.22]:q.fan.map((v,c)=>v*(i%2?.93:1.04)*(ins?[1.02,.86,.66][c]:1)));
-  for(const e of[0,1]){const b=M.n;for(const s of V)for(const k of[0,1]){const mid=e!==k,j=i+(e+k)*.5,[p,d,h]=Q(j,s,mid?lp(.46,.975,op):1),y=lp(.8,.14,op)*(e?-1:1);let N=[0,1,2].map(c=>d[c]*cos(h)+C[c]*sin(h)+(Y[c]*cos(a+j*TAU/n)-X[c]*sin(a+j*TAU/n))*y);if(ins)N=N.map(v=>-v);M.v(p[0],p[1],p[2],N[0],N[1],N[2],lp(u[0],u[2],(e+k)*.5),lp(u[1],u[3],s))}for(let r=0;r<3;r++)M.q(b+r*2,b+r*2+1,b+r*2+3,b+r*2+2)}}
+function canopy_(o,C,op,S,a,q,g,lit,t,wearer){const M=GL.M,u=g?UVS[q.m]:UVS.sanP,n=16,R=43*S,G=M.gw,X=nrm(crs(abs(C[1])>.92?[1,0,0]:[0,1,0],C)),Y=crs(C,X),th=lp(.07,1.44,op),V=[0,.36,.72,1],ins=op>.3&&C[2]<.04,Q=(j,s,k)=>{const f=a+j*TAU/n,h=th*(1-.17*op*s),d=[0,1,2].map(c=>X[c]*cos(f)+Y[c]*sin(f));return[mad3(o,C,-R*s*cos(h),d,(1.7*S+(R-(s===1?op*S*WEN.notch(g,Math.round(j)):0))*s*sin(h))*k),d,h]};
+ for(let i=0;i<n;i++){const on=lit>(i>>1),mend=i===5,w=on?1+.18*sin(t*6+i):0;M.id=45;M.sp=q.n>2?1:.55;M.gw=G+(q.fg||0)+w*.34+(ins?.10:0);tone_(on?[1,.80,.40]:mend&&!g?[.86,.30,.22]:q.fan.map((v,c)=>v*(i%2?.93:1.04)*(ins?[1.02,.86,.66][c]:1)));
+  for(const e of[0,1]){const b=M.n;for(const s of V)for(const k of[0,1]){const mid=e!==k,j=i+(e+k)*.5,[p,d,h]=Q(j,s,mid?lp(.46,.975,op):1),y=lp(.8,.14,op)*(e?-1:1);let N=[0,1,2].map(c=>d[c]*cos(h)+C[c]*sin(h)+(Y[c]*cos(a+j*TAU/n)-X[c]*sin(a+j*TAU/n))*y);if(ins)N=N.map(v=>-v);M.v(p[0],p[1],p[2],N[0],N[1],N[2],lp(u[0],u[2],g?((i%4)+(e+k)*.5)*.25:(e+k)*.5),lp(u[1],u[3],s))}for(let r=0;r<3;r++)M.q(b+r*2,b+r*2+1,b+r*2+3,b+r*2+2)}}
  // the ribs: their tips stand out past the paper, and from inside one sees them whole
  tone_();M.gw=G;M.sp=.5;if(op>.06)for(let i=0;i<n;i++){const[p]=Q(i,ins?.06:.97,1),[r]=Q(i,1.07,1);if(ins){p[0]-=C[0]*S;p[1]-=C[1]*S;p[2]-=C[2]*S-1}pt(0,p);pt(1,r);RA[0]=RB[0]=1*S;RA[1]=RB[1]=.8*S;M.id=42;frames(2,.1,.2,1);loft(2,3,UVS.sLang);if(ins&&i%2===0){const[w]=Q(i,.56,1);pt(0,mad3(o,C,-R*.52));pt(1,w);RA[0]=RB[0]=.9*S;RA[1]=RB[1]=.7*S;frames(2,.1,.2,1);loft(2,3,UVS.sDark)}}
+ // Distinct stops on the open ribs. They contract with the paper, including on the thrown umbrella.
+ if(g&&op>.1){
+   const k=ss(.1,.8,op)*S,first=M.n;
+   for(let i=0;i<n;i+=g===1?4:2){
+     if(g===5&&(i===4||i===10))continue;
+     const [p,d]=Q(i,1.065,1),b=g===1?2:g===2?3.2:g===3?4.4:g===4?5.6:2+(i*7%6);
+     M.id=43;tone_(q.ct);M.sp=.84;
+     pt(0,p);pt(1,mad3(p,C,-k*b*.8,d,k*1.3));pt(2,mad3(p,C,-k*b*1.9,d,k*(g===3?-.7:2)));
+     RA[0]=RB[0]=k*1.2;RA[1]=RB[1]=k*(g===1?1.6:g===3?2.9:2.3);RA[2]=RB[2]=k*(g===1?1.6:.18);
+     frames(3,.1,.2,1);loft(3,4,UVS[q.cu]);
+     if(g===4&&!(i%4)){tone_([.5,1,.9]);M.gw=G+.16;ball(mad3(p,C,-k*(14+sin(t*1.8+i)*1.8),d,k*2),C,X,Y,k*2,UVS.flat,5);M.gw=G}
+   }
+   tone_();if(wearer)WEN.clearFace(wearer,first);
+ }
  return X}
 ARMS_.san=(F,rod)=>{const M=GL.M,S=F.sc,W=F.wd,U=UVS,g=F.pin||0,q=PIN[g],op=F.away?0:F.fo||0,b=mad3(F.J.haR,W,-14*op*S);slung_(F);if(F.away)return;
  M.sp=.4;tone_(q.t);rod(b,W,-15,57,1.75,q.sh||'sFei',40);tone_(q.lt);M.gw=F.glow+(q.lg||0);rod(b,W,-13,5,2.5,g===1?'mHemp':q.lh,41);tone_();M.gw=F.glow;
- rim_(b,W,-16,-13.4,3,S,q,43);rim_(b,W,5,7.4,3,S,q,43);for(let i=0;i<(q.n||0);i++)rim_(b,W,9.4+i*2.7,11+i*2.7,2.7,S,q,43);
+ rim_(b,W,-16,-13.4,3,S,q,43);rim_(b,W,5,7.4,3,S,q,43);const rings=M.n;for(let i=0;i<(q.n||0);i++)rim_(b,W,9.4+i*2.7,11+i*2.7,2.7,S,q,43);if(q.n)WEN.clearFace(F,rings);
  // the point of it
  rim_(b,W,56,59.5,2.9,S,q,43);M.id=41;M.sp=1.3;tone_(g===4?[1.1,1.02,.8]:null);pt(0,mad3(b,W,59*S));pt(1,mad3(b,W,63*S));pt(2,mad3(b,W,72*S));RA[0]=RB[0]=1.5*S;RA[1]=RB[1]=1.8*S;RA[2]=RB[2]=.12*S;frames(3,0,-1,.2);loft(3,5,U.steel);tone_();
  // the painted side is always the one we see, unless he has it over his shoulder
- const k=op*(F.ut??.66)*(1-.5*W[1]*W[1]);M.gw=F.glow+(F.gl||0)*.4;canopy_(mad3(b,W,58*S),nrm([W[0],W[1]-k*.22,W[2]+k*(W[2]<0&&k>0?1.5:1)]),op,S,F.ua||0,q,g,F.ul||0,F.t||0);M.gw=F.glow;M.sp=.4;
- sui_(F,mad3(b,W,-16.4*S),46,q)};
+ const k=op*(F.ut??.66)*(1-.5*W[1]*W[1]);M.gw=F.glow+(F.gl||0)*.4;canopy_(mad3(b,W,58*S),nrm([W[0],W[1]-k*.22,W[2]+k*(W[2]<0&&k>0?1.5:1)]),op,S,F.ua||0,q,g,F.ul||0,F.t||0,F);M.gw=F.glow;M.sp=.4;
+ WEN.trim(F,'san',b,W);sui_(F,mad3(b,W,-16.4*S),46,q)};
 STN.san={idle:hold(GUARD,{...WIDE,x:-4,y:41,cP:-2,hP:-1,nP:-4,cY:46,hY:38,px:-13,qx:13,qp:14,rh:[15,-13,10],rd:[.86,-.50,.12],lh:[-9,-17,-10]}),run:hold(GUARD,{...LEAN,cP:42,rh:[-3,-13,13],rd:[-.94,.30,.14],lh:[14,-10,-8]}),air:grip_({rh:[14,-4,12],rd:[.76,.63,.12]})};
 Object.assign(STN.san.air,{lx:-13,ly:3,lz:-12});
 FRONT.san=facing(STN.san.idle,{rh:[-10,-9,13],rd:[-.34,.80,-.50],lh:SMALL});
@@ -195,13 +210,30 @@ ARMS_.suan=(F,rod)=>{const M=GL.M,h=F.J.haR,S=F.sc,W=F.wd,U=UVS,g=F.pin||0,q=PIN
  if(fc>.01){const c=cos(fc*1.5),s=sin(fc*1.5),n=nrm(mad3([0,0,0],N,c,Z,-s));Z=nrm(crs(W,n));if(Z[2]<0)Z=Z.map(v=>-v);N=n}
  // laid flat, its face is to the sky
  if(fl>0){const up=nrm(mad3([0,-1,0],W,W[1]));Z=nrm(mad3([0,0,0],Z,1-fl,up,fl));N=nrm(crs(Z,W));if(N[2]<0&&fl>.5)N=N.map(v=>-v)}
- M.sp=.3;tone_(g===2?[.5,.7,1.1]:q.lt||[1,1,1]);rod(h,W,-13,9,2.7,g===1?'mHemp':q.lh,40);tone_();M.gw=F.glow;for(let i=0;i<=(q.n||0);i++)rim_(h,W,8.6-i*3.1,10.2-i*3.1,3.5,S,q,43);
+ M.sp=.3;tone_(q.t);rod(h,W,-13,9,2.7,q.sh||'mHemp',40);tone_();M.gw=F.glow;for(let i=0;i<=(q.n||0);i++)rim_(h,W,8.6-i*3.1,10.2-i*3.1,3.5,S,q,43);
  const up_=(1-fl)*max(0,-Z[1]),dk=1-.45*up_,bar=(k,n,a,b,c,id,uv,t)=>{M.id=id;tone_((t||[1,1,1]).map(v=>v*dk));box_(mad3(h,W,k*S,N,n*S),W,N,Z,a*S,b*S,c*S,U[uv])};
- M.sp=max(.04,.7-1.5*up_);M.gw=F.glow+(q.gw||0);for(const n of[12.4,-12.4])bar(38,n,28.4,1.9,3.1,44,q.m);for(const k of[10.6,65.4])bar(k,0,1.9,13,3.1,44,q.m);M.gw=F.glow;M.sp=max(.05,1-2*up_);bar(38,4.2,26.4,1,2.3,43,q.rm,q.rt);for(const k of[10.6,65.4])for(const n of[12.4,-12.4])bar(k,n,2.9,2.9,3.7,43,q.rm,q.rt);tone_();
+ M.sp=max(.04,.7-1.5*up_);M.gw=F.glow+(q.gw||0);
+ const start=M.n;
+ if(g<2){
+   for(const n of[12.4,-12.4])bar(38,n,28.4,1.9,3.1,44,q.m);
+   for(const k of[10.6,65.4])bar(k,0,1.9,13,3.1,44,q.m);
+ }
+ else{
+   M.id=44;tone_([dk,dk,dk]);
+   cutBlock_(F,'lintel',h,W,N,Z,3.1,U[q.m],U[q.rm]);
+   cutBlock_(F,'feet',h,W,N,Z,3.1,U[q.m],U[q.rm]);
+ }
+ M.gw=F.glow;M.sp=max(.05,1-2*up_);bar(38,4.2,26.4,1,2.3,43,q.rm,q.rt);
+ if(g<2){for(const k of[10.6,65.4])for(const n of[12.4,-12.4])bar(k,n,2.9,2.9,3.7,43,q.rm,q.rt)}
+ else{
+   for(const k of[10.6,65.4])bar(k,0,2.2,13.6,3.7,43,q.rm,q.rt);
+   WEN.clearFace(F,start);
+ }
+ tone_();
  // what is on it is what is in his purse, ones at the far end
  const lit=F.uq||0,out=F.ub||0,B=F.bd,t=F.t||0;let num=F.num??168;const dg=[];for(let i=6;i>=0;i--){dg[i]=num%10;num=Math.floor(num/10)}for(let i=0;i<7;i++){const k=15.4+i*7.55,c=mad3(h,W,k*S),on=i<lit,d=B?B[i]:0,w=min(1,abs(d)*1.25);M.sp=.9;M.gw=F.glow;M.id=41;pt(0,mad3(c,N,-11*S));pt(1,mad3(c,N,11*S));RA[0]=RB[0]=RA[1]=RB[1]=.7*S;frames(2,.1,.2,1);loft(2,4,U.steel);if(6-i<out*7)continue;
   M.id=42;M.sp=1.05;M.gw=F.glow+(q.fg||0)*.6+(on?.19+.05*sin(t*9-i):0);tone_(on?[1.02,.60,.20]:BDC[g]);const a=dg[i]>4,n=dg[i]%5,up=d>0?1:0;bead_(mad3(c,N,lp(a?6.7:9.4,up?9.4:6.7,w)*S),N,3.7*S,.39);for(let j=0;j<4;j++)bead_(mad3(c,N,(1.75-2.9*j-lp(j<n?0:2.6,up?0:2.6,w))*S),N,3.7*S,.39)}
- M.gw=F.glow;tone_();M.sp=.4;sui_(F,mad3(h,W,-14.4*S),46,q)};
+ M.gw=F.glow;tone_();M.sp=.4;WEN.trim(F,'suan',h,W,N);sui_(F,mad3(h,W,-14.4*S),46,q)};
 STN.suan={idle:hold(GUARD,{...WIDE,x:-4,y:38.5,cP:8,cY:50,hY:42,nP:2,rh:[-1,-19,13],rd:[.94,.26,.20],lh:[27,2,12]}),run:hold(GUARD,{...LEAN,cP:40,rh:[7,-13,15],rd:[-.975,.13,.10],lh:[15,-10,-8]}),air:grip_({rh:[12,-11,12],rd:[.88,-.44,.14]})};
 /* nobody about: he stands and does his sums. every flick sends a bead along its rod */
 FRONT.suan=facing(STN.suan.idle,{rh:[-31,-21,12],rd:[.985,.13,.10],lh:[4,-15,22]});

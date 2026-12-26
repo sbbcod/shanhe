@@ -53,7 +53,7 @@ const HOUSE={
   c.save();c.translate(30,-92);c.rotate(.42);c.fillStyle=lin(c,-8,0,8,0,[0,'#3a3540'],[1,'#141218']);c.fillRect(-8,-50,16,52);c.strokeRect(-8,-50,16,52);c.fillStyle=GOLD;c.fillRect(-4,-42,8,26);c.restore();
   // brushes hung up to dry
   for(const x of[-132,-60])edge(c,[[x,-62],[x,-158]],5,'#5a3420',1);edge(c,line(-140,-156,-52,-156,8,1),7,'#7a4a2c',1);edge(c,line(-140,-160,-52,-160,8,1),2);for(const[x,l,k]of[[-120,44,'#b8261c'],[-104,54,'#3f6a5a'],[-88,40,'#2a2430'],[-73,50,'#8a6a2a']]){edge(c,[[x,-152],[x+1,-152+l]],4,k,1);stroke(c,[[x+1,-152+l],[x+1,-142+l],[x+2,-130+l]],8,'#17141a',1,{pr:k=>1.05-k})}}],
- rack:[-212,-196,212,14,c=>{seed(101);for(const s of[-1,1]){leg_(c,s*188,-176,6,14,'#43190f','#8f3422');poly(c,[[s*166,8],[s*210,8],[s*198,-10],[s*176,-10]],'#5a2418',2.6);c.fillStyle=GOLD;c.beginPath();c.arc(s*188,-182,8,0,7);c.fill();c.lineWidth=2.4;c.strokeStyle=INK;c.stroke()}for(const y of[-150,-44]){plank_(c,-186,186,y,12);for(let i=0,n=WK.length;i<n;i++){c.fillStyle='#2a1712';c.beginPath();c.arc(-168+i*336/(n-1),y+2,5,0,PI);c.fill()}}}],
+ rack:[-212,-196,212,14,c=>{seed(101);for(const s of[-1,1]){leg_(c,s*188,-176,6,14,'#43190f','#8f3422');poly(c,[[s*166,8],[s*210,8],[s*198,-10],[s*176,-10]],'#5a2418',2.6);c.fillStyle=GOLD;c.beginPath();c.arc(s*188,-182,8,0,7);c.fill();c.lineWidth=2.4;c.strokeStyle=INK;c.stroke()}for(const y of[-150,-44]){plank_(c,-186,186,y,12);for(let i=0,n=RACK_W.length;i<n;i++){c.fillStyle='#2a1712';c.beginPath();c.arc(-168+i*336/(n-1),y+2,5,0,PI);c.fill()}}}],
  books:[-190,-272,190,14,c=>{seed(111);for(const s of[-1,1])leg_(c,s*158,-212,8,14);c.fillStyle='#33241e';c.fillRect(-152,-208,304,212);for(let j=0;j<4;j++){const y=-158+j*52;plank_(c,-154,154,y,8);let x=-146;while(x<136){const k=R();if(k<.22){for(let i=0;i<3;i++){c.fillStyle='#e6d5ae';c.beginPath();c.arc(x+9+(i%2)*15-(i>1?7:0)+0,y-8-(i>1?14:0),7.4,0,7);c.fill();c.strokeStyle=INK;c.lineWidth=1.7;c.stroke();c.beginPath();c.arc(x+9+(i%2)*15-(i>1?7:0),y-8-(i>1?14:0),2.4,0,7);c.stroke()}x+=36}else if(k<.72){const n=3+R()*3|0;for(let i=0;i<n;i++){const w=rr(7,11),h=rr(28,42);c.fillStyle=['#3f5a6e','#7a2f22','#d8c698','#4a6a4c','#8a6a34','#2f3448'][R()*6|0];c.fillRect(x,y-h,w,h);c.strokeStyle=INK;c.lineWidth=1.6;c.strokeRect(x,y-h,w,h);c.fillStyle='#efe0ba';c.fillRect(x+w*.3,y-h+5,w*.4,11);x+=w+1}x+=6}else{const n=2+R()*3|0;for(let i=0;i<n;i++){c.fillStyle=['#3f5a6e','#7a2f22','#d8c698'][i%3];c.fillRect(x+rr(-2,2),y-8-i*8,38,8);c.strokeStyle=INK;c.lineWidth=1.6;c.strokeRect(x,y-8-i*8,38,8)}x+=46}}}roof(c,0,-208,384,54,{col:'#3f5a4a',lit:'#7f9f86'});sign_(c,'山海录',0,-226,118,34,26)}],
  vats:[-236,-244,236,14,c=>{seed(121);for(const x of[-206,0,206]){edge(c,line(x,8,x+rr(-3,3),-214,10,1.2),9,'#7f9a4e',1);edge(c,line(x-4,8,x-4,-214,10,1),2);edge(c,line(x+4,8,x+4,-214,10,1),2.4)}edge(c,line(-228,-206,228,-210,20,2),8,'#93ad60',1);edge(c,line(-228,-210,228,-214,20,2),2);edge(c,line(-228,-202,228,-206,20,2),2.4);for(const[x,k]of[[-120,'#6a3a28'],[6,'#4a4448'],[128,'#5a4a34']])jar_(c,x,8,96,66,k,{m:.44})}],
  cloth:[-19,-4,19,124,c=>{seed(131);const n=14,A_=[],B_=[];for(let i=0;i<=n;i++){const u=i/n;A_.push([-15-2*sin(u*5),120*u]);B_.push([15+2*sin(u*5+1),118*u])}c.beginPath();[...A_,...B_.slice().reverse()].forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.fillStyle=lin(c,-16,0,16,0,[0,'#ffffff'],[.3,'#c9c9c9'],[.5,'#ffffff'],[.75,'#b9b9b9'],[1,'#f0f0f0']);c.fill();edge(c,A_,2);edge(c,B_,2.4);edge(c,[A_[n],B_[n]],2.2)}],
@@ -161,7 +161,11 @@ function campStep(h){folkStep(h);if(L.st&&run.rs)for(const q of L.st)if(q.it&&q.
  if(L.sc==='ting'&&Math.random()<h*7){const q=L.st&&L.st[0],pic=A?.s?.g?.tea?.pic;if(q&&abs(P.x-q.x)<900)FX.add({s:'puff'+(rnd(0,3)|0),x:q.x-(pic?53:58),y:q.y-(pic?104:120),vx:rnd(-6,14),vy:-rnd(26,54),k0:.10,k1:.42,l:rnd(1,1.8),a:.20,c:HX('#f3ead6'),z:0})}}
 /* A long sill sits over more than one rise in the road. Only the drawing moves. */
 const CAMP_FOOT={books:9,stone:9,rack:8,hut:8,vats:10,gui:8,niche:7};
-const RACK_W=WK.map(w=>w==='juan'?'mo':w==='mo'?'juan':w);
+/* Thirteen notches on the painted rail. Two short arms share a cord, one above the other. */
+const RACK_W=[['lang'],['dou'],['quan','chi'],['zhu'],['yin'],['fei'],['bian','mo'],['shan','dou2'],
+ ['juan','suan'],['pan','cai'],['san'],['gong'],['yanchui']];
+function rackEach(f){for(let i=0;i<RACK_W.length;i++){const a=RACK_W[i],x=-168+i*336/(RACK_W.length-1);
+ for(let j=0;j<a.length;j++){const w=a[j];if(w==='lang'||save.own[w])f(w,x,a.length===2?(j?25:-25):0)}}}
 function campVats(q,s,y){const cloth=A.s.g.cloth,C=cloth.pic||s.pic?cloth:{...cloth,y:0},K=Object.keys(DYE).filter(k=>!k||owned(k)),n=K.length;
  K.forEach((k,i)=>{const x=q.x-200+400*(i+.5)/n,h=s.pic?y-213:q.y-206-abs(x-q.x)*.01;
   GL.putr(C,x,h,sin(T*1.3+i*.9)*(s.pic?.025:.05),.92,.92+.02*sin(T+i),1,HX(DYE[k][1]))});
@@ -185,11 +189,11 @@ function campDraw(vis){const S=A.s.g,Q=L.st||[],hut=S.hut&&Q.find(q=>q.k==='hut'
   else if(q.k==='stone')GL.putr(FXS.glow,x-10,(p?y:q.y)-94,0,1.5,.6,.35+.15*sin(T*2),HX('#5ec7b3'),0x90000000);
   else if(q.k==='mo'){const d=save.df||0,v=p?y-130:q.y-160;for(let i=0;i<=d;i++)GL.putr(FXS.drop,x-d*9+i*18,v+sin(T*2+i)*3,PI/2,.42,.42,1,C_INK);GL.putr(text(DIFF[d].n,26,0),x,v-(p?26:24))}
   else if(q.k==='vats')campVats(q,s,y);
-  else if(q.k==='rack'&&p)RACK_W.forEach((w,i)=>{if(!save.own[w]&&w!=='lang')return;const u=x-168+i*28;
-   GL.rect(u-1,y-146,2,54,HX('#431e15'));GL.rect(u-.35,y-146,.7,54,HX('#bb8548'));
-   if(w==='quan'||w==='juan')GL.rect(u-10,y-93,20,2,HX('#784823'))})}}
-/* Thirteen notches. A hanging brush turns just enough to catch the light. */
+  else if(q.k==='rack'&&p)rackEach((w,dx,dy)=>{const u=x+dx;
+   GL.rect(u-1,y-146,2,54+dy,HX('#431e15'));GL.rect(u-.35,y-146,.7,54+dy,HX('#bb8548'));
+   if(w==='quan'||w==='juan')GL.rect(u-10,y-93+dy,20,2,HX('#784823'))})}}
+/* A hanging brush turns just enough to catch the light. */
 function rackDraw(vis,lay){const q=L.st&&L.st.find(q=>q.k==='rack');if(!q||!vis(q.x,260))return;const p=A.s.g.rack.pic;
- RACK_W.forEach((w,i)=>{if(!save.own[w]&&w!=='lang')return;
-  const on=save.s0===w,x=q.x-168+i*336/(RACK_W.length-1),y=q.y-92+(p?CAMP_FOOT.rack:0),a=p?on?.17*sin(T*1.6):0:on?T*1.6:.5;
-  const k=p&&w==='bian'?(on?.64:.58):(on?.92:.76);lay(.62,z=>armItem(w,x,y,z,a,k,{fo:.1}))})}
+ rackEach((w,dx,dy)=>{
+  const on=save.s0===w,x=q.x+dx,y=q.y-92+dy+(p?CAMP_FOOT.rack:0),a=on?.13*sin(T*1.6):0;
+  const k=dy?(on?.64:.58):(on?.86:.76);lay(.62,z=>armItem(w,x,y,z,a,k,{fo:.1}))})}

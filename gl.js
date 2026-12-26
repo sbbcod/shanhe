@@ -51,6 +51,13 @@ void main(){if(vD<0.)discard;vec3 n=normalize(vN);vec2 u=vU;bool cloth=vM>.5&&vM
      al=mix(al,t.rgb/t.a*vec3(249.,178.,61.)/255.,mark);
    }
    if(vM>8.5)al*=castScale[int(vM)-9];
+   else if(vM==8.){
+     // The ice collars already carry the travelling light in their glow.
+     // Recover its chroma too, without freezing a wave in the painted sheet.
+     bool rose=vI>.2;
+     float pulse=max(0.,vX.w-.03-.06*castHeat[rose?1:0]);
+     if(rose)al.g*=1.-.9*pulse;else al.r*=1.-1.6*pulse;
+   }
    else if(vM>6.5)al*=mix(vec3(.98,.93,.80),vec3(1.,.62,.40),castHeat[9])/vec3(.98,.93,.80);
    else if(vM>5.5)al*=castHeat[clamp(int(round(vI*255.))-40,0,8)];
    else if(vM>4.5)al=vec3(1.,.22,.10);
@@ -177,8 +184,8 @@ const bind=(o,w,h)=>{g.bindFramebuffer(g.FRAMEBUFFER,o?o.f:null);cur=o;g.viewpor
 /* sprite batch: quads pile up in one buffer, whatever their pictures, and go to the card together. BT: [picture, first quad, how many] */
 const Q=8192,BT=[],SB=new ArrayBuffer(Q*4*24),SF=new Float32Array(SB),SU=new Uint32Array(SB);let sn=0,s0=0,st=null,sv,svb;
 const TB=new ArrayBuffer(24000*32),TF=new Float32Array(TB),TU=new Uint32Array(TB);let tn=0,tv,tvb,tib;
-/* room for 131072 points in one pass: a dozen modelled soldiers and the hero */
-const CB=new ArrayBuffer(131072*32),CF=new Float32Array(CB),CI=new Int8Array(CB),CH=new Uint16Array(CB),CU=new Uint8Array(CB),CL=new Uint32Array(CB),CX=new Uint32Array(524288);let cn=0,cx=0,cv,cvb,cib,mv,mvb;
+/* M.room checks before the last soldier. Reserve space for it and the hero after 120k vertices / 480k indices. */
+const CB=new ArrayBuffer(140000*32),CF=new Float32Array(CB),CI=new Int8Array(CB),CH=new Uint16Array(CB),CU=new Uint8Array(CB),CL=new Uint32Array(CB),CX=new Uint32Array(560000);let cn=0,cx=0,cv,cvb,cib,mv,mvb;
 const rgb8=(r,gg,b,a)=>((a*255&255)<<24|(b*255&255)<<16|(gg*255&255)<<8|(r*255&255))>>>0,hexc=(h,a=1)=>{const n=parseInt(h.slice(1),16);return((a*255&255)<<24|(n&255)<<16|(n>>8&255)<<8|n>>16)>>>0};
 const WHITE=0xffffffff;
 function setView(k,ox,oy){flush();vk=k;vx=ox;vy=oy;const w=cur?cur.w:W,h=th;VW=[2*k/w,-2*k/h,2*ox/w-1,1-2*oy/h]}
