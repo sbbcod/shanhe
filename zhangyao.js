@@ -29,7 +29,7 @@ function zyAt(e,x,y,z,o){const s=e.sc,q=e.sq,p=(e.pit||0)-q.x*e.f*.010,r=e.rl||0
 const zyDark=(x,y)=>miaTh(x,y-26)>.28;
 FT.sheying={hp:46,d:16,s:2,r:25,cy:21,wt:1.5,pm:60,ex:1,low:1,sq:1,top:52,
  init(e){e.sc*=1.24;e.rl=0;e.gp=0;e.z={pit:0,nk:.2,op:0,dw:0,na:.1,ey:1,gl:.2,hx:0};miaYaw(e,0,1)},exTop:e=>zyAt(e,0,40,0),
- parts:e=>{const s=e.sc,f=e.f;return cos(e.rl||0)<0?[[e.x,e.y-24*s,27*s,1.4]]:[[e.x+f*(38+10*e.z.nk)*s,e.y-(20+16*e.pit)*s,14*s,1.3],[e.x-f*5*s,e.y-24*s,25*s,.72]]},
+ parts:e=>{const s=e.sc,f=e.f;return cos(e.rl||0)<0?[[e.x,e.y-24*s,27*s,1.4]]:[[e.x+f*(38+10*e.z.nk)*s,e.y-(20+16*e.z.pit)*s,14*s,1.3],[e.x-f*5*s,e.y-24*s,25*s,.72]]},
  guard(e,o){const a=e.act;if(a&&a.k==='sha'&&!a.go&&a.t>.14&&!e.el)e.bk=1;if(cos(e.rl||0)>0&&-o.dir!==e.f&&!o.exec&&o.lv<2){FX.add({s:'star',x:o.x,y:o.y,k0:.1,k1:.3,l:.1,c:HX('#ffe9b0'),z:2});SND.play('tap',.5,1.5,pan(e.x))}},
  fall(e){e.z.gl=0;const x=e.x,y=e.y-20;for(let i=0;i<7;i++)FX.add({s:'petal',x:x+rnd(-16,16),y:y-20,vx:rnd(-160,160),vy:-rnd(80,280),g:760,dr:.8,k0:rnd(.24,.5),k1:.12,l:rnd(.5,1),r:rnd(0,6),vr:rnd(-9,9),c:HX(any(['#9a5684','#2fe0c4','#f4e6c4'])),z:1})},
  /* the mark on the ground, and what runs along it from the mouth */

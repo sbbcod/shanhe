@@ -20,31 +20,88 @@ const ECZ={
 /* what hangs loose is painted apart from what holds it, so that it can swing. x,y is where a bell is hung, the middle of a drum, the middle of a lantern */
 const ECM={tian:{o:{1:[['bell',0,-196,104]],5:[['drum',6,-66,56]]},i:{0:[['bell',0,-154,72]],2:[['drum',4,-54,44]]},h:{2:[['bell',0,66,58,70]]}},feng:{i:{3:[['drum',0,-56,56]]}},
  qing:{o:{4:[['lan',72,-268,26],['lan',20,-272,18]]},i:{3:[['lan',-46,-184,20],['lan',46,-184,20]]},h:{0:[['lan',-34,90,20,62],['lan',40,140,26,104]]}},ting:{o:{3:[['lan',64,-240,24]]}}};
-function ecPaint(s,kd,hz){for(const[g,S,a,b,c]of[['o',s.out,-520,.10,.28],['i',s.ins,-300,.02,.16],['h',s.hang,0,0,0]])for(const i in(ECM[s.k]||{})[g]||{})S[i].mv=ECM[s.k][g][i].map(([k,x,y,w,l=14])=>{let py=y,p;
+/* Parse local boxes once per sprite. A mirror changes the centre, never the half-width. */
+function ecLocal(z){
+ let m=0;
+ return z.split(';').filter(Boolean).map(s=>{const[k,x,w,t,b]=s.split(' ');return{k,x:+x,w:+w,t:+t,b:+b,m:/^(bell|drum|lan)$/.test(k)?m++:-1}})
+}
+const ecGroup={o:'out',i:'ins',h:'hang'};
+/* One upload per step, including each of the tassels. The loading screen can run straight through. */
+function* ecBake(s,g,i,o,kd,hz){
+ const M=o.pm||ECM[s.k]?.[g]?.[i];if(!M?.length)return;
+ const [a,b,c]=g==='o'?[-520,.10,.28]:g==='i'?[-300,.02,.16]:[0,0,0];
+ o.mv=[];
+ for(const[k,x,y,w,l=14]of M){let py=y,p;
   if(k==='bell'){const u=g==='h'?l:0;py=y-u;p=[-w*.62,-w*.3-(u?8:0),w*.62,u+w*1.4,q=>{if(u)edge(q,[[0,-6],[0,u-w*.16]],3,'#4a3022',1);bell(q,0,u,w)}]}
+  else if(k==='drum'&&l==='gu'){p=[-w*1.45,-w*1.28,w*1.45,w*1.28,q=>{q.scale(w/60,w/60);q.translate(0,114);pix(q,'gu')}]}
   else if(k==='drum')p=[-w*1.05,-w*1.12,w*1.05,w*1.12,q=>drum(q,0,0,w)];
   else{const u=w*1.3+l;py=y-u;p=[-w*3.5,u-w*3.5,w*3.5,u+w*3.5,q=>lantern(q,0,u,w,{str:l})]}
-  return{k,x,y:py,w,l:k==='bell'?(g==='h'?l:0)+w*.7:k==='lan'?w*1.3+l:0,t:spr(p[0],p[1],p[2],p[3],kd,p[4],b?{haze:[a-py,20-py,b*hz,c*hz]}:{})}})}
-const ecDrop=s=>[...(s.out||[]),...(s.ins||[]),...(s.hang||[])].flatMap(p=>p&&p.mv?p.mv.map(m=>m.t):[]);
+  const h=b?{haze:[a-py,20-py,b*hz,c*hz]}:{};
+  const t=s.k==='guan'&&k==='drum'?ymDrumSpr(w,!!o.pm):spr(p[0],p[1],p[2],p[3],kd,p[4],h);
+  const m={k,x,y:py,w,l:k==='bell'?(g==='h'?l:0)+w*.7:k==='lan'?w*1.3+l:0,t,ts:l==='gu'?[]:0};o.mv.push(m);yield 1;
+  if(m.ts)for(const d of[-1,1]){
+   m.ts.push(spr(d<0?-w*.9:-w*.2,-w*.3,d<0?w*.2:w*.9,w*.9,kd,q=>{q.scale(w/60,w/60);q.translate(-d*80,110.25);q.beginPath();q.rect(d<0?-130:0,-220,130,230);q.clip();pix(q,'gutas')},h));yield 1
+  }
+ }
+}
+function ecPaint(s,kd,hz){
+ for(const g in ecGroup){const a=s[ecGroup[g]];for(let i=0;i<a.length;i++)for(const _ of ecBake(s,g,i,a[i],kd,hz)){}}
+}
+/* Keep the old stand complete until the new drum and both tassels are ready. */
+function ecPrep(s,g,i){
+ const p=s[ecGroup[g]][i],M=PIXS[pixPlace(s.k)][g+i][2]?.mv;
+ if(!M?.length)return true;
+ if(!p.prep){
+  const prev=ECM[s.k]?.[g]?.[i];
+  if(s.k!=='guan'&&p.mv&&prev&&M.length===prev.length&&M.every((m,j)=>m.length===prev[j].length&&m.every((v,n)=>v===prev[j][n])))return true;
+  p.prep={pm:M};p.prep.work=ecBake(s,g,i,p.prep,min(1.2,A.k),s.q.night?0:1)
+ }
+ return p.prep.work.next().done
+}
+function ecPaintOne(s,g,i,p){
+ const a=s[ecGroup[g]],old=a[i];
+ if(old.prep){p.mv=old.prep.mv;delete old.prep}
+ else if(p.pm?.length){p.mv=old.mv;old.lent=true}
+ // Keep the swing, but use the new local boxes, mirror and mushroom lights.
+ for(const d of L.dec)if((d.k==='hang'?'h':d.k?'i':'o')===g&&d.i%a.length===i){
+  if(d.eA===s)d.ez=ecZones(d,p);
+  if(d.zg)d.zg=undefined
+ }
+}
+const ecParts=p=>!p||p.lent?[]:[...(p.mv||[]),...(p.prep?.mv||[])].flatMap(m=>[m.t,...(m.ts||[])]);
+const ecDrop=s=>[...(s.out||[]),...(s.ins||[]),...(s.hang||[])].flatMap(ecParts);
 /* drawn right after the thing that holds it; sh is how far that leans just now */
-function ecDraw(d,p,kx,sh){const e=d.ec;p.mv.forEach((m,i)=>{const q=e&&e.m[i],lean=d.k==='hang'?sh*(m.y-p.y)*d.s:-sh*p.y*d.s*(p.y+p.h-m.y)/p.h,x=d.x+m.x*kx+lean+(d.jx||0),y=d.y+m.y*d.s;
- if(m.k==='drum'){const a=q?q.a:0;GL.putr(m.t,x+a*9*(q?q.f:1)*d.s,y,0,kx*(1-.16*a),d.s*(1+.09*a))}
- else GL.putr(m.t,x,y,-((q?q.a:0)+(m.k==='lan'?.035*sin(T*1.2+d.x+i*2):.005*sin(T*.9+d.x))),kx,d.s)})}
+function ecDraw(d,p,kx,sh,alpha=1){const e=d.ec;p.mv.forEach((m,i)=>{const q=e&&e.m[i],lean=d.k==='hang'?sh*(m.y-p.y)*d.s:-sh*p.y*d.s*(p.y+p.h-m.y)/p.h,x=d.x+m.x*kx+lean+(d.jx||0),y=d.y+m.y*d.s;
+ if(m.k==='drum'){const a=q?q.a:0,cx=x+a*9*(q?q.f:1)*d.s,sx=kx*(1-.16*a),sy=d.s*(1+.09*a);GL.putr(m.t,cx,y,0,sx,sy,alpha);if(m.ts)m.ts.forEach((t,j)=>GL.putr(t,cx+(j?1:-1)*m.w*4/3*sx,y+m.w*.0625*sy,.05*sin(T*1.3+d.x+j*2)+(q?q.a*q.f*.55+q.v*.006:0),kx,d.s,alpha))}
+ else GL.putr(m.t,x,y,-((q?q.a:0)+(m.k==='lan'?.035*sin(T*1.2+d.x+i*2):.005*sin(T*.9+d.x))),kx,d.s,alpha)})}
 /* ================= finding what was touched ================= */
 const EC_LOUD=/^(bell|drum|ding|anchor)$/,EC_SOFT=/^(tree|dead|crown|bam|vine|lotus|cloth|chain)$/;
-function ecZones(d){const g=d.k==='hang'?'h':d.k?'i':'o',S=A.s&&A.s.k===L.sc&&A.s[{o:'out',i:'ins',h:'hang'}[g]],z=(ECZ[L.sc]||{})[g];if(!S||!z||!S.length)return[];const i=d.i%S.length,p=S[i],f=(p.nf?1:d.f)*d.s;let m=0;
- return(z[i]||'').split(';').filter(Boolean).map(s=>{const[k,x,w,t,b]=s.split(' '),X=d.x+x*f,W_=w*d.s;return{k,x0:X-W_,x1:X+W_,y0:d.y+t*d.s,y1:d.y+b*d.s,m:/^(bell|drum|lan)$/.test(k)?m++:-1,p}})}
+function ecZones(d,fresh){const S=A.s&&A.s.k===L.sc&&A.s[d.k==='hang'?'hang':d.k?'ins':'out'];if(!S||!S.length)return[];const p=fresh||S[d.i%S.length],f=(p.nf?1:d.f)*d.s;
+ if(!p.local)p.local=ecLocal(p.pz||ECZ[L.sc]?.[d.k==='hang'?'h':d.k?'i':'o']?.[d.i%S.length]||'');
+ return p.local.map(({k,x,w,t,b,m})=>{const X=d.x+x*f,W_=w*d.s;return{k,x0:X-W_,x1:X+W_,y0:d.y+t*d.s,y1:d.y+b*d.s,m,p}})}
+/* Centre, half-width and vertical limits from the feet of the painted gate. */
+const ECPOST={
+ old:[[-160,8,-190,0],[-64,8,-234,0],[64,8,-234,0],[160,8,-190,0]],
+ tian:[[-126,14,-196,0],[126,14,-196,0]],
+ yuan:[[-102,14,-196,0],[89,15,-196,0]],
+ ze:[[-119,11,-196,0],[119,11,-196,0]],
+ zhang:[[-124,13,-198,0],[122,13,-198,0]],
+ xuan:[[-103,10,-202,-47],[103,10,-202,-47]]
+};
 /* the pedlar's stall and the two gates stand in front of the rest: they answer for themselves, and what is wholly behind a curtain does not.
    the last number of a part says whether one can see through it */
-function ecFront(){const o=[],gate=(g,x,y,k,pan)=>o.push({o:g,z:[...(pan?[['cloth',x-53,x+53,y-170,y-10,1]]:[]),...[[-160,190],[-64,234],[64,234],[160,190]].map(([u,t])=>['wood',x+(u-8)*k,x+(u+8)*k,y-t*k,y,0])]}),g=L.gate0,e=L.exit,s=L.shop;
- if(g&&run&&run.at==='map')gate(g,g.x,sit(L,g.x,g.y),.92);if(e&&e.to&&!e.pic)gate(e,e.x,e.y,1,1);if(s)o.push({o:s,z:s.inn?[['wood',s.x-375,s.x+321,s.y-206,s.y,1]]:[['cloth',s.x-216,s.x+216,s.y-236,s.y-66,1],['wood',s.x-206,s.x+206,s.y-66,s.y,1]]});return o}
+function ecFront(){
+ const posts=A?.s?.g?.gate?.pic&&ECPOST[pixPlace(L.sc)]||ECPOST.old;
+ const o=[],gate=(g,x,y,k,pan)=>o.push({o:g,z:[...(pan?[['cloth',x-53,x+53,y-170,y-10,1]]:[]),...posts.map(([u,w,t,b])=>['wood',x+(u-w)*k,x+(u+w)*k,y+t*k,y+b*k,0])]}),g=L.gate0,e=L.exit,s=L.shop;
+ if(g&&run&&run.at==='map')gate(g,g.x,sit(L,g.x,g.y),.92);if(e&&forkOn())for(const r of L.roads)o.push({o:r,z:[...[-128,128].map(d=>['wood',r.x+d-8,r.x+d+8,r.y-292,r.y,0]),...(r.pic?[['cloth',r.x-100,r.x+100,r.y-286,r.y-12,1]]:[])]});else if(e&&e.to&&!e.pic)gate(e,e.x,e.y,1,1);if(s)o.push({o:s,z:s.inn?[['wood',s.x-375,s.x+321,s.y-206,s.y,1]]:[['cloth',s.x-216,s.x+216,s.y-236,s.y-66,1],['wood',s.x-206,s.x+206,s.y-66,s.y,1]]});return o}
 /* one stroke wakes each thing once; a stroke of many blows, once a blow. o.by: whatever did it, when it was not the brush in his hand */
-function echoHit(ax,ay,bx,by,w=1,o={}){if(!L||!P)return 0;const a=o.by||P.act||P,sub=o.by?0:P.act?(a.sub+2)*4+a.w:T;if(a.ecS!==sub||!a.ecH){a.ecS=sub;a.ecH=new Map()}const X0=min(ax,bx),X1=max(ax,bx),Y0=min(ay,by),Y1=max(ay,by),f=o.f||P.f,H_=a.ecH;let n=0;
+function echoHit(ax,ay,bx,by,w=1,o={}){if(!L||!P)return 0;const a=o.by||P.act||P,sub=o.by?0:P.act&&a.sub!==undefined?(a.sub+2)*4+a.w:T;if(a.ecS!==sub||!a.ecH){a.ecS=sub;a.ecH=new Map()}const X0=min(ax,bx),X1=max(ax,bx),Y0=min(ay,by),Y1=max(ay,by),f=o.f||P.f,H_=a.ecH;let n=0;
  // in a fight the blows come first: the scenery is quieter, and never holds his hand or moves the picture. a stroke reaches the scenery before it reaches
  // the man in front of it, so ask who is near, not who has been hit
  const near=foes.some(e=>!e.dead&&!e.hid&&abs(e.x-P.x)<300&&abs(e.y-P.y)<260),v=(o.v??1)*(near&&!o.by?.55:1),busy=!!o.by||near;
+ // A drawn slash has its own bell strikes. Ordinary scenery keeps the swing's effects and random sequence.
  const fr=ecFront(),hid=q=>{const x0=max(X0,q.x0),x1=min(X1,q.x1),y0=max(Y0,q.y0),y1=min(Y1,q.y1);return fr.some(F=>F.z.some(z=>z[5]&&x0>=z[1]&&x1<=z[2]&&y0>=z[3]&&y1<=z[4]))};
- for(const d of L.dec){if(d.x<X0-330||d.x>X1+330||d.y<Y0-10&&d.k!=='hang'||d.y<Y0-300||d.y>Y1+700)continue;const z=d.ez&&d.eA===A.s?d.ez:(d.eA=A.s,d.ez=ecZones(d)),l=H_.get(d)??z.length;for(let i=0;i<l;i++){const q=z[i];if(X1<q.x0||X0>q.x1||Y1<q.y0||Y0>q.y1||fr.length&&hid(q))continue;H_.set(d,i);n++;ecRing(d,q,w,cl((X0+X1)/2,q.x0,q.x1),cl((Y0+Y1)/2,q.y0,q.y1),f,v,busy);break}}
+ for(const d of L.dec){if(d.x<X0-330||d.x>X1+330||d.y<Y0-10&&d.k!=='hang'||d.y<Y0-300||d.y>Y1+700)continue;const z=d.ez&&d.eA===A.s?d.ez:(d.eA=A.s,d.ez=ecZones(d)),hits=o.bells&&z.some(q=>q.k==='bell')?o.bells:H_,l=min(hits.get(d)??z.length,z.length);for(let i=0;i<l;i++){const q=z[i];if(X1<q.x0||X0>q.x1||Y1<q.y0||Y0>q.y1||fr.length&&hid(q))continue;hits.set(d,i);n++;ecRing(d,q,w,cl((X0+X1)/2,q.x0,q.x1),cl((Y0+Y1)/2,q.y0,q.y1),f,v,busy);break}}
  for(const g of L.gm){if(g.k==='spring'){if(H_.has(g)||X1<g.x-44||X0>g.x+44||Y1<g.y-44||Y0>g.y)continue;H_.set(g,0);n++;g.s=max(g.s||0,.5);const x=cl((X0+X1)/2,g.x-40,g.x+40);if(g.v==='drum')ecDrum(g.x,g.y-24,40,w,f,v);else if(g.v==='shroom')ecBit('shroom',x,g.y-24,w,f,v);else{ecSnd('cloth',.4*v,.8,x);ecSnd('wood',.4*v,1.1,x)}}
   else if(g.k==='vine'){if(H_.has(g)||X1<g.x-15||X0>g.x+15||Y1<g.y0||Y0>g.y1)continue;H_.set(g,0);n++;g.sw=cl((g.sw||0)+f*.35*w,-1.2,1.2);ecBit(/feng|chang|zhong|ming|qing/.test(L.sc)?'chain':'vine',g.x,cl((Y0+Y1)/2,g.y0,g.y1),w,f,v)}}
  for(const F of fr)for(const[k,x0,x1,y0,y1]of F.z){if(H_.has(F.o)||X1<x0||X0>x1||Y1<y0||Y0>y1)continue;H_.set(F.o,0);n++;ecBit(k,cl((X0+X1)/2,x0,x1),cl((Y0+Y1)/2,y0,y1),w,f,v)}
@@ -57,7 +114,7 @@ function ecSnd(n,v,r,x,rm=.1){const q=EC_T[n]||(EC_T[n]={t:-9,n:0});q.n=max(0,q.
 const ecOf=d=>{if(!d.ec){d.ec={q:0,v:0,j:0,s:0,sv:0,m:[]};(L.ecs||(L.ecs=[])).push(d)}return d.ec};
 const ecSwing=(d,m,v,f)=>{const e=ecOf(d);const q=e.m[m]||(e.m[m]={a:0,v:0,f:1});q.v+=v;q.f=f;return q};
 function ecRing(d,q,w,x,y,f,v,busy){const k=q.k,e=ecOf(d),hvy=w>1,mv=q.m>=0&&q.p.mv&&q.p.mv[q.m];
- if(k==='bell'){const W_=(mv?mv.w:80)*d.s;ecSwing(d,q.m,f*(hvy?1.35:.8),f);{const Y=mv?d.y+(mv.y+(mv.l||mv.w*.6))*d.s:(q.y0+q.y1)/2;ecBell((q.x0+q.x1)/2,Y,x,min(y,Y+W_*.5),cl(Math.pow(98/W_,.8),.82,2.1),hvy,v,d)};e.j=max(e.j,hvy?1.6:.8)}
+ if(k==='bell'){if(d.du&&L.sc==='du')duHit(q.x0,q.y0,q.x1,q.y1);const W_=(mv?mv.w:80)*d.s;ecSwing(d,q.m,f*(hvy?1.35:.8),f);{const Y=mv?d.y+(mv.y+(mv.l||mv.w*.6))*d.s:(q.y0+q.y1)/2;ecBell((q.x0+q.x1)/2,Y,x,min(y,Y+W_*.5),cl(Math.pow(98/W_,.8),.82,2.1),hvy,v,d)};e.j=max(e.j,hvy?1.6:.8)}
  else if(k==='drum'){const R_=(mv?mv.w:50)*d.s;ecSwing(d,q.m,hvy?34:22,f);ecDrum((q.x0+q.x1)/2,(q.y0+q.y1)/2,R_,w,f,v,d);e.j=max(e.j,hvy?2:1)}
  else if(k==='lan'){ecSwing(d,q.m,f*(hvy?5:3),f);ecBit(k,x,y,w,f,v)}
  else{if(k==='shroom')e.sv-=hvy?9:6;else if(EC_SOFT.test(k)||d.k==='hang'&&k!=='ice'&&k!=='stone')e.v+=f*(hvy?1.7:1)*({tree:.30,dead:.22,crown:.42,bam:.62,vine:.9,lotus:.75,cloth:.5,chain:.8,bone:.6,cand:.6}[k]||.2);else e.j=max(e.j,(hvy?2.6:1.5)*({clay:1.5,bone:1.2,wood:1,iron:1.1}[k]||.75));

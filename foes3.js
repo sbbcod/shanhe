@@ -4,7 +4,7 @@
    伥鬼 kill him before what he calls arrives · 画皮 do not trust a turned back · 狐火 send it back where it came from
    舞俑 wait for the dance to end · 旗手 cut down the banner first · 无头卒 finish what you started
    豪彘 let him run into the wall · 烛奴 put the light out · 美女蛇 read the ground · 文鳐 make them miss ---- */
-const GLY3='兵主奠谢起虎皮蜕熄',SIG3={chang:'zhu',huapi:'qing',ghost:'qing',wuyong:'tian',qi:'feng',wutou:'chang',haozhi:'huang',zhunu:'zhong',shegu:'ze',wenyao:'ming'},HOMELY=(s,k)=>!SIG3[k]||SIG3[k]===s;
+const GLY3='兵主奠谢起虎皮蜕熄',SIG3={chang:'tian',huapi:'qing',ghost:'qing',wuyong:'tian',qi:'feng',wutou:'chang',haozhi:'huang',zhunu:'zhong',shegu:'ze',wenyao:'ming'},HOMELY=(s,k)=>!SIG3[k]||SIG3[k]===s;
 /* nothing here needs a sheet of its own: they share the soldiers' (skin3.js) */
 function*minionPaint(){}
 Object.assign(COINS,{chang:3,huapi:5,ghost:1,wuyong:4,qi:7,wutou:5,haozhi:5,zhunu:5,shegu:4,wenyao:2});
@@ -74,7 +74,7 @@ function weep_(e,h){const F=e.F,TT=F.T,dx=P.x-e.x,ad=abs(dx),s=max(0,sin(T*3.1+e
 /* she turns round */
 function bare_(e,go){e.dz=0;e.aw=true;const s=sgn(P.x-e.x)||1;turnFoe(e,s);e.F.blend(20);SND.play('slow',.6,1.7,pan(e.x));SND.play('growl',.7,1.7,pan(e.x),.3);FX.add({s:'glow',x:e.x,y:e.y-88,k0:.6,k1:2,l:.3,a:.9,c:HX('#ff3a3a'),ad:0xff000000,z:2});for(let i=0;i<8;i++)FX.add({s:'petal',x:e.x+rnd(-16,16),y:e.y-rnd(40,100),vx:rnd(-90,90),vy:-rnd(20,120),g:120,dr:1.4,l:rnd(.6,1.2),k0:rnd(.25,.45),r:rnd(0,6),vr:rnd(-5,5),c:HX('#d8364a'),z:1});if(go){e.act=null;startAct(e,ATK.huapi[1],.44)}}
 /* half dead, she leaves the skin standing there to be hit */
-function shed_(e){const w=new Foe('huapi',e.x,e.y,0),o=e.F;Object.assign(w,{ill:1,sum:1,hp:1,mx:1,aw:1,f:e.f,cd:.35,d:e.d*.55,sk_:1});w.F.f=e.f;w.F.snap(o.P);w.F.x=e.x;w.F.y=e.y;foes.push(w);const F=new Figure('gui',e.B.wp);F.sc*=e.el?1.22:1;F.f=e.f;F.snap(HOME.gui);F.x=e.x;F.y=e.y;F.wl=38;F.wg=0;e.F=F;e.home=HOME.gui;e.ak='gui';e.sp_=258;e.act=null;e.st='idle';e.ev=.42;e.hop=.36;e.vy=-340;e.gr=false;e.jumped=1;e.hv=-e.f*430;e.cd=.5;e.po=0;e.tr.end();SND.play('cloth',.9,.7,pan(e.x));SND.play('paper',.8,.8,pan(e.x));SND.play('growl',.7,1.5,pan(e.x),.2);FX.say(e.x,e.y-124,'蜕',1,1.1);for(let i=0;i<14;i++)FX.add({s:i&1?'petal':'shard',x:e.x+rnd(-14,14),y:e.y-rnd(20,96),vx:rnd(-200,200),vy:-rnd(40,260),g:420,dr:1.2,l:rnd(.6,1.2),k0:rnd(.2,.46),r:rnd(0,6),vr:rnd(-7,7),c:HX(any(['#fbf2e4','#f3c8c0','#d8586a'])),z:1})}
+function shed_(e){const w=new Foe('huapi',e.x,e.y,0),o=e.F;Object.assign(w,{ill:1,sum:1,hp:1,mx:1,aw:1,f:e.f,cd:.35,d:e.d*.55,sk_:1});w.F.f=e.f;w.F.snap(o.P);w.F.x=e.x;w.F.y=e.y;foes.push(w);if(L.cur&&L.cur.f.includes(e))L.cur.f.push(w);const F=new Figure('gui',e.B.wp);F.sc*=e.el?1.22:1;F.f=e.f;F.snap(HOME.gui);F.x=e.x;F.y=e.y;F.wl=38;F.wg=0;e.F=F;e.home=HOME.gui;e.ak='gui';e.sp_=258;e.act=null;e.st='idle';e.ev=.42;e.hop=.36;e.vy=-340;e.gr=false;e.jumped=1;e.hv=-e.f*430;e.cd=.5;e.po=0;e.tr.end();SND.play('cloth',.9,.7,pan(e.x));SND.play('paper',.8,.8,pan(e.x));SND.play('growl',.7,1.5,pan(e.x),.2);FX.say(e.x,e.y-124,'蜕',1,1.1);for(let i=0;i<14;i++)FX.add({s:i&1?'petal':'shard',x:e.x+rnd(-14,14),y:e.y-rnd(20,96),vx:rnd(-200,200),vy:-rnd(40,260),g:420,dr:1.2,l:rnd(.6,1.2),k0:rnd(.2,.46),r:rnd(0,6),vr:rnd(-7,7),c:HX(any(['#fbf2e4','#f3c8c0','#d8586a'])),z:1})}
 /* ================= 狐火 · 青丘 =================
    three little flames in fox faces. struck, they go where they are sent */
 FT.ghost={hp:15,d:15,s:1,r:17,cy:0,fly:1,wt:.5,top:26,
@@ -97,6 +97,7 @@ BUILD.ghost=e=>{if(e.nob)return;const M=GL.M,U=UVS,s=e.sc*1.12,f=e.f,tl=cl(e.vx*
 /* ================= 舞俑 · 天山 =================
    the ones buried with the music. they know one dance, and they all know the same one */
 FT.wuyong={hp:62,d:17,s:2,r:21,cy:52,hum:1,wp:'none',wl:22,wt:1.25,pm:62,ex:1,sp:124,
+ ai(e,h){if(e.F.lash&&e.act?.n!=='PAO')e.F.lash.k=0;soldier(e,h)},
  guard(e,o){const a=e.act;if(a&&a.n==='XUAN'&&a.go===1&&!o.el&&!o.exec&&o.lv<2&&e.frz<=0&&!(P.F&&o.dir===e.f&&0)){e.po+=o.stag*7;if(e.po>=e.pm)e.breakGuard(o);else FX.add({s:'line',x:o.x,y:o.y,vx:-o.dir*300,vy:-160,k0:.7,k1:.1,l:.2,vel:1,c:HX('#e9c79a'),z:2});return{block:1}}},
  fall(e,o){if(o.exec)return;e.nob=1;const x=e.x,y=e.y;SND.play('crack',.9,1.1,pan(x),.2);SND.play('ice',.38,.8,pan(x));for(let i=0;i<20;i++)FX.add({s:i%4?'shard':'stone',x:x+rnd(-14,14),y:y-rnd(6,100),vx:o.dir*rnd(-60,360),vy:-rnd(60,440),g:1500,l:rnd(.8,1.5),k0:rnd(.24,.62),r:rnd(0,6),vr:rnd(-13,13),c:HX(any(['#c98f66','#a8683f','#e9d6ae','#b9462f','#5f957c'])),bounce:1,hold:.8,z:1});FX.dust(x,y,1,6,1.2);FX.dust(x,y,-1,6,1.2)},
  gait(e,TT,h){const w=e.vx*e.f;if(!e.aw||e.dummy===1){dance_(TT,T,e.home);return}// awake they go on tiptoe, still keeping time
@@ -233,7 +234,7 @@ BEAST.shegu=(e,h)=>{const dx=P.x-e.x,ad=abs(dx),B_=e.el?1.25:1;e.t3=(e.t3||0)+h;
   if(bite&&!e.bt){const y=e.y-16*s;if(Math.hypot(P.x-e.x-e.f*8,P.y-50-y)<46*s||Math.hypot(P.x-e.x-e.f*8,P.y-20-y)<34*s){if(hurtHero(e.d,e.f,e,{y})){e.bt=1;e.hs=.08;e.vx*=.3;SND.play('cut',.5,1.1,pan(e.x))}else if(P.inv>0)e.bt=1;if(e.k3!=='leap')return}}
   if(f!==null&&e.vy>0&&e.y>f-1){e.y=f;e.vy=0;e.vx=0;e.gr=true;e.k3='lie';e.t3=0;if(e.st!=='hurt')e.st='idle';e.lie=e.lie||1.25/B_;FX.dust(e.x,f,1,5,1.1);FX.dust(e.x,f,-1,5,1.1);SND.play('land',.5,1.2,pan(e.x));SND.play('splat',.3,1.1,pan(e.x))}}
  else if(e.k3==='lie'){walk(e,h,12,{edge:1});slide3(e,e.x+e.f*4,e.y-10*s-sin(min(1,e.t3*2)*PI/2)*8*s);if(e.t3>(e.lie||1.2)&&e.st==='idle'&&e.frz<=0){e.lie=0;e.k3='sink';e.t3=0;e.sx=e.x;SND.play('roll',.4,.7,pan(e.x))}}
- else if(e.k3==='sink'){const u=e.t3/.52,a=ss(0,.5,u)*1.5,hd=e.pt[0];slide3(e,hd[0]+e.f*cos(a)*230*h,hd[1]+sin(a)*230*h*(1+u));e.x=lp(e.x,hd[0],min(1,h*10));walk(e,h,12,{edge:1});if(Math.random()<h*60)FX.dust(e.x,e.y,rnd(-1,1)>0?1:-1,1,.9);if(u>1){e.k3='dig';e.hid=1;e.t3=0;e.cd=rnd(.9,1.7)/B_*df().cd;e.st='idle'}}
+ else if(e.k3==='sink'){const u=e.t3/.52,a=ss(0,.5,u)*1.5,hd=e.pt[0];slide3(e,hd[0]+e.f*cos(a)*230*h,hd[1]+sin(a)*230*h*(1+u));e.vx=(hd[0]-e.x)*10;walk(e,h,12,{edge:1});e.vx=0;if(Math.random()<h*60)FX.dust(e.x,e.y,rnd(-1,1)>0?1:-1,1,.9);if(u>1){e.k3='dig';e.hid=1;e.t3=0;e.cd=rnd(.9,1.7)/B_*df().cd;e.st='idle'}}
  // what is not held up lies down
  const g=e.y;for(let i=1;i<e.pt.length;i++){const p=e.pt[i];if(e.k3==='lie'||e.k3==='air'&&i>6||e.k3==='sink'){const y=g-3*s-max(0,sin(i*.42-T*2.2))*3.4*s*(e.k3==='lie');if(p[1]<y)p[1]=min(y,p[1]+430*h);else if(e.k3==='lie'&&p[1]>y&&p[1]<g+40)p[1]=max(y,p[1]-160*h)}}
  e.pp=[];for(const[k,r]of[[4,15],[32,12],[62,11]]){back3(e,o,k*s);if(o[1]<g+6)e.pp.push([o[0],o[1],r*s])}if(!e.pp.length)e.pp.push([e.x,e.y-10,14])};
@@ -270,7 +271,7 @@ HOST.lei=(s,h)=>{if(Math.random()<h*40)FX.add({s:'flame'+(rnd(0,2)|0),x:s.x,y:s.
 HPT.lei=s=>{GL.putr(FXS.glow,s.x,s.y,0,.8,.8,.8,HX('#ff9a3a'),0x60000000);GL.putr(FXS.drop,s.x,s.y,Math.atan2(s.vy,s.vx),.5,.8,1,HX('#fff0c8'));GL.putr(FXS.dot,s.x,s.y,0,.16,.16,1,C_WHITE)};
 /* ---- what the book has to say about each of them: whose country, what it is, and how it is beaten. the last one has to be earned ---- */
 const XIAO={
- chang:['zhu','被虎吃掉的人，魂还替虎带路。提着灯把你引过去，虎就在灯照不到的地方。','地上的「虎」字一停，马上往旁边滚。虎扑空。'],
+ chang:['tian','被虎吃掉的人，魂还替虎带路。提着灯把你引过去，虎就在灯照不到的地方。','地上的「虎」字一停，马上往旁边滚。虎扑空。'],
  wolf:['zhu','洒在地上的墨，夜里会自己站起来跑。','扑之前先压低身子，那一下弹它。'],
  spear:['zhu','捅得直，站得远。三个排成一排最麻烦。','滚过枪尖，贴到身前它就使不开。'],
  huapi:['qing','狐狸把好看的人皮细细画一遍，再披到身上。','哭着不动的先别靠近。打到半血它脱皮，变快变狠。'],
@@ -293,4 +294,4 @@ const XIAO={
  wenyao:['ming','鱼的身子，鸟的翅膀，白头红嘴，夜里飞。','让它扑空。掉在地上扑腾的时候最好打。']},KNOW=3,
  kf=k=>(save.kf||{})[k]||0;
 /* one more of a kind: the first gets a page of its own, the third gives itself away */
-function kfAdd(k){if(!XIAO[k]||run.demo||run.dojo)return;const n=(save.kf=save.kf||{})[k]=kf(k)+1;if(n!==1&&n!==KNOW)return;keep();if(n===1){run.nkf=(run.nkf||0)+1;later(.5,()=>note(`山海录添一页：${WHO3[k]}`,3))}else later(.5,()=>note(`${WHO3[k]}：${XIAO[k][2]}`,7))}
+function kfAdd(k){if(!XIAO[k]||run.demo||run.dojo)return;const n=(save.kf=save.kf||{})[k]=kf(k)+1;keep();if(n!==1&&n!==KNOW)return;if(n===1){run.nkf=(run.nkf||0)+1;later(.5,()=>note(`山海录添一页：${WHO3[k]}`,3))}else later(.5,()=>note(`${WHO3[k]}：${XIAO[k][2]}`,7))}

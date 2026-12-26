@@ -349,7 +349,7 @@ const feCam=()=>{if(boss&&lock&&boss.k==='fei'&&!boss.dead&&!cine&&L.boss){const
 DEN.fei=[1720,[[236,200,166,'p'],[1284,200,166,'p'],[560,170,290,'p'],[990,170,290,'p']]];
 function feiDen(L,rnd){const X=L.boss.x0-60;for(const l of L.led){l.v='cap';l.cr=0;const x=(l.x0+l.x1)/2;L.gm.unshift({k:'zs',x,y0:l.y+10,y1:sit(L,x,-6),w:l.x1-l.x0})}for(const u of[.205,.5,.795]){const x=X+1720*u;L.gm.push({k:'zd',x,y:sit(L,x,-6),t:0})}L.gm.push({k:'zq',x0:X+40,x1:X+1680,y:0,h:112,hold:0,p:0,den:1})}
 /* ================= who it is ================= */
-Object.assign(FT,{fei:{hp:5000,d:20,s:14,r:76,cy:112,big:1,boss:1,sq:1,wt:9,pm:620,ex:3,top:122,roar:.72,ph:[[1,'行水则竭，行草则死'],[.5,'见则天下大疫']],
+Object.assign(FT,{fei:{hp:11000,d:20,s:14,r:76,cy:112,big:1,boss:1,sq:1,wt:9,pm:620,ex:3,top:122,roar:.72,ph:[[1,'行水则竭，行草则死'],[.5,'见则天下大疫']],
  init(e){e.z=feZ();e.tr=new Trail();e.tw_=0;e.gp=0;e.yw=undefined;miaYaw(e,0,1);feHead(e);e.sh=[e.x,e.y-190,0];e.sd=[-1,0,0];e.sy=PI;e.spc=0;e.slp=0},exTop:e=>feAt(e,10,124,0),
  enter(e){const m=feMoundOf_(e);if(m)for(const k of['x','y','z','mc','tl','ta','fo','yw','gp','br','sq'])if(m[k]!==undefined)e[k]=m[k];e.y=colY(e.x,(L.boss.y||0)-60)??e.y;e.gr=true;e.vy=0;e.jumped=0;e.f=-1;e.slp=1;feGo(e,'rise',{tell:1.9});FEMD=null},
  parts:e=>{const s=e.sc,f=e.f,x=e.x,y=e.y,z=e.z,o=[];if(z.ey>.45&&!(e.act&&/^(mound|gone)$/.test(e.act.k))){const p=feEye(e);o.push([p[0],p[1],15*s,1.7])}o.push([x-f*36*s,y-(62-z.low*.6)*s,27*s],[x+f*12*s,y-(72-z.low*.6)*s,36*s],[e.hf.o[0]+e.hf.F[0]*20*s,e.hf.o[1]+e.hf.F[1]*20*s,18*s,1.1]);return o},

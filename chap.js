@@ -20,13 +20,14 @@ const ALT=[[],[],[]],altOf=k=>ALT.findIndex(a=>a.includes(k));
 const altPick=b=>{if(run&&run.demo)return ALT[b][0];if(run&&run.ap&&ALT[b].includes(run.ap))return run.ap;if(!run)return ALT[b][0];if(run.al&&run.al[0]===run.sd&&ALT[b].includes(run.al[1]))return run.al[1];const u=ALT[b].filter(k=>!save.seen['b_'+k]),q=u.length?u:ALT[b],k=q[Math.floor(h1(run.sd%9973,b)*q.length)%q.length];run.al=[run.sd,k];return k};
 /* ---- 怒: below the line every great one is a worse one. one table, and all of them read it.
    B.nu={k:the move it has only now, on:what else happens at the roar, t:how the page turns, pose:how it stands meanwhile}. a beast without nu turns its own pages ---- */
-const NU={dmg:[1.25,1.20,1.15],tp:1.10,cd:.60,end:.80,chain:.60,po:1.25,take:1.10};
+/* a fight with one of the fourteen is long: it has the blood for one or two minutes, and each of its blows takes less by itself. lo: what a blow is worth in the first half, hi: in the second, one and a half times that */
+const NU={lo:[.72,.72,.74],hi:[1.08,1.06,1.05],dmg:[1.25,1.20,1.15],tp:1.10,cd:.60,end:.80,chain:.60,po:1.25,take:1.10};
 const great=e=>!!(e&&e.B&&(e.B.boss||e.B.mini)),
  /* where the page turns: at half. the blacker the ink, the sooner */
  nuLine=()=>[.5,.5,.6,.6,.7][run&&run.df||0],lineAt=(B,n)=>B.nu&&n===1?nuLine():B.ph[n][0],
  nuOn=e=>!!(e&&(e.nuS||e.enr&&great(e)&&!e.ill&&e.hp<=e.mx*(e.B.nu?nuLine():.5)+1&&(e.nuS=1)));
 /* what one of its blows is worth now. no single blow may take more than a third of him, a red one two fifths; and never the whole of him at once */
-const nuHit=(d,src,red)=>{const e=src||(lock&&boss)||null;if(!great(e))return d*df().dmg;return min(min(d*(nuOn(e)?NU.dmg[L.b]:1),red?40:33)*df().dmg,maxHp()*.9)};
+const nuHit=(d,src,red)=>{const e=src||(lock&&boss)||null;if(!great(e))return d*df().dmg;const on=nuOn(e);return e.B.boss?min(min(d*(on?NU.hi:NU.lo)[L.b],(red?34:28)*(on?1:.85))*df().dmg,maxHp()*.8):min(min(d*(on?NU.dmg[L.b]:1),red?40:33)*df().dmg,maxHp()*.9)};
 /* how fast it gets its breath back. at the very end it is failing */
 const nuCd=e=>!nuOn(e)?1:1/(e.hp<e.mx*.15?NU.end:NU.cd);
 /* the page turns by itself for all who have nu. the body goes on living meanwhile, but it may neither step nor choose */

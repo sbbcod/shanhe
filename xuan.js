@@ -156,7 +156,7 @@ function xuLedge(l){const s=A.s,w=Math.round(l.x1-l.x0),k='x'+l.k+w+'_'+(l.s||0)
  if(l.k==='s'){const f=l.f||0;return s.led[k]=spr(-w/2-14,-14,w/2+14,62,S,c=>{for(const e of f?[f]:[-1,1]){const X=e*w*.5,C=[[X-e*8,18,13],[X-e*26,20,12],[X-e*10,36,10],[X-e*42,16,8]];xuCl(c,C,[[-2.2,XUC.ink],[0,XUC.w],[3.6,XUC.gold],[4.8,XUC.w2]],{at:0,y0:6,y1:46,s:[[0,XUC.w],[1,XUC.b1]]});xuCurl(c,X-e*26,20,7,e>0?PI:0,e,2,XUC.ink);xuCurl(c,X-e*8,18,8,0,-e,2,XUC.ink)}xuPave(c,-w/2,w/2,sd)})}
  if(l.k==='p')return s.led[k]=spr(-w/2-46,-74,w/2+46,110,S,c=>l.v==='slab'?xuSlab(c,w,l.s||0):(PLT[l.v||s.q.plat]||PLT.yu)(c,w,s.q,l.s||0));
  const t=l.k==='t',h=t?min(86,l.dh||86)*.86:min(96+(l.s||0)*16,l.dh||200)*.84;return s.led[k]=spr(-w/2-30,-36,w/2+30,t?150:230,S,c=>{xuRoots(c,0,h*.32,h*.75,sd+2,Math.round(w/34)+1,{w:w*.8});c.save();c.translate(0,6);xuCrag(c,w*.98,h,sd,{});c.restore();xuPave(c,-w/2,w/2,sd);if((l.s||0)%2){const X=(h1(sd,3)-.5)*w*.6;for(let i=0;i<5;i++)stroke(c,[[X+i*3-6,-5],[X+i*4-8+rr(-3,3),-rr(12,24)]],2.2,any_(['#3f9470','#7fcf9a','#2c6f5a']),1,{pr:k=>1.1-k})}})}
-{const f=ledge;ledge=l=>A.s.k==='xuan'?xuLedge(l):f(l)}
+{const f=ledgeOld;ledgeOld=l=>A.s.k==='xuan'?xuLedge(l):f(l)}
 /* a dish of jade on a little cloud: what drifts, what sinks, what drops */
 PLT.yu=(c,w,q,s)=>{const n=max(2,Math.round(w/46)),C=[];seed(s+w);for(let i=0;i<n;i++){const u=(i+.5)/n*2-1;C.push([u*w*.40,17+3*h1(i,s),13+6*h1(i,s+2)*(1-abs(u)*.4)])}C.push(xuTail(w*.36,20,w*.26,5,8,3.4),xuTail(-w*.36,20,-w*.22,4,7,3));xuCl(c,C,[[-2.3,XUC.ink],[0,XUC.w],[4,XUC.gold],[5.2,XUC.w2]],{at:0,y0:4,y1:38,s:[[0,XUC.w],[1,XUC.b2]]});for(let i=0;i<n;i++)xuCurl(c,C[i][0],C[i][1]+3,C[i][2]*.58,i,i%2?1:-1,2.1,XUC.ink,.9);xuPave(c,-w/2,w/2,s*7+w,{flat:1})};
 /* the same jade with a crack through it and no cloud to hold it */
@@ -212,6 +212,36 @@ const XUPW=900;
 function xuSheet(k,W_,cells){let X=0,Y=0,H_=0;const at=cells.map(([n,x0,y0,x1,y1])=>{const w=Math.ceil((x1-x0)*k)+4,h=Math.ceil((y1-y0)*k)+4;if(X+w>W_){X=0;Y+=H_;H_=0}const p=[X+2,Y+2];X+=w;H_=max(H_,h);return p}),cv=mk(W_,Y+H_),c=cv.getContext('2d'),o={};cells.forEach(([n,x0,y0,x1,y1,f],i)=>{const[a,b]=at[i];c.save();c.beginPath();c.rect(a,b,(x1-x0)*k,(y1-y0)*k);c.clip();c.translate(a-x0*k,b-y0*k);c.scale(k,k);f(c);c.restore();o[n]={x:x0,y:y0,w:x1-x0,h:y1-y0,u0:a/cv.width,v0:b/cv.height,u1:(a+(x1-x0)*k)/cv.width,v1:(b+(y1-y0)*k)/cv.height}});const t=GL.tex(cv);cv.width=cv.height=0;for(const n in o)o[n].t=t;return[{t},o]}
 /* one head of the cloud, seen from outside: it stands out towards (dx,dy) and is lost in the rest of it on the other side */
 function xuHead(c,dx,dy,v){const r=44,C=[[0,0,r]];xuCl(c,C,[[-2.7,XUC.ink],[0,XUC.w],[5.4,XUC.gold],[7,XUC.w],[14.5,XUC.b2],[15.8,XUC.b1]],{at:0,y0:-r,y1:r,s:[[0,XUC.w],[.5,'#f6fafb'],[1,'#c5dded']]});xuCurl(c,0,0,23,[-.5,1.1,2.6][v]+(dx<0?PI:0),v%2?-1:1,4,XUC.ink,.94,[1.5,1.7,1.35][v]);c.globalCompositeOperation='destination-in';c.fillStyle=lin(c,-dx*r*.92,-dy*r*.92,-dx*r*.05,-dy*r*.05,[0,'rgba(0,0,0,0)'],[1,'#000']);c.fillRect(-60,-60,120,120);c.globalCompositeOperation='source-over'}
+/* Four 260 cells in the first quarter, three 520 cells in the others.
+   Leave two pixels on every side, four on the large ones. See XUF. */
+const xuCloudKeys=['s0','s1','s2','s3','l0','l1','l2'].map(n=>'nx14_cloud-'+n);
+function xuClouds(s){
+ GL.clouds(); // Compile during loading, even if the paint is late.
+ const sheet=s.g.xCloud={pics:[]},cells=[[0,0],[1,0],[0,1],[1,1],[2,0],[0,2],[2,2]];
+ let cv;
+ const upload=()=>{
+  sheet.t=pixTexture(cv,{lod:4});cv=null;
+  for(const p of sheet.pics)if(p)p.t=sheet.t
+ };
+ for(const [i,k] of xuCloudKeys.entries()){
+  if(!PIXD[k])continue;
+  const [col,row]=cells[i],z=i<4?1:2,u=260*col+2*z,v=260*row+2*z,w=256*z;
+  const [x,y,r,b]=PIXD[k][1];
+  const add=late=>{
+   const im=PIX[k].im;
+   const p=sheet.pics[i]={pic:1,x,y,w:r-x,h:b-y,u0:u/1040,v0:v/1040,u1:(u+w)/1040,v1:(v+w)/1040,t:sheet.t};
+   if(sheet.t)GL.cell(sheet.t,u,v,im);
+   else{
+    if(!cv)cv=mk(1040,1040);
+    cv.getContext('2d').drawImage(im,u,v);
+    if(late)upload()
+   }
+   if(late)pixFade(p,null,()=>{})
+  };
+  if(pixOk(k))add(false);else pixJob(s,[k],()=>add(true))
+ }
+ if(cv)upload()
+}
 function xuLandArt(){const s=A.s,g=s.g,k=min(1.5,A.k);GL.drop(g.haz.t);g.haz=spr(0,0,4,4,1,()=>{});
  g.isle=spr(-120,-120,120,110,min(1.2,k),c=>{xuLand(c,0,0,170,80,12,{fall:1,lw:2,tw:26});xuHall(c,-16,2,72,2);xuPearl(c,52,0,70,9)});g.sun=spr(-204,-204,204,204,min(1.1,k),xuSun);
  g.pave=(()=>{const S=min(1.4,k),cv=mk(XUPW*S,30*S),c=cv.getContext('2d');c.setTransform(cv.width/XUPW,0,0,S,0,10*S);xuPave(c,0,XUPW,17,{});return{t:GL.tex(cv,{wrap:1})}})();
@@ -221,11 +251,18 @@ function xuLandArt(){const s=A.s,g=s.g,k=min(1.5,A.k);GL.drop(g.haz.t);g.haz=spr
 /* what grows between the stones: narrow leaves, a few of them with a flower that is mostly gold */
 function xuGrass(c,i){seed(i*31+9);const n=i%3===2?5:8;for(let j=0;j<n;j++){const x=rr(-13,13),h=rr(10,24),l=rr(-9,9);stroke(c,[[x,2],[x+l*.35,-h*.55],[x+l,-h]],rr(2,3.6),any_(['#2f8468','#58ad8f','#7fcf9a','#1f5f6c']),1,{pr:k=>1.1-k})}
  if(i%2){const x=rr(-8,8),h=rr(26,38),l=rr(-8,8);stroke(c,[[x,2],[x+l*.4,-h*.6],[x+l,-h]],2,'#2f8468',1,{pr:k=>1.1-k*.6});const F=[['#cf3b24','#f6dd92'],['#fff6dc','#d8a236'],['#f6c9c4','#cf3b24']][i%3];for(let k=0;k<6;k++){const a=k/6*TAU;c.fillStyle=F[0];c.beginPath();c.ellipse(x+l+cos(a)*4.2,-h+sin(a)*3.4,3.6,2.4,a,0,7);c.fill();c.lineWidth=.8;c.strokeStyle=XUC.ink;c.stroke()}xuBead(c,x+l,-h,2.2,F[1])}}
-PLACE.xuan.bake=function*(L){const s=A.s;if(!s.xu){xuLandArt();xuRuleArt();yield 1;GL.drop(s.C);const cv=mk(1024,1024);seed(77);CUN.yun(cv.getContext('2d'),1024);s.C=GL.tex(cv,{wrap:1,mip:1});cv.width=cv.height=0;Object.assign(s.o,{ink:F3('#1f4a80'),pap:F3('#fffdf6'),gold:F3('#d8a236'),ts:[XUT,980]});yield 1}
+PLACE.xuan.bake=function*(L){const s=A.s;if(!s.xu){xuLandArt();xuRuleArt();yield 1;if(!s.C.pic){GL.drop(s.C);const cv=mk(1024,1024);seed(77);CUN.yun(cv.getContext('2d'),1024);s.C=GL.tex(cv,{wrap:1,mip:1});cv.width=cv.height=0;}Object.assign(s.o,{ink:F3('#1f4a80'),pap:F3('#fffdf6'),gold:F3('#d8a236'),ts:[XUT,980]});yield 1}
  L.xu=L.xu||{};L.xu.f=xuFloors(L);yield 1};
 /* painted with the land, so that it is grey while the land is grey */
-function xuGround(){const X=L.xu;if(!X||!X.f)return;const g=A.s.g,S=A.s.xu,hh=max(560,H/Z/2+90),x0=cam.x-900,x1=cam.x+900,y0=cam.y-hh,y1=cam.y+hh;
- const hd=O=>{for(const b of O){if(b[0]<x0)continue;if(b[0]>x1)break;if(b[1]<y0||b[1]>y1)continue;const q=b[2]/44,i=abs(b[0]*7+b[1]|0)%3;const g=b[4];GL.put(S['rduq'[g]+i],b[0],b[1],g===1||g===2?i&1?-q:q:-b[3]*q,1,q)}},lip=(x,y,f,k)=>{const l=S.lip,a=x+f*l.x,b=x+f*(l.x+l.w),A_=y+(a-x)*k+l.y,B_=y+(b-x)*k+l.y;GL.quad(l.t.t,a,A_,b,B_,b,B_+l.h,a,A_+l.h,l.u0,l.v0,l.u1,l.v1,GL.WHITE,0)};hd(X.b);
+function xuGround(){if(!L.xu?.f)return;if(A.s.g.xCloud?.t)GL.clouds(xuSurface);else xuSurface()}
+function xuSurface(){const X=L.xu,g=A.s.g,S=A.s.xu,hh=max(560,H/Z/2+90),x0=cam.x-900,x1=cam.x+900,y0=cam.y-hh,y1=cam.y+hh;
+ const hd=O=>{for(const b of O){
+  if(b[0]<x0)continue;if(b[0]>x1)break;if(b[1]<y0||b[1]>y1)continue;
+  const q=b[2]/44,i=abs(b[0]*7+b[1]|0)%3,side=b[4],kx=side===1||side===2?i&1?-q:q:-b[3]*q;
+  const j=q>=1?i+4:side===2&&i===0?3:i,p=g.xCloud?.pics[j],a=p?p.blend??1:0;
+  if(a<1)GL.put(S['rduq'[side]+i],b[0],b[1],kx,1-a,q);
+  if(a)GL.put(p,b[0],b[1],kx,a,q,GL.WHITE,((side+1)<<24)|(j>=4?255:0))
+ }},lip=(x,y,f,k)=>{const l=S.lip,a=x+f*l.x,b=x+f*(l.x+l.w),A_=y+(a-x)*k+l.y,B_=y+(b-x)*k+l.y;GL.quad(l.t.t,a,A_,b,B_,b,B_+l.h,a,A_+l.h,l.u0,l.v0,l.u1,l.v1,GL.WHITE,0)};hd(X.b);
  for(const p of X.f){if(p.x>x1)break;if(p.x1<x0||abs(p.y[0]-cam.y)>1100)continue;const n=p.y.length;for(let i=0;i<n;i+=4){const X0=p.x+i*COL,e=min(n,i+4),X1=p.x+e*COL;if(X1<x0||X0>x1)continue;const a=p.y[i],b=p.y[min(n-1,e)];if(a>y1+40||a<y0-40)continue;const u0=X0/XUPW,u1=X1/XUPW;GL.quad(g.pave.t.t,X0,a-10,X1,b-10,X1,b+20,X0,a+20,u0,0,u1,1,GL.WHITE,0)}if(p.dl)lip(p.x+2,p.y[0],-1,p.kl);if(p.dr)lip(p.x1-2,p.y[n-1],1,p.kr)}
  hd(X.e)}
 /* what one sees through a hole in the road: the same sky, only deeper, and somebody's garden a long way down */

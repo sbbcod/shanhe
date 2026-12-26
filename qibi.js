@@ -78,7 +78,7 @@ function qiLight(g,x,y){if(g.f)return;g.f=1e-3;g.x0=x;g.y0=y;SND.play('fire',.5,
 const qiSeal=g=>[g.x-6,g.y-88],qiRope=(g,x,y,u)=>{const[X,Y]=qiSeal(g);return[lp(x,X,u),lp(y,Y,u)+sin(PI*u)*min(26,abs(X-x)*.12)]};
 function qiCord(g,x,y,u0,w,c){const n=12;for(const[k,q]of[[w+1.5,HX('#17131a',.9)],[w,HX(c)]])GL.strip(n,i=>{const v=lp(u0,1,i/(n-1)),a=qiRope(g,x,y,v),b=qiRope(g,x,y,v+.01),dx=b[0]-a[0],dy=b[1]-a[1],m=Math.hypot(dx,dy)||1;return[a[0]-dy/m*k,a[1]+dx/m*k,a[0]+dy/m*k,a[1]-dx/m*k,.12,.08,.4]},q,0)}
 /* ================= at every step ================= */
-function qiStep(h){const q=QI;if(!q)return;run.ink=maxInk();run.rage=0;run.flask=max(run.flask,1);const[a,b]=QGAP;
+function qiStep(h){const q=QI;if(!q)return;run.ink=maxInk();run.rage=0;run.flask=max(run.flask,1);if(P.act&&P.act.n==='drink'&&P.act.dn)q.ok.drink=1;const[a,b]=QGAP;
  // he stays on the paper
  if(P.x<118&&P.vx<=0||P.x<104){P.x=P.F.x=max(P.x,104);P.vx=max(0,P.vx)}
  if(q.i===0){I.atk=I.hold=0;const X=q.road?lp(a,b,q.road)-26:a-28;if(P.x>X){P.x=P.F.x=X;P.vx=min(0,P.vx)}}
@@ -91,13 +91,13 @@ function qiStep(h){const q=QI;if(!q)return;run.ink=maxInk();run.rage=0;run.flask
   else if(g.f>=1&&g.o<1){if(!g.o){SND.play('crack',.9,.9,pan(g.x));SND.play('boom',.5,1.2,pan(g.x));SND.play('chime',.7,1.1);shove(.5,-.2,1);bloom(g.x+120,-70,1100,1.8);for(let i=0;i<30;i++)FX.add({s:i%3?'drop':'shard',x:g.x+rnd(-30,30),y:g.y-rnd(0,380),vx:rnd(-90,330),vy:-rnd(-60,240),g:900,l:rnd(.4,1),k0:rnd(.2,.7),k1:.08,vel:i%3?1:0,ink:i%3?1:0,r:rnd(0,6),vr:rnd(-9,9),c:C_INK,z:1});for(let i=0;i<6;i++)FX.dust(g.x+rnd(-30,30),g.y,i%2?1:-1,1,1.1)}g.o=min(1,g.o+h/.62);if(g.o>.12)g.b.off=1}}
  // the log goes slowly while he stands before it and thinks
  {const g=L.gm.find(g=>g.k==='pend');if(g&&abs(P.x-QLOG)<330)g.p-=h*(q.t>6?.55:.32);const l=q.log;if(l&&l.y<900){l.vy+=1500*h;l.y+=l.vy*h;l.x+=l.vx*h;l.r+=l.vx*h*.03;const f=(colY(l.x,l.y-20)??0)-19;if(l.y>f&&l.vy>0){if(l.vy>160){SND.play('wood',.8,.8,pan(l.x));FX.dust(l.x,f+18,1,3);FX.dust(l.x,f+18,-1,3);shove(0,1,0)}l.y=f;l.vy*=-.26;l.vx*=.7;if(abs(l.vy)<50)l.vy=0}}}
- if(q.i===6){if(run.hp<q.hp-1)q.thirst=6;q.thirst=run.hp>=maxHp()-1||I.drk>0?0:max(0,q.thirst-h);q.hp=run.hp}
+ if(q.i===6){if(P.act&&(P.act.n==='roll'||P.act.n==='AD'))q.rolled=1;if(run.hp<q.hp-1)q.thirst=6;q.thirst=run.hp>=maxHp()-1||I.drk>0?0:max(0,q.thirst-h);q.hp=run.hp}
  if(q.i>=7)qiSword(h);if(q.i>=8&&!q.duo&&P.x>4030){q.duo=[4290,4430].map((x,i)=>{const e=new Foe('spear',x,colY(x,-30)??0);e.st='spawn';e.t=-i*.25;e.dis=1;e.aw=true;e.hp=e.mx*=.72;e.d*=.6;e.cd=.9+i*.8;foes.push(e);puffAt(x,e.y-50);return e});q.g[3].who=q.duo;SND.play('growl',.5,.9)}
  q.full=foes.some(e=>alive(e)&&zn(e)>=ZG)?q.full+h:0;if(q.i===10){const e=qiMan(2);if(e&&(e.frost>0||e.frz>0||e.burn>0)||run.b.z8&&run.nzb>q.nz)q.saw+=h}
  // which lesson it is, and how long he has stood before it
  if(B.done()){qiNext();return}
  if(!B.near()||P.dead)return;q.t+=h;if(B.busy&&B.busy())q.t=min(q.t,3);if(B.solve&&q.t>B.solve){q.t=-4;q.helped[B.k]=1;B.fix()}}
-function qiNext(){const q=QI,k=QB[q.i].k;if(!q.helped[k])q.ok[k]=1;if(q.i<QB.length-1)q.i++;q.t=0;q.say=null;q.sayT=0;q.hp=run.hp;q.nz=run.nzb||0;if(/^(jump|roll)$/.test(k))SND.play('chime',.5,1.2);q.log&&(q.log.y>880)&&(q.log=null)}
+function qiNext(){const q=QI,k=QB[q.i].k;if(!q.helped[k]&&(k!=='roll'||q.rolled))q.ok[k]=1;if(q.i<QB.length-1)q.i++;q.t=0;q.say=null;q.sayT=0;q.hp=run.hp;q.nz=run.nzb||0;if(/^(jump|roll)$/.test(k))SND.play('chime',.5,1.2);q.log&&(q.log.y>880)&&(q.log=null)}
 /* one swordsman and one slow cut. at the glint he stands still until the guard is up, and then it falls right into it */
 function qiSword(h){const q=QI;let e=q.sw;if(!e){if(q.i!==7||P.x<3390)return;e=q.sw=new Foe('blade',3720,colY(3720,-30)??0);e.st='spawn';e.t=0;e.dis=1;e.aw=true;e.mx=e.hp=64;e.d=14;e.pm=20;foes.push(e);puffAt(e.x,e.y-50);SND.play('growl',.5,.9);q.g[2].who=[e];q.miss=0;e.B=Object.create(e.B);e.B.atk=[{n:'L1',tell:1.05,min:0,max:138,d:1}];/* until his sword has been turned aside nothing gets past it */e.B.guard=(s,o)=>{if(s.broken>0||q.parry)return null;if(o.el||o.exec)return null;s.F.kick({x:-90*o.dir*s.f*-1,cP:-120});return{block:1}};return}
  if(e.dead)return;e.dg=false;e.css=0;if(q.parry){if(e.broken<=0&&e.st==='idle')e.cd=max(e.cd,.9);return}if(e.broken>0){q.parry=1;q.fz=0;if(run.pr>q.pr0)q.ok.parry=1;return}
@@ -143,7 +143,7 @@ function qiHud(){const q=QI,b=QB[q.i],B=document.body.classList,on=new Set(QB.sl
 /* first: he has never played, and what he learns he takes along. back: where to when it is over */
 function qiGo(first,back){UI.loose();run=UI.blank('lang',0);Object.assign(run,{demo:1,sc:'yi',at:'qi',coin:0,goods:{},inf:{},hp:100,qi:{first:first?1:0,back:back||'home'}});run.hp=maxHp();run.ink=maxInk();run.flask=flasks_();UI.enter(0,{at:'qi'})}
 /* what he has done himself is not told him again on the road; what had to be done for him is */
-function qiOut(done){const o=run.qi||{},q=QI,S=save.seen,b={...run.b};S.qi=1;if(q&&done){if(q.ok.jump&&q.ok.hit&&q.ok.roll)S.t_go=1;if(q.ok.blast)S.t_zh=1;if(q.ok.parry)S.t_gd=1;if(run.nex>0)S.t_ex=1;if(run.hp<maxHp()&&run.flask<flasks_())S.t_q=1}keep();qiUi(0);if(o.first)UI.newRun(Object.keys(b).length?b:null);else if(o.back==='base')base();else UI.home()}
+function qiOut(done){const o=run.qi||{},q=QI,S=save.seen,b={...run.b};S.qi=1;if(q&&done){if(q.ok.jump&&q.ok.hit&&q.ok.roll)S.t_go=1;if(q.ok.blast)S.t_zh=1;if(q.ok.parry)S.t_gd=1;if(run.nex>0)S.t_ex=1;if(q.ok.drink)S.t_q=1}keep();qiUi(0);if(o.first)UI.newRun(Object.keys(b).length?b:null);else if(o.back==='base')base();else UI.home()}
 PLACE.yi={glyphs:'起笔划一横开路按住左键拖过去或右摇杆往拨推着它走跳上去砍它五下引爆画闪过喝口刀亮了格击处决贴斩朝看霜火雷写满五笔再封禁空格，「」入画',
  start(L){const r=run.qi||{},m=foes.filter(e=>e.k==='cao').sort((a,b)=>a.x-b.x);QI={first:r.first,i:0,t:0,road:0,v:1,pal:0,no:0,say:null,sayT:0,ok:{},helped:{},men:m,thirst:0,hp:run.hp,full:0,saw:0,nz:0,g:L.bk.filter(b=>b.qi).map((b,i)=>({x:(b.x0+b.x1)/2,y:sit(L,(b.x0+b.x1)/2,0),b,f:0,o:0,m:i<2?m[i]:null,who:i<2?null:[]}))};qiUi(1);qiHud()},
  step:qiStep,clear(){QI=null;qiUi(0)},draw:qiDraw};

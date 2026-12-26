@@ -70,24 +70,60 @@ const HOUSE={
   jar_(c,-20,8,40,28,'#8d8574',{m:.44});edge(c,[[-18,-18],[-4,-50]],6,'#b5a98e',1);edge(c,[[-15,-18],[-1,-50]],1.8);jar_(c,30,8,30,34,'#7a4a30',{lid:'#3a2016',ch:'药'})}],
  dum:[-60,-170,60,14,c=>{seed(161);leg_(c,0,-150,8,30,'#6a4628','#c99a62');for(const y of[-128,-96,-60])edge(c,line(-16,y,16,y,5,.6),2.4,INK,.7);for(const[x,y,a,l]of[[0,-116,-.25,54],[0,-92,.12,50],[0,-116,PI+.25,46]]){edge(c,[[x,y],[cos(a)*l,y+sin(a)*l]],10,'#b8864e',1);edge(c,[[x,y-5],[cos(a)*l,y-5+sin(a)*l]],2);edge(c,[[x,y+5],[cos(a)*l,y+5+sin(a)*l]],2.4)}edge(c,[[4,-36],[34,-22],[38,6]],10,'#b8864e',1);edge(c,[[4,-31],[29,-18],[33,6]],2.2);edge(c,[[4,-41],[38,-26],[43,6]],2.2);c.fillStyle='#b8261c';c.beginPath();c.arc(0,-136,7,0,7);c.fill();poly(c,[[-38,14],[38,14],[30,2],[-30,2]],'#8d8574',2.4)}]
 };
+/* where the house is lit: two lanterns, two windows, a candle. across, down, how wide, how bright */
+const HUTL=[[-115,-174,1.3,.5],[116,-174,1.3,.5],[-213.5,-119.5,1.9,.26],[219.5,-119.5,1.9,.26],[-52.5,-87,.72,.55]];
 const HSET={ting:['moon','tea','desk','mill','gui','niche','slab','post'],home:['hut','stone','rack','books','vats','cloth','mo','yard','dum','anvil','herb']};
-function* campPaint(s){for(const k of HSET[s.k]||[]){const[x0,y0,x1,y1,f]=HOUSE[k];s.g[k]=spr(x0,y0,x1,y1,min(1.6,A.k),f);yield 1}}
+/* Keep the stone frame and the doors together. A late download must not move the lights on an old drawing. */
+function* campPaint(s){let pair=false;for(const k of HSET[s.k]||(SCN[s.k].base?['post']:[])){
+ if(k==='niche')pair=pixOk('niche')&&pixOk('slab');
+ const src=k==='moon'?'nx10_crescent':k,[x0,y0,x1,y1,f]=HOUSE[k],pic=k==='niche'||k==='slab'?pair:pixOk(src);
+ s.g[k]=pic?spr(...PIXD[src][1],min(1.7,A.k),c=>{pix(c,src)}):spr(x0,y0,x1,y1,min(1.6,A.k),f);if(pic)s.g[k].pic=1;yield 1}
+ if(s.k==='home'&&pixOk('maple'))s.g.maple=spr(...PIXD.maple[1],min(1.6,A.k),c=>{pix(c,'maple')})}
 /* the country beyond, on silk: its own sky, its own mountains, its name down the side, and what is said of the road */
-function roadPic(r){const q=SCN[r.sc],Y=LAY[r.sc],met=lords(r.sc).filter(k=>save.seen['b_'+k]);return spr(-112,-292,112,8,min(1.6,A.k),c=>{seed(7);c.fillStyle='#263a4a';c.fillRect(-100,-280,200,274);c.strokeStyle=GOLD;c.lineWidth=2;c.strokeRect(-95,-275,190,264);c.fillStyle='#efe2c2';c.fillRect(-86,-262,172,238);
- c.save();c.beginPath();c.rect(-80,-256,122,226);c.clip();c.fillStyle=lin(c,0,-256,0,-40,...q.sky.map((v,i)=>[i/(q.sky.length-1),v]));c.fillRect(-80,-256,122,226);const o=q.night?'#fbf3df':r.sc==='chang'?'#cf4028':'#fff6dc';glow_(c,-34,-214,60,o,.6);c.fillStyle=o;c.beginPath();c.arc(-34,-214,r.sc==='chang'?17:12,0,7);c.fill();for(const[j,k,y]of[[0,.105,-128],[1,.12,-100],[2,.15,-74]]){c.save();c.translate(-19+j*30,y);c.scale(k,k);Y.far(c,j);c.restore()}c.restore();
- // what grows there, in front
- c.save();c.beginPath();c.rect(-80,-256,122,226);c.clip();c.fillStyle=lin(c,0,-60,0,-30,[0,q.rk[1]],[1,q.rk[0]]);c.beginPath();c.moveTo(-80,-46);for(let i=0;i<=16;i++)c.lineTo(-80+i*8,-48-10*fb(i*.3,3)-(i-8)**2*.08);c.lineTo(44,-30);c.lineTo(-80,-30);c.fill();for(const[i,x,k]of[[0,-52,.30],[1,18,.34]]){const f=Y.out[i%Y.out.length];c.save();c.translate(x,-46);c.scale(k,k);f(c,i);c.restore()}c.restore();c.strokeStyle=INK;c.lineWidth=2;c.strokeRect(-80,-256,122,226);
+// A landmark and its neighbour: which outdoor piece, foot, scale. No empty racks.
+const ROADVIEW={
+ chang:[[0,-40,.315],[4,18,.19]],du:[[0,-30,.30],[3,2,.17]],
+ feng:[[4,-3,.30],[3,-55,.19]],guan:[[0,0,.26],[7,-62,.14]],
+ huang:[[1,-53,.32],[2,-20,.246]],ming:[[1,-31,.27],[3,16,.214]],
+ qing:[[0,-42,.31],[3,17,.35]],tian:[[0,2,.36],[4,-43,.23]],
+ ze:[[0,8,.28],[2,-47,.2]],zhong:[[0,-37,.28],[2,15,.23]],
+ zhu:[[0,-45,.25],[4,10,.19]],zhang:[[0,-49,.23],[1,0,.19]],
+ yan:[[0,-52,.24],[1,-5,.24]],bing:[[0,-56,.22],[1,1,.24]],
+ plain:[[0,-52,.30],[1,18,.34]]
+};
+function roadKeys(sc){
+ if(!PIXON)return [];
+ const p=pixPlace(sc),view=ROADVIEW[sc]||ROADVIEW.plain;
+ return ['far0','far1','far2','mid','cun',...view.map(([i])=>'o'+i)].map(n=>p+'_'+n).filter(k=>PIXD[k])
+}
+function roadPic(r){
+ const q=SCN[r.sc],Y=LAY[r.sc],met=lords(r.sc).filter(k=>save.seen['b_'+k]),view=ROADVIEW[r.sc]||ROADVIEW.plain;
+ const used=[],pick=n=>{const X=pixAt(r.sc,n);if(X)used.push(X.k);return X};
+ const before=S;try{const pic=spr(-112,-292,112,8,min(1.6,A.k),c=>{seed(7);c.fillStyle='#263a4a';c.fillRect(-100,-280,200,274);c.strokeStyle=GOLD;c.lineWidth=2;c.strokeRect(-95,-275,190,264);c.fillStyle='#efe2c2';c.fillRect(-86,-262,172,238);
+ c.save();c.beginPath();c.rect(-80,-256,122,226);c.clip();c.fillStyle=lin(c,0,-256,0,-40,...q.sky.map((v,i)=>[i/(q.sky.length-1),v]));c.fillRect(-80,-256,122,226);const o=q.night?'#fbf3df':r.sc==='chang'?'#cf4028':'#fff6dc';glow_(c,-34,-214,60,o,.6);c.fillStyle=o;c.beginPath();c.arc(-34,-214,r.sc==='chang'?17:12,0,7);c.fill();
+ // A single strip more than fills the narrow window.
+ for(const[j,k,y]of[[0,.105,-128],[1,.12,-100],[2,.15,-74]]){
+  c.save();c.translate(-19+j*30,y);c.scale(k,k);const X=pick('far'+j);
+  if(X){if(!j&&r.sc==='guan')ymRoadSky(c);pix(c,X.k)}else Y.far(c,j);c.restore()
+ }
+ const mid=pick('mid');if(mid){c.save();c.translate(r.sc==='tian'||r.sc==='guan'?15:-19,-62);c.scale(.17,.17);c.globalAlpha=.85;pix(c,mid.k);c.restore()}
+ c.fillStyle=lin(c,0,-60,0,-30,[0,q.rk[1]],[1,q.rk[0]]);c.beginPath();c.moveTo(-80,-46);for(let i=0;i<=16;i++)c.lineTo(-80+i*8,-48-10*fb(i*.3,3)-(i-8)**2*.08);c.lineTo(44,-30);c.lineTo(-80,-30);c.fill();
+ const cun=pick('cun');if(cun){c.save();c.clip();pix(c,cun.k,[-81,-68,43,56]);c.restore()}
+ for(const[i,x,k]of view){const X=pick('o'+i);c.save();c.translate(x,-46);c.scale(k,k);X?pix(c,X.k):Y.out[i%Y.out.length](c,i);c.restore()}c.restore();c.strokeStyle=INK;c.lineWidth=2;c.strokeRect(-80,-256,122,226);
  const n=[...q.n];n.forEach((g,i)=>word_(c,g,64,-236+i*36,33,INK));c.fillStyle='#b8261c';c.fillRect(49,-78,30,30);word_(c,MODS[r.mod]?MODS[r.mod].c:'路',64,-62,25,'#f6e8c8');if(met.length){c.globalAlpha=.85;let y=-236+n.length*36+12;for(const k of met){for(const g of BNAME[k][0]){word_(c,g,64,y,16,'#7a2a1c');y+=18}y+=7}c.globalAlpha=1}
- for(const y of[-284,-8]){c.fillStyle=lin(c,0,y-6,0,y+6,[0,'#a8663a'],[1,'#4f2a18']);c.beginPath();c.roundRect(-112,y-6,224,12,5);c.fill();c.strokeStyle=INK;c.lineWidth=2.4;c.stroke()}})}
+ for(const y of[-284,-8]){c.fillStyle=lin(c,0,y-6,0,y+6,[0,'#a8663a'],[1,'#4f2a18']);c.beginPath();c.roundRect(-112,y-6,224,12,5);c.fill();c.strokeStyle=INK;c.lineWidth=2.4;c.stroke()}},{dry:1});
+ pic.used=used;return pic
+ }finally{S=before} // a late picture must not move the brush seed
+}
 /* ================= the inn ================= */
-const LIMT=[330,780],LIMK=[12,16];
+const LIMT=[420,870],LIMK=[12,16];
 /* what happens on the way in: the book is written up, the purse is counted, and two roads are thought of */
 function restIn(){noteMark();const b=run.lvl;save.soul+=run.soul;run.got=run.soul;run.soul=0;run.flask=max(run.flask,flasks_());run.rd=0;
- const S=SCS[b+1].slice(),un=S.filter(s=>lords(s).some(k=>!save.seen['b_'+k])),a=un.length?un[Math.random()*un.length|0]:S[Math.random()*S.length|0],r=S.filter(s=>s!==a),c=r[Math.random()*r.length|0],m=Object.keys(MODS).sort(()=>Math.random()-.5),w=[{sc:a,mod:m[0]},{sc:c,mod:m[1]}];if(Math.random()<.5)w.reverse();
+ const w=[{sc:plainOf(b+1),mod:''}];
  run.rs={way:w,pen:rollPen(run.ws.map(w=>w.w),1),t:run.t,k:run.nhb||0,d1:run.t<=LIMT[b]?1:0,d2:(run.nhb||0)>=LIMK[b]?1:0};run.nh=run.nhb=0;keep()}
 const flasks_=()=>max(1,3+pm('flask')+bl('w2')-DIFF[run.df].fl);
 /* what is still flying to him is his as well */
-const stash=()=>{run.best=best;layNow();const r=JSON.parse(JSON.stringify(run));for(const o of orbs)if(!o.got){if(o.c)r.coin+=o.c;else r.soul++}save.run={b:run.lvl,r};keep()};
+const stash=()=>{run.best=best;layNow();const r=JSON.parse(JSON.stringify(run));for(const o of orbs)if(!o.got){if(o.c){r.coin+=o.c;r.earn=(r.earn||0)+o.c}else r.soul++}save.run={b:run.lvl,r};keep()};
 function buildRest(b){const L=blankLevel('rest',b,'ting',3400),S=run.rs||(restIn(),run.rs),G=x=>sit(L,x,0);dig(L.co,0,L.len,SKY,und);
  // the pictures hang on a terrace, three steps up
  for(const[x,h]of[[2600,24],[2636,48],[2672,72]])fill(L.co,x,L.len,u=>und(2672)*.3-h,()=>200);fill(L.co,0,64,SKY,()=>0);fill(L.co,L.len-64,L.len,SKY,()=>0);
@@ -97,7 +133,7 @@ function buildRest(b){const L=blankLevel('rest',b,'ting',3400),S=run.rs||(restIn
  st_('mill',1230,{lab:()=>'磨笔',f(){UI.tab('mo')}});counter(L,st_,1860);
  folk(L,ren('yao')?'yao':'cha',510,G(510),-1);if(ren('shuo'))folk(L,'shuo',1050,G(1050),-1);if(ren('tie'))folk(L,'tie',1330,G(1330),-1);
  const mm=t=>`${t/60|0}分${String(t%60|0).padStart(2,'0')}秒`;for(const[k,x,z,yes,no]of[['d1',2390,'快','来得快，开着',`${mm(LIMT[b])}之内赶到才开。这回用了${mm(S.t)}`],['d2',2550,'稳','没挨打，开着',`一下不挨，连斩 ${LIMK[b]} 个才开。这回最多 ${S.k} 个`]]){const q=st_('niche',x,{d:k,z,no,w:46});if(S[k]===1)L.items.push(q.it={x,y:q.y,k:'chest',rare:1})}
- L.roads=S.way.map((r,i)=>({...r,x:2876+i*320,y:G(2876+i*320)}));for(const r of L.roads)st_('road',r.x,{r,w:92,lab:()=>'入画',f(){if(st!=='play')return;UI.fade(()=>UI.onward('map',{sc:r.sc,mod:r.mod}))}});
+ {const x0=S.way.length>1?2876:3036;L.roads=S.way.map((r,i)=>({...r,x:x0+i*320,y:G(x0+i*320)}))}for(const r of L.roads)st_('road',r.x,{r,w:92,lab:()=>'入画',f(){if(st!=='play')return;UI.fade(()=>UI.onward('map',{sc:r.sc,mod:r.mod}))}});
  for(const x of[420,770,1100,2310])L.dec.push({x,y:G(x)+4,i:x%5===0?0:3,s:.8+Math.random()*.4,f:Math.random()<.5?-1:1});L.blooms.push({x:L.len/2,y:0,r:9000,t:9,l:1});L.bare=[[430,770,0],[840,1050,0],[1130,1360,0],[1450,2260,0],[2310,2630,0],[2760,3340,-72]];return L}
 /* ================= the house. it gets its colour back a patch at a time: one for each of the great ones he has beaten ================= */
 const BEATS=()=>BOSSES.flatMap((a,b)=>[...ALT[b],...a]),beaten=()=>BEATS().filter(k=>(save.bk||{})[k]>0);
@@ -110,19 +146,50 @@ function buildHome(){const L=blankLevel('home',0,'home',3630),G=x=>sit(L,x,0);di
  const B=beaten(),all=BEATS();if(B.length>=all.length)L.blooms.push({x:L.len/2,y:0,r:9000,t:9,l:1});else for(const k of B){const i=all.indexOf(k),x=150+(i+.5)*(L.len-300)/all.length;L.blooms.push({x:x+40*h1(i,3),y:-60-90*h1(i,4),r:250+70*h1(i,5),t:9,l:1})}
  for(const x of[180,700,1046,1640,2300,2700,2920,3220])L.dec.push({x,y:G(x)+4,i:(x/10|0)%6,s:.7+.4*h1(x,2),f:x%20?1:-1});L.bare=[[240,700,0],[730,1030,0],[1060,1640,0],[1560,2300,0],[2260,2750,0],[2710,3210,0],[3230,3550,0]];return L}
 /* ================= walking about in either ================= */
-function campNear(){if(near&&near.k==='exit'&&run.base&&save.run&&hintT<.2&&st==='play')tip('上回那一程还停在半路，出了这扇门就没了。要接着走，回首页点「续笔」',.7);if(near||!L.st||P.dead)return;let b=null,m=1e9;for(const q of L.st){if(!q.lab||abs(P.y-q.y)>60)continue;const d=abs(P.x-q.x);if(d<q.w&&d<m){m=d;b=q}}if(b){const l=b.lab();if(b.say&&hintT<.2&&st==='play'){const s=b.say();if(s)tip(s,.7)}if(l)near={k:'st',s:b,v:val(b.v),x:b.x,y:b.y-({tea:128,ji:96,dang:96,biao:96,rack:70,books:120,vats:110,road:180,niche:60,stone:40,mo:20,yard:90,desk:10,mill:40}[b.k]||0),lab:l}}
- for(const q of L.st)if(q.k==='niche'&&!q.it&&abs(P.x-q.x)<q.w&&hintT<.2&&!run.rs[q.d])tip(q.no,.7);else if(q.k==='road'&&abs(P.x-q.x)<q.w&&hintT<.2&&st==='play'){const m=MODS[q.r.mod];tip(`${SCN[q.r.sc].n}　${m.n}：${m.d}`,.7)}}
+function campNear(){if(near&&near.k==='exit'&&run.base&&hintT<.2&&UI.saved()&&st==='play')tip('上回那一程还停在半路，出了这扇门就没了。要接着走，回首页点「续笔」',.7);if(near||!L.st||P.dead)return;let b=null,m=1e9;for(const q of L.st){if(!q.lab||abs(P.y-q.y)>60)continue;const d=abs(P.x-q.x);if(d<q.w&&d<m){m=d;b=q}}if(b){const l=b.lab();if(b.say&&hintT<.2&&st==='play'){const s=b.say();if(s)tip(s,.7)}if(l)near={k:'st',s:b,v:val(b.v),x:b.x,y:b.y-({tea:128,ji:96,dang:96,biao:96,rack:70,books:120,vats:110,road:180,niche:60,stone:40,mo:20,yard:90,desk:10,mill:40}[b.k]||0),lab:l}}
+ for(const q of L.st)if(q.k==='niche'&&!q.it&&abs(P.x-q.x)<q.w&&hintT<.2&&!run.rs[q.d])tip(q.no,.7);else if(q.k==='road'&&abs(P.x-q.x)<q.w&&hintT<.2&&st==='play')roadTip(q.r)}
+/* what is said in front of a picture */
+const roadTip=r=>{const m=MODS[r.mod],q=SCN[r.sc];tip(m?`${q.n}　${m.n}：${m.d}`:`${q.n}　${q.sub}`,.7)};
+/* the two of them at the end of a plain road. there is no dead spot between them: he always stands before one or the other */
+const forkAt=()=>L.roads.reduce((a,r)=>abs(r.x-P.x)<abs(a.x-P.x)?r:a),forkOn=()=>L.exit.to==='fork'&&!!L.roads;
+/* The top roller sits eight steps inside the silk. Narrow forks take both pictures down to the same scale. */
+function campRoad(r,a,k=1){const s=A.s.g.post;GL.put(s,r.x,r.y+4,k);if(!r.pic)return;
+ GL.putr(FXS.glow,r.x,r.y-150*k,0,3.6*k,4.2*k,a+.06*sin(T*2),HX('#ffd9a0'));
+ GL.putr(pixPivot(r.pic,()=>({y:s.pic?-9:4})),r.x,r.y+4-(s.pic?297:300)*k,sin(T*1.1+r.x)*.006,k)}
+function forkDraw(){const R=L.roads,k=A.s.g.post.pic&&R.length>1?min(1,abs(R[1].x-R[0].x)/302):1;for(const r of R)campRoad(r,near&&near.r===r?.62:.30,k)}
 function campStep(h){folkStep(h);if(L.st&&run.rs)for(const q of L.st)if(q.it&&q.it.got&&run.rs[q.d]===1){run.rs[q.d]=2;stash()}
- if(L.sc==='ting'&&Math.random()<h*7){const q=L.st&&L.st[0];if(q&&abs(P.x-q.x)<900)FX.add({s:'puff'+(rnd(0,3)|0),x:q.x-58,y:q.y-120,vx:rnd(-6,14),vy:-rnd(26,54),k0:.10,k1:.42,l:rnd(1,1.8),a:.20,c:HX('#f3ead6'),z:0})}}
-/* behind everybody */
-function campDraw(vis){const S=A.s.g;for(const q of L.st||[]){if(!vis(q.x,420))continue;const s=S[q.k==='road'?'post':q.k];if(!s)continue;if(q.k==='dum'){const g=L.gm.find(g=>g.k==='dum');GL.putr(s,q.x,q.y+4,(g?g.s:0)*.35);continue}GL.put(s,q.x,q.y+4);
- if(q.k==='tea')for(const d of[-158,158])GL.putr(FXS.glow,q.x+d,q.y-128,0,1.5+.1*sin(T*3+d),1.5,.6,HX('#ffb060'),0x90000000);
- else if(q.k==='desk')GL.putr(FXS.glow,q.x+102,q.y-90,0,1.1+.1*sin(T*7),1.1,.55,HX('#ffb060'),0x90000000);
- else if(q.k==='niche'){const o=run.rs[q.d];if(o){GL.putr(FXS.glow,q.x,q.y-60,0,1.7+.1*sin(T*3),2,.7,HX('#ffcf7a'))}else GL.put(S.slab,q.x,q.y+4);GL.putr(text(q.z,34,o?1:0),q.x,q.y-164)}
- else if(q.k==='road'&&q.r.pic){const w=sin(T*1.1+q.x)*.006;GL.putr(FXS.glow,q.x,q.y-150,0,3.6,4.2,.34+.06*sin(T*2),HX('#ffd9a0'));GL.putr({...q.r.pic,y:4},q.x,q.y-296,w)}
- else if(q.k==='stone')GL.putr(FXS.glow,q.x-10,q.y-94,0,1.5,.6,.35+.15*sin(T*2),HX('#5ec7b3'),0x90000000);
- else if(q.k==='mo'){for(let i=0;i<=(save.df||0);i++)GL.putr(FXS.drop,q.x-(save.df||0)*9+i*18,q.y-160+sin(T*2+i)*3,PI/2,.42,.42,1,C_INK);GL.putr(text(DIFF[save.df||0].n,26,0),q.x,q.y-184)}
- else if(q.k==='vats'){const C=S.cloth,K=Object.keys(DYE).filter(k=>!k||owned(k)),n=K.length;K.forEach((k,i)=>{const x=q.x-200+400*(i+.5)/n;GL.putr({...C,y:0},x,q.y-206+abs(x-q.x)*-.01,sin(T*1.3+i*.9)*.05,.92,.92+.02*sin(T+i),1,HX(DYE[k][1]))});if(ren('ran')){const c=DYE[dyed()][1];for(const d of[-120,6,128])GL.putr(FXS.disc,q.x+d,q.y-57,0,.62,.10,.95,HX(d===6?c:d<0?'#2a68ab':'#dea62c'))}else for(const d of[-120,6,128])GL.putr(FXS.disc,q.x+d,q.y-57,0,.62,.10,.9,HX('#2a2428'))}}
- }
-/* what is held up by the rack: every weapon that is his to start with. what opens hangs shut, and the slim ones hang between the broad */
-function rackDraw(vis,lay){const q=L.st&&L.st.find(q=>q.k==='rack');if(!q||!vis(q.x,260))return;const O_=[...WK],a=O_.indexOf('juan'),b=O_.indexOf('mo');if(a>=0&&b>=0){O_[a]='mo';O_[b]='juan'}O_.forEach((w,i)=>{if(save.own[w]||w==='lang')lay(.62,z=>armItem(w,q.x-168+i*336/(O_.length-1),q.y-92,z,save.s0===w?T*1.6:.5,save.s0===w?.92:.76,{fo:.1}))})}
+ if(L.sc==='ting'&&Math.random()<h*7){const q=L.st&&L.st[0],pic=A?.s?.g?.tea?.pic;if(q&&abs(P.x-q.x)<900)FX.add({s:'puff'+(rnd(0,3)|0),x:q.x-(pic?53:58),y:q.y-(pic?104:120),vx:rnd(-6,14),vy:-rnd(26,54),k0:.10,k1:.42,l:rnd(1,1.8),a:.20,c:HX('#f3ead6'),z:0})}}
+/* A long sill sits over more than one rise in the road. Only the drawing moves. */
+const CAMP_FOOT={books:9,stone:9,rack:8,hut:8,vats:10,gui:8,niche:7};
+const RACK_W=WK.map(w=>w==='juan'?'mo':w==='mo'?'juan':w);
+function campVats(q,s,y){const cloth=A.s.g.cloth,C=cloth.pic||s.pic?cloth:{...cloth,y:0},K=Object.keys(DYE).filter(k=>!k||owned(k)),n=K.length;
+ K.forEach((k,i)=>{const x=q.x-200+400*(i+.5)/n,h=s.pic?y-213:q.y-206-abs(x-q.x)*.01;
+  GL.putr(C,x,h,sin(T*1.3+i*.9)*(s.pic?.025:.05),.92,.92+.02*sin(T+i),1,HX(DYE[k][1]))});
+ const on=ren('ran');for(const d of[-120,6,128])GL.putr(FXS.disc,q.x+d,s.pic?y-57:q.y-57,0,s.pic?.4:.62,s.pic?.065:.1,on?.95:.9,HX(!on?'#2a2428':d===6?DYE[dyed()][1]:d<0?'#2a68ab':'#dea62c'))}
+/* Keep the rack in front of the maple, and the maple behind the house. */
+function campDraw(vis){const S=A.s.g,Q=L.st||[],hut=S.hut&&Q.find(q=>q.k==='hut');
+ if(hut&&vis(hut.x,500)){const u=hut.x,v=hut.y+(S.hut.pic?CAMP_FOOT.hut:4);
+  if(S.maple)GL.putr(S.maple,u-299,v,.004*sin(T*.7),1,1,S.maple.blend??1);GL.put(S.hut,u,v);
+  if(S.hut.pic)for(const[x,y,r,a]of HUTL)GL.putr(FXS.glow,u+x,v+y,0,r+.03*r*sin(T*(a>.4?9:2.3)+x),r,a,HX('#ffb060'),0x90000000)}
+ for(const q of Q){if(q===hut||!vis(q.x,420))continue;if(q.k==='road'){campRoad(q.r,.34);continue}
+  const s=S[q.k];if(!s)continue;const p=s.pic,x=q.x,y=q.y+(p&&CAMP_FOOT[q.k]||4);
+  if(q.k==='dum'){const g=L.gm.find(g=>g.k==='dum');GL.putr(s,x,y,(g?g.s:0)*.35);continue}
+  if(q.k==='anvil'&&p){GL.put(s,x-5,y,.81);continue}
+  if(q.k==='niche'){const o=run.rs[q.d],k=p?.91:1;GL.put(s,x,y,k,1,1);
+   if(o)GL.putr(FXS.glow,x,p?y-54:q.y-60,0,1.7+.1*sin(T*3),2,.7,HX('#ffcf7a'));else GL.put(S.slab,x,y,k,1,1);
+   GL.putr(text(q.z,p?30:34,o?1:0),x,(p?y:q.y)-164);continue}
+  GL.put(s,x,y);
+  if(q.k==='gui'&&p){GL.putr(FXS.glow,x+370,y-153,0,1.1+.06*sin(T*3),1.1,.48,HX('#ffb060'),0x90000000);guiBox(x,q.y)}
+  else if(q.k==='tea')for(const d of[-158,158])GL.putr(FXS.glow,x+d,(p?y:q.y)-128,0,1.5+.1*sin(T*3+d),1.5,.6,HX('#ffb060'),0x90000000);
+  else if(q.k==='desk')GL.putr(FXS.glow,x+102,(p?y:q.y)-90,0,1.1+.1*sin(T*7),1.1,.55,HX('#ffb060'),0x90000000);
+  else if(q.k==='stone')GL.putr(FXS.glow,x-10,(p?y:q.y)-94,0,1.5,.6,.35+.15*sin(T*2),HX('#5ec7b3'),0x90000000);
+  else if(q.k==='mo'){const d=save.df||0,v=p?y-130:q.y-160;for(let i=0;i<=d;i++)GL.putr(FXS.drop,x-d*9+i*18,v+sin(T*2+i)*3,PI/2,.42,.42,1,C_INK);GL.putr(text(DIFF[d].n,26,0),x,v-(p?26:24))}
+  else if(q.k==='vats')campVats(q,s,y);
+  else if(q.k==='rack'&&p)RACK_W.forEach((w,i)=>{if(!save.own[w]&&w!=='lang')return;const u=x-168+i*28;
+   GL.rect(u-1,y-146,2,54,HX('#431e15'));GL.rect(u-.35,y-146,.7,54,HX('#bb8548'));
+   if(w==='quan'||w==='juan')GL.rect(u-10,y-93,20,2,HX('#784823'))})}}
+/* Thirteen notches. A hanging brush turns just enough to catch the light. */
+function rackDraw(vis,lay){const q=L.st&&L.st.find(q=>q.k==='rack');if(!q||!vis(q.x,260))return;const p=A.s.g.rack.pic;
+ RACK_W.forEach((w,i)=>{if(!save.own[w]&&w!=='lang')return;
+  const on=save.s0===w,x=q.x-168+i*336/(RACK_W.length-1),y=q.y-92+(p?CAMP_FOOT.rack:0),a=p?on?.17*sin(T*1.6):0:on?T*1.6:.5;
+  const k=p&&w==='bian'?(on?.64:.58):(on?.92:.76);lay(.62,z=>armItem(w,x,y,z,a,k,{fo:.1}))})}

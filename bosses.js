@@ -1,12 +1,12 @@
 'use strict';
 /* ---- the ones out of the old book of mountains and seas ---- */
 Object.assign(FT,{
- hu:{hp:5000,d:21,s:14,r:56,cy:84,big:1,boss:1,wt:9,pm:600,ex:3},
- fox:{hp:4900,d:19,s:14,r:46,cy:70,big:1,boss:1,wt:9,pm:540,ex:3},
- xing:{hp:10000,d:25,s:20,r:52,cy:100,hum:1,wp:'ganqi',big:1,boss:1,wt:9,pm:820,ex:3},
- general:{hp:10400,d:25,s:20,r:52,cy:104,hum:1,wp:'glaive',big:1,boss:1,wt:9,pm:860,ex:3},
- liu:{hp:13800,d:24,s:46,r:40,cy:0,fly:1,big:1,boss:1,wt:99,pm:1300,ex:3},
- dragon:{hp:11600,d:24,s:46,r:58,cy:0,fly:1,big:1,boss:1,wt:99,pm:1250,ex:3}});
+ hu:{hp:10000,d:21,s:14,r:56,cy:84,big:1,boss:1,wt:9,pm:600,ex:3},
+ fox:{hp:10400,d:19,s:14,r:46,cy:70,big:1,boss:1,wt:9,pm:540,ex:3},
+ xing:{hp:23000,d:25,s:20,r:52,cy:100,hum:1,wp:'ganqi',big:1,boss:1,wt:9,pm:820,ex:3},
+ general:{hp:23000,d:25,s:20,r:52,cy:104,hum:1,wp:'glaive',big:1,boss:1,wt:9,pm:860,ex:3},
+ liu:{hp:37000,d:24,s:46,r:40,cy:0,fly:1,big:1,boss:1,wt:99,pm:1300,ex:3},
+ dragon:{hp:20500,d:24,s:46,r:58,cy:0,fly:1,big:1,boss:1,wt:99,pm:1250,ex:3}});
 const BOSSES=[['hu','fox','jiang'],['general','xing','taow'],['dragon','liu','kun']],BNAME={kun:['鲲鹏','北冥有鱼，化而为鸟'],hu:['穷奇','状如虎，有翼，食人'],fox:['九尾狐','其音如婴儿，能食人'],xing:['刑天','以乳为目，以脐为口，操干戚以舞'],general:['蚩尤','铜头铁额，四目六手'],liu:['相柳','九首人面，蛇身而青'],dragon:['烛龙','其瞑乃晦，其视乃明'],jiang:['帝江','六足四翼，浑敦无面目，识歌舞'],taow:['梼杌','人面虎足，猪口牙，尾长一丈八尺']};
 let night=0,nightT=0,fogK=0,fogT=0;
 const SCX={general:2,xing:2,hu:2.05,fox:1.75,bi:1.55,kui:1.22,tao:1.72},SCx=k=>SCX[k]||1;
@@ -127,7 +127,7 @@ function nineAct(e,h,a,dx,ad,tm){const q_=e.sq;
 const NSIT=[-13,.9],vanish=e=>{puffAt(e.x,e.y-e.cy);e.dead=1;SND.play('slow',.5,1.8,pan(e.x))};
 BEAST.fox=(e,h)=>{e.drop=1;nineTails(e,h);const dx=P.x-e.x,ad=abs(dx),a=e.act,q=e.sq,Df=df(),tm=1-.045*(run.df||0),en=!!e.enr;q.v+=(-(q.y-1)*280-q.v*17)*h;q.y=cl(q.y+q.v*h,.62,1.28);q.vx+=(-q.x*300-q.vx*18)*h;q.x=cl(q.x+q.vx*h,-20,20);const pre=a&&!a.go;
  const n9=a&&a.k==='nine',dz=a&&a.k==='daze',sit=n9&&(!a.go&&a.hop!==2&&a.t>.1||a.go&&!a.ds);e.rot=lp(e.rot||0,sit?NSIT[0]:0,min(1,h*9));e.fn=lp(e.fn||0,sit||n9&&!a.go?1:0,min(1,h*7));e.tu=lp(e.tu||0,dz?-.75:n9?(a.ds?.6:1.1):a?(/spike|fire|charm/.test(a.k)?1:.5):e.broken>0?-.8:.15,min(1,h*7));e.hd=lp(e.hd||0,e.broken>0||dz?-.6:n9?(a.ds===1?-.5:a.ds===2?.2:.9):a?(a.k==='fire'||a.k==='spike'?.8:pre?-.4:.2):.1,min(1,h*10));e.maw=lp(e.maw||0,dz?.55+.2*sin(T*11):n9?(a.ds?.9:a.t<.4&&!a.go?1.1:.15):a?.9:e.broken>0?.5:0,min(1,h*10));e.low=lp(e.low||0,e.broken>0||dz?1.75:sit?NSIT[1]:pre&&a.k==='dash'||n9&&a.ds===1?1.2:0,min(1,h*9));e.gp=((e.gp||0)+abs(e.vx)*h/(abs(e.vx)>130?270:150)*(e.vx*e.f<0?-1:1)+1)%1;
- if(e.st==='spawn')e.st='idle';if(e.dis>0&&!e.dead&&!e.vn)e.dis=max(0,e.dis-h*4);
+ if(e.st==='spawn')e.st='idle';if(a?.k!=='charm')e.vn=0;if(e.dis>0&&!e.dead&&!e.vn)e.dis=max(0,e.dis-h*4);
  if(e.broken>0||e.st==='broken'){e.st='broken';e.vx=0;walk(e,h,46,{g:1700});if(Math.random()<h*8)FX.add({s:'star',x:e.x+e.f*60+rnd(-34,34),y:e.y-rnd(100,140),k0:.12,k1:.28,l:.4,c:C_GOLD,z:1});if(e.broken<=0){e.st='idle';e.cd=.3;e.act=null}return}
  if(e.st==='stun'){e.vx=0;walk(e,h,46,{fr:6});if(e.t>e.dur){e.st='idle';e.cd=.2}return}if(/hurt|air|down/.test(e.st))e.st='idle';
  const box=(x,y,r,d,o)=>{if(!a.hit&&Math.hypot(P.x-x,P.y-50-y)<r+18){if(hurtHero(d,sgn(P.x-e.x)||e.f,e,o)){a.hit=1;e.hs=.08}else if(P.inv>0)a.hit=1}return e.act!==a},glint=()=>{if(!a.gl&&a.t>a.tell-.20){a.gl=1;const p=wolfAt(e,48,66,0);FX.add({s:'star',x:p[0],y:p[1],k0:.3,k1:1.1,l:.2,vr:6,c:HX('#ffe9c0'),z:2});FX.add({s:'glow',x:p[0],y:p[1],k0:1,k1:a.red?3.6:2.2,l:.22,a:.9,c:HX(a.red?'#ff2a1a':'#ff9a5a'),ad:0xff000000,z:2});SND.play('th',.35,1.7,pan(e.x));if(a.red)SND.play('gong',.4,1.9,pan(e.x))}};
@@ -160,7 +160,7 @@ const moreArms=F=>{const M=GL.M,J=F.J,C=F.C,S=F.sc,f=F.f,U=UVS,t=F.t,wd=F.gl||0;
 DRESS.general.more=moreArms;DRESS.xing.more=faceLit;
 /* what the two giants do beyond a soldier's book: called each step while they live */
 function giant(e,h){const F=e.F,dx=P.x-e.x;F.swg=lp(F.swg||0,e.act&&(e.act.go||e.act.u>.1)?1:0,min(1,h*8));
- if(e.k==='xing'){F.rage_=e.enr?.7+.3*sin(T*7):0;faceLive(e,h);if(e.enr&&!e.bare){e.bare=1;F.nodun=1;e.home=HOME.xing2;debris.push(e.shd={...newDebris('shd',F.J.haL[0],F.J.haL[1],-e.f,2,20),l:6});SND.play('clash',1,.6,pan(e.x),.5);say('弃盾',1.2);for(let i=0;i<3;i++)later(.2+i*.25,()=>{if(!e.dead)shots.push({k:'quake',x:e.x+e.f*60,y:e.y,vx:e.f*(360+i*90),vy:0,r:28,t:0,l:1,d:e.d*.6,src:e})})}if(e.bare)gqStep(e);if(e.axe){F.noaxe=1}else F.noaxe=0}
+ if(e.k==='xing'){F.rage_=e.enr?.7+.3*sin(T*7):0;faceLive(e,h);if(e.enr&&!e.bare){e.bare=1;F.nodun=1;e.home=HOME.xing2;debris.push(e.shd={...newDebris('shd',F.J.haL[0],F.J.haL[1],-e.f,2,20),l:6});SND.play('clash',1,.6,pan(e.x),.5);say('弃盾',1.2);for(let i=0;i<3;i++)later(.2+i*.25,()=>{if(!e.dead)shots.push({k:'quake',x:e.x+e.f*60,y:e.y,vx:e.f*(360+i*90),vy:0,r:28,t:0,l:1,d:e.d*.6,src:e})})}if(e.bare)gqStep(e);if(e.axe&&turning(e))e.axe=0;if(e.axe){F.noaxe=1}else F.noaxe=0}
  else{F.rage_=e.enr?.7+.3*sin(T*7):0;faceLive(e,h);sixStep(e,h);const q=e.hp/e.mx;if((q<.72&&!e.f1||q<.36&&!e.f2)&&!e.act&&e.broken<=0&&e.gr){if(!e.f1)e.f1=1;else e.f2=1;fogT=9;say('大雾',1.4);SND.play('roar',.8,.7,0,.6);SND.play('slow',.8,.7);for(const d of[-1,1])if(foes.filter(o=>o.sum&&!o.dead).length<2){const X=cl(P.x+d*300,lock?lock[0]+50:-1e9,lock?lock[1]-50:1e9),w=new Foe(q<.4?'blade':'spear',X,colY(X)??e.y);w.st='spawn';w.dis=1;w.aw=1;w.sum=1;w.cd=1.4;foes.push(w);L.total++;run.total++}}
   if(fogT>0&&!e.act&&e.broken<=0&&e.gr&&e.cd<.15&&!e.hop&&(e.fb=(e.fb||0)-h)<0){e.fb=2.2;const X=P.x+(Math.random()<.5?-1:1)*rnd(190,250),g=colY(X);if(g!==null&&(!lock||X>lock[0]+60&&X<lock[1]-60)){puffAt(e.x,e.y-100);e.x=X;e.y=g;turnFoe(e,sgn(P.x-X)||1);for(const c of F.cl)c.reset();puffAt(X,g-100);e.cd=.12;SND.play('growl',.8,.5,pan(X),.3)}}}}
 /* ---- 四目六手: the hands that only ever carried things. sword high, axe low, and the hammer, which waits.
@@ -366,7 +366,7 @@ BUILD.liu=e=>{if(!e.hs_)return;const M=GL.M,U=UVS,b=e.b0,ds=e.dis||0;
 /* ---- 烛龙: its eyelids are day and night ---- */
 const DR0=BEAST.dragon;BEAST.dragon=(e,h)=>{if(e.jr)e.jr=abs(e.jr)<.004?0:e.jr*Math.exp(-10*h);const m=lock?(lock[0]+lock[1])/2:e.x,gy=x=>colY(x)??P.y,half=!!e.enr;
  // it comes in on a long curl, winds itself up over the field and looks at him
- if(cine){const t=cine.t,cx=m+110,cy=gy(m)-350,q=1-Math.pow(1-cl(t/1.75),2.1),th=-.35+q*TAU*1.32+max(0,t-1.75)*.22,r=lp(1000,150,min(1,q*1.12)),nx=cx+cos(th)*r*1.2,ny=cy+sin(th)*r*.68;if(!e.tr||e.cq_!==cine){e.cq_=cine;e.tr=[];for(let i=0;i<DN*DS+8;i++)e.tr.push([nx+i*8,ny-i*5])}const dx=nx-e.x,dy=ny-e.y;e.x=nx;e.y=ny;if(t>.04&&Math.hypot(dx,dy)>.2){const a=lp(0,1,cl((t-1.45)/.5)),b=Math.atan2(dy,dx),g=Math.atan2(P.y-40-ny,P.x-nx),w=b+((((g-b+PI*3)%TAU)+TAU)%TAU-PI)*a;e.a=w}e.v=260;{const o=e.tr[0],d=Math.hypot(nx-o[0],ny-o[1]),n=min(400,d/8|0);for(let i=1;i<=n;i++)e.tr.unshift([o[0]+(nx-o[0])*i*8/d,o[1]+(ny-o[1])*i*8/d]);if(e.tr.length>DN*DS+8)e.tr.length=DN*DS+8}e.st='idle';e.t=.2;e.eye=1;if((e.fpt=(e.fpt||0)-h)<0){e.fpt=.5;SND.play('flap',.6,.8,pan(e.x))}return}
+ if(cine){const t=cine.t,cx=m+110,cy=gy(m)-350,q=1-Math.pow(1-cl(t/1.75),2.1),th=-.35+q*TAU*1.32+max(0,t-1.75)*.22,r=lp(1000,150,min(1,q*1.12)),nx=cx+cos(th)*r*1.2,ny=cy+sin(th)*r*.68;if(!e.tr||e.cq_!==cine){e.cq_=cine;e.a=2.6;e.tr=[];for(let i=0;i<DN*DS+8;i++)e.tr.push([nx+i*8,ny-i*5])}const dx=nx-e.x,dy=ny-e.y;e.x=nx;e.y=ny;if(t>.04&&Math.hypot(dx,dy)>.2){const a=lp(0,1,cl((t-1.45)/.5)),b=Math.atan2(dy,dx),g=Math.atan2(P.y-40-ny,P.x-nx),w=b+((((g-b+PI*3)%TAU)+TAU)%TAU-PI)*a;e.a=w}e.v=260;{const o=e.tr[0],d=Math.hypot(nx-o[0],ny-o[1]),n=min(400,d/8|0);for(let i=1;i<=n;i++)e.tr.unshift([o[0]+(nx-o[0])*i*8/d,o[1]+(ny-o[1])*i*8/d]);if(e.tr.length>DN*DS+8)e.tr.length=DN*DS+8}e.st='idle';e.t=.2;e.eye=1;if((e.fpt=(e.fpt||0)-h)<0){e.fpt=.5;SND.play('flap',.6,.8,pan(e.x))}return}
  if(e.st==='idle'&&e.t>.5&&e.broken<=0&&!P.dead){const q=e.hp/e.mx;if(q<.80&&(e.nx===undefined||T>e.nx)&&nightT<=0){e.nx=T+rnd(19,25);e.st='shut';e.t=0;return}if((e.gz??3.4)<0){e.gz=rnd(11,16)*df().cd;e.st='gaze';e.t=0;e.sd=P.x>m?-1:1;return}e.gz=(e.gz??3.4)-h}else if(e.gz>0)e.gz-=h*.6;
  const hover=(x,y,k)=>{e.v=lp(e.v,60,min(1,h*4));const d=Math.hypot(x-e.x,y-e.y);if(d>40){const a=Math.atan2(y-e.y,x-e.x);e.a+=cl(((a-e.a+PI*3)%TAU)-PI,-6*h,6*h);const v=min(k,d*3);e.x+=cos(e.a)*v*h;e.y+=sin(e.a)*v*h}return d},trail=()=>{const q=e.tr[0],d=Math.hypot(e.x-q[0],e.y-q[1]),n=min(400,d/8|0);for(let i=1;i<=n;i++)e.tr.unshift([q[0]+(e.x-q[0])*i*8/d,q[1]+(e.y-q[1])*i*8/d]);if(e.tr.length>DN*DS+8)e.tr.length=DN*DS+8};
  // it shuts its eyes, and it is night

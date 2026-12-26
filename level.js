@@ -4,7 +4,7 @@
 const ACTN=['第一幕','第二幕','第三幕'],MUL=[1,2.1,3.6];
 /* the way on is chosen, not given */
 const MODS={xian:{n:'险路',d:'多两只精英，每场围杀多一波。展卷出珍品的机会大增',c:'险'},you:{n:'幽径',d:'敌人少三成，路上多两颗桃。但少一场围杀，也就少一次展卷',c:'幽'},bao:{n:'宝山',d:'多两口宝箱，箱里的兵器更好。敌人的血厚两成',c:'宝'},yu:{n:'夜雨',d:'敌人一开始就浸着墨，火和雷格外凶。他们出手也更勤',c:'雨'}};
-const blankLevel=(kind,b,sc,len)=>({kind,b,sc,bio:SCN[sc],mod:run&&run.mod||'',co:Array.from({length:Math.ceil(len/COL)},()=>[]),bk:[],back:[],led:[],foes:[],items:[],dec:[],blooms:[],ar:[],tf:[],gm:[],wp:[],win:[],bare:null,y0:-900,y1:560,len,start:{x:200,y:0},exit:null,total:1,done:0});
+const blankLevel=(kind,b,sc,len)=>({kind,b,sc,bio:sceneOf(sc),mod:run&&run.mod||'',co:Array.from({length:Math.ceil(len/COL)},()=>[]),bk:[],back:[],led:[],foes:[],items:[],dec:[],blooms:[],ar:[],tf:[],gm:[],wp:[],win:[],bare:null,y0:-900,y1:560,len,start:{x:200,y:0},exit:null,total:1,done:0});
 /* everything that stands on the ground stands on it exactly */
 const sit=(L,x,y)=>{const c=L.co[Math.floor(x/COL)];if(!c||!c.length)return y;const f=c[gap_(c,y)+1];return f>=VOID?y:f};
 /* trees and whatever else grows, where the ground is level enough for it */
@@ -20,7 +20,13 @@ function buildDen(b,k,o={}){const sc=o.sc||SCOF[k]||SCS[b][0],[w,l]=denOf(k),pre
  if(!o.dojo){if(b<2)L.exit={x:L.len-240,y:sit(L,L.len-240,0),to:'rest'};L.items.push({x:440,y:sit(L,440,0),k:'peach'});L.stele={x:640,y:sit(L,640,0),k}}
  if(!o.dojo)denMade(L);L.total=6;plMade(L,rnd);return L}
 function buildDojo(){const k=run.dojo.foe,b=run.lvl;if(BOSSES.some(q=>q.includes(k))){const L=buildDen(b,k,{dojo:1});L.kind='dojo';if(run.dojo.rush)L.items.push({x:430,y:sit(L,430,0),k:'scroll',rare:run.dojo.i%3===0?1:0});L.total=1;return L}
- const sc=altOf(k)>=0?SCS[b][altOf(k)%3]:'zhu',L=blankLevel('dojo',b,sc,520+1560+200);dig(L.co,0,L.len,SKY,und);L.start={x:300,y:sit(L,300,0)};for(const[x,w,h]of[[230,220,150],[1110,220,150],[660,240,280]])L.led.push({x0:520+x,x1:520+x+w,y:-h,k:'c',s:Math.random()*4|0});L.yard=[560,2040];plant(L,0,L.len,0,Math.random);if(altOf(k)>=0)L.foes.push({x:1420,y:sit(L,1420,0),k,el:0});return L}
+ const sc=altOf(k)>=0?wildOf(b)[altOf(k)%3]:'zhu',L=blankLevel('dojo',b,sc,520+1560+200);dig(L.co,0,L.len,SKY,und);L.start={x:300,y:sit(L,300,0)};for(const[x,w,h]of[[230,220,150],[1110,220,150],[660,240,280]])L.led.push({x0:520+x,x1:520+x+w,y:-h,k:'c',s:Math.random()*4|0});L.yard=[560,2040];plant(L,0,L.len,0,Math.random);if(altOf(k)>=0)L.foes.push({x:1420,y:sit(L,1420,0),k,el:0});return L}
+/* who walks about there: with another great one at home, his own people */
+const foesOf=sc=>{const q=SCN[sc];return q.with&&run&&q.with[run.ld]||q.foes};
+/* two pictures of the country behind: whoever has not been met yet comes first, and each road is of another kind. on the very first journey a road is just a road */
+const twoWays=b=>{const S=wildOf(b),un=S.filter(s=>lords(s).some(k=>!save.seen['b_'+k])),a=any(un.length?un:S),c=any(S.filter(s=>s!==a)),m=Object.keys(MODS).sort(()=>Math.random()-.5),k=b||save.seen.base||save.win,w=[{sc:a,mod:k?m[0]:''},{sc:c,mod:k?m[1]:''}];return Math.random()<.5?w.reverse():w};
+/* which of the nine it is: a plain road, the country behind it, and what lives at the end */
+const stageNo=()=>run.at==='map'||run.at==='den'?run.lvl*3+(run.at==='den'?3:SCN[run.sc]&&SCN[run.sc].base?1:2):0;
 /* some countries have two of them, turn about. whoever he has not met yet is at home first, and once it is settled it holds for the whole run */
 const lords=sc=>Object.keys(SCOF).filter(k=>SCOF[k]===sc),
  lordOf=sc=>{const q=lords(sc);if(q.length<2||!run||run.demo)return SCN[sc].boss;if(run.bp&&q.includes(run.bp))return run.bp;if(!q.includes(run.ld)){const u=q.filter(k=>!save.seen['b_'+k]);run.ld=any(u.length?u:q)}return run.ld};

@@ -63,7 +63,7 @@ function rollPen(not=[],up=0,fl=0){const R=Math.random;let c=WK.filter(w=>!not.i
 /* ---- what the lines and the rules do, called from where the blow is struck ---- */
 const PIH={
  // before the number is made: how much more this one is worth
- dmg(e,a,fin,o){let k=1;a=o.fi||a;if(o.pj&&!o.fi||o.sk)return k;if(o.fi);else if(af('lao')){if(P.laoE===e)P.lao=min(10,P.lao+1);else{P.laoE=e;P.lao=0}}else P.lao=0;if(fin&&af('hui')&&a&&(a.hui||run.coin>=2)){if(!a.hui){a.hui=1;run.coin-=2;SND.play('coin',.5,1.3);for(let i=0;i<3;i++)FX.add({s:'coin',x:P.x+P.f*40,y:P.y-60,vx:P.f*rnd(80,320),vy:-rnd(160,360),g:1100,k0:.5,k1:.3,l:.5,vr:rnd(-9,9),c:HX('#ffd76a'),z:2})}k*=2}return k},
+ dmg(e,a,fin,o){let k=1;a=o.fi||a;if(o.pj&&!o.fi||o.sk)return k;if(o.fi);else if(af('lao')){if(P.laoE===e)P.lao=min(10,P.lao+1);else{P.laoE=e;P.lao=0}}else P.lao=0;if(fin&&af('hui')&&a&&(a.hui||run.coin>=2)){if(!a.hui){a.hui=1;pay(2,'挥金',1);SND.play('coin',.5,1.3);for(let i=0;i<3;i++)FX.add({s:'coin',x:P.x+P.f*40,y:P.y-60,vx:P.f*rnd(80,320),vy:-rnd(160,360),g:1100,k0:.5,k1:.3,l:.5,vr:rnd(-9,9),c:HX('#ffd76a'),z:2})}k*=2}return k},
  // the word written by it: strokes more
  zi:(fin,o)=>fin&&!o.sk&&af('wei')?1:0,
  full(e){if(!af('ding'))return;if(zbig(e))e.chl=max(e.chl,1.2);else if(!(e.frz>0))freeze(e,1,1)},

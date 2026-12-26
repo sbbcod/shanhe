@@ -6,7 +6,7 @@ const SELLP=pose({y:41,hY:40,cY:52,cP:4,nY:30,aa:-28,ar:15,wr:0,ax:4,ay:-3,az:7,
 const GLYQ='货通宝寄当家文得墨魄赎回掉只剩一把不收押路赢了拿买不用打藏珍好卷张上香下回多山神自取钱镜石酒清讫放行输锁它半血时满替你挡头秒更狠开场就能狂草弹反最后刻闪处决个出连击招里换兵器次半空斩落引相克踏敌顶挨秒清场〇一二两三四五六七八九十镖劫裂碎了送到得接冲着来的付道金墨尽也能画收拿出退-';
 /* ================= hooks: game.js calls these and knows nothing else ================= */
 /* a place is about to be stepped into */
-function qianOpen(){{const y=run.bty;run.bty=null;if(y&&y.s&&!y.on){run.coin+=y.s;later(2.4,()=>note(`那一场没去打，押的 ${y.s} 文退回来了`,6))}}run.db=null;dangGone();if(run.om){const n=run.om;delete run.om;later(3,()=>note(`钱庄关了，货也不收了：折成 ${n} 文，都在身上`,7))}AU.s=-1;AU.c=0;AU.t=-9;$('hud').classList.remove('au');if(run.au)run.au.n=0;if(L.shop&&!run.demo)stallOpen()}
+function qianOpen(){{const y=run.bty;run.bty=null;if(y&&y.s&&!y.on){run.coin+=y.s;if(run.spent>=y.s&&run.sp?.['押注']>=y.s){run.spent-=y.s;run.sp['押注']-=y.s}const r=save.run?.r;if(r&&r.bty&&!run.demo&&!run.dojo){Object.assign(r,{coin:run.coin,spent:run.spent,sp:{...run.sp},bty:null});keep()}later(2.4,()=>note(`那一场没去打，押的 ${y.s} 文退回来了`,6))}}run.db=null;dangGone();if(run.om){const n=run.om;delete run.om;later(3,()=>note(`钱庄关了，货也不收了：折成 ${n} 文，都在身上`,7))}AU.s=-1;AU.c=0;AU.t=-9;$('hud').classList.remove('au');if(run.au)run.au.n=0;if(L.shop&&!run.demo)stallOpen()}
 /* at every step of the world, once the rings have had theirs */
 function qianStep(h){if(run.dojo||run.demo)return;boxStep();betStep();denStep();goldStep(h);for(const q of L.qn||[]){if(!q.sn&&abs(P.x-q.x)<460&&abs(P.y-q.y)<260)q.sn=1;if(PLC[q.k].step)PLC[q.k].step(q,h)}}
 /* who stands before what. a thing lying nearer to his feet goes first */
@@ -41,7 +41,7 @@ function stallOpen(){const s=L.shop;wares(s.x,s.y);const F=s.F=new Figure('selle
  if(L.st&&run.rs&&run.rs.gr)for(const o of run.rs.gr)L.items.push({...o,y:colY(o.x,o.y-60)??o.y,k:'pen'})}
 const layNow=()=>{if(L.st&&run.rs)run.rs.gr=L.items.filter(o=>o.k==='pen'&&!o.got&&!o.grp).map(({x,y,w,q,af})=>({x:x|0,y:y|0,w,q,af:af||[]}))};
 function stallStep(h){const F=L.shop&&L.shop.F;if(!F||abs(P.x-F.x)>1100)return;const t=F.T;idlePose(t,T,{p:SELLP});if(abs(P.x-F.x)>16&&sgn(P.x-F.x)!==F.f)F.turn();F.update(h,F.x,F.y,F.f,t,{wind:8})}
-function stallDraw(vis){const s=L.shop;if(!s||s.inn||!vis(s.x,320))return;for(const d of[-222,222])GL.putr(FXS.glow,s.x+d,s.y-146,0,1.5+.1*sin(T*3+d),1.5,.6,HX('#ffb060'));GL.put(A.stall,s.x,s.y+3)}
+function stallDraw(vis){const s=L.shop;if(!s||s.inn||!vis(s.x,320))return;for(const d of[-222,222])GL.putr(FXS.glow,s.x+d,s.y-(A.stall.pix?143:146),0,1.5+.1*sin(T*3+d),1.5,.6,HX('#ffb060'));GL.put(A.stall,s.x,s.y+3)}
 function stallLay(vis,lay){const F=L.shop&&L.shop.F;if(F&&vis(F.x))lay(.9,z=>F.build(z));const d=run.dg,q=d&&L.st&&L.st.find(q=>q.k==='dang');if(q&&vis(q.x))lay(.6,z=>armItem(d.w,q.x,q.y-104,z,T*.7,.62,{q:d.q}))}
 /* ================= what a map has to sell =================
    L.qn: places of his own along the road, {k,x,y}. none of them stands across it: behind the golden lock there is no road, only a thing.
@@ -57,7 +57,9 @@ const jie_=()=>!!run.box&&!run.box.r;
 function qianMade(L,rnd){L.qn=[];L.qs=[];if(!run||run.demo)return;const V=L.nav,{N,E}=V,D=roads(V,V.st.n).D,far=D[V.ex.n]||1,b=cl(L.b|0,0,2),SL=[];
  const put=(k,p,o)=>{const q={k,x:p[0],y:p[1],...o};L.qn.push(q);const w=PLC[k].w;L.bare.push([q.x-w,q.x+w,q.y]);L.dec=L.dec.filter(d=>d.k==='hang'||abs(d.x-q.x)>w+30||abs(d.y-q.y)>50);PLC[k].made(q,L);return q};
  if(L.shop){const s=L.shop;L.bare.push([s.x-240,s.x+290,s.y]);for(const d of[336,352,320,-296,-316,-340]){const g=flat_(L,s.x+d,s.y,44,2);if(g===null)continue;L.bare.push([s.x+d-64,s.x+d+50,g]);L.dec=L.dec.filter(q=>q.k==='hang'||abs(q.x-s.x-d)>70||abs(q.y-g)>50);L.qs.push(boxSpot(s.x+d,g,L.b));break}}
- if(L.exit)L.qs.push({id:'jiao',x:L.exit.x,y:L.exit.y,w:88,h:60,v:'交',pay:()=>robbed()?1e9:0,lab:()=>!run.box?null:robbed()?'先打退劫镖的':`交镖，得 ${bxPay(run.box)} 文`,f:boxGive});
+ for(const e of L.exit?L.exit.to==='fork'?L.roads:[L.exit]:[])L.qs.push({id:'jiao',x:e.x,y:e.y,w:88,h:60,v:'交',pay:()=>robbed()?1e9:0,lab:()=>!run.box?null:robbed()?'先打退劫镖的':`交镖，得 ${bxPay(run.box)} 文`,f:boxGive});
+ // a plain road is for walking: nothing to bet on, nothing behind bars
+ if(SCN[L.sc]&&SCN[L.sc].base)return;
  // beside each way into a ring, a gate with two boards. an end that is shut by rock needs none
  L.ar.forEach((r,i)=>{r.n=r.w.reduce((c,w)=>c+w.length,0);r.bk=Object.keys(BET).map(k=>[rnd(),k]).sort((a,c)=>a[0]-c[0]).map(q=>q[1]);for(const s of[-1,1]){const e=s<0?r.x0:r.x1,X=e+s*150,c=L.co[Math.floor(X/COL)];if(!c||!c.length||inRock_(L,X,r.y-60))continue;for(const d of[4,24,44,64,-20,-44]){const x=e-s*d,g=flat_(L,x,r.y,88,1);if(g===null)continue;r[s<0?'m0':'m1']=max(150,d+126);put('ring',[x,g],{s,i,r});break}}});
  E.forEach((e,i)=>{if(e.v||e.hid)return;const a=N[e.a],c=N[e.b];for(let x=a.X+300;x<c.X-300;x+=40)SL.push([x,a.Y,min(D[e.a]+x-a.X,D[e.b]+c.X-x)/far,V.main.includes(i)])});
@@ -78,12 +80,12 @@ const PLC={
  /* ---- 金锁门: he sees what it is before he pays. or he breaks it open, and pays the other way ---- */
  vault:{w:84,made(q,L){const c=()=>bill(20),g=q.g;q.st=0;q.o=0;q.hp=4;L.qs.push({id:'vault',x:q.x,y:q.y,w:60,h:84,v:'开',pay:c,lab:()=>q.st?null:`${c()} 文，${g.k==='pen'?QN[g.q]+'品'+WPN[g.w].n:'好卷一张'}`,say:()=>q.hp<4?'':'不付也能砸开，可要遭咒：再斩十二个之前，挨一下就死',f(){if(!pay(c(),'金锁门'))return;q.st=1;q.ot=T;SND.play('clash',.6,1.5);SND.play('chime',.8);lockOff(q);later(.5,()=>outOf(q))}})},
   step(q,h){if(q.st)q.o=min(1,q.o+h*2.2);q.fl=(q.fl||0)*Math.exp(-10*h)},
-  draw(q){const g=q.g;if(!q.out)GL.putr(FXS.glow,q.x,q.y-64,0,1.9,2.1,.5+.1*sin(T*2),HX(g.k==='pen'?QG[g.q]:'#ffd98a'));GL.put(A.q.vault,q.x,q.y+4);if(!q.out){GL.putr(FXS.glow,q.x,q.y-68,0,1.5,1.6,.85+.12*sin(T*2),HX(g.k==='pen'?QG[g.q]:'#ffd98a'));if(g.k==='scroll')GL.put(A.scroll,q.x,q.y-34+sin(T*1.8)*3,.74)}},
+  draw(q){const g=q.g;if(!q.out)GL.putr(FXS.glow,q.x,q.y-64,0,1.9,2.1,.5+.1*sin(T*2),HX(g.k==='pen'?QG[g.q]:'#ffd98a'));GL.put(A.q.vault,q.x,q.y+4);if(!q.out){GL.putr(FXS.glow,q.x,q.y-68,0,1.5,1.6,.85+.12*sin(T*2),HX(g.k==='pen'?QG[g.q]:'#ffd98a'));if(g.k==='scroll')GL.put(A.scroll,q.x,q.y-(A.q.vault.pix?29:34)+sin(T*1.8)*3,.74)}},
   lay(q,lay){const g=q.g;if(!q.out&&g.k==='pen')lay(.6,z=>armItem(g.w,q.x,q.y-70+sin(T*1.8)*2,z,g.w==='quan'||g.w==='juan'?T*.7:.5,.98,g.w==='quan'||g.w==='juan'||g.w==='bian'?{q:g.q}:{q:g.q,spin:-.78+.05*sin(T*1.3)}));lay(.5,z=>barsBuild(q,z))}},
  /* ---- a shrine at the wayside. a stick of incense, and whoever deals the next lesson lays out one more ---- */
  shrine:{w:70,made(q,L){const c=()=>bill(10+5*(run.xf||0));L.qs.push({id:'xiang',x:q.x,y:q.y,w:52,h:50,v:'上',pay:c,lab:()=>run.xi||q.lit?null:`上香 ${c()} 文，下回多一卷`,say:()=>'上一炷香，下回展卷有四张可挑',f(){if(!pay(c(),'香火'))return;q.lit=T;run.xi=1;run.xf=(run.xf||0)+1;SND.play('fire',.4,1.5);SND.play('bell',.7);FX.say(q.x,q.y-170,'香火',4,1.2);FX.ring(q.x,q.y-60,150,12,.5);bloom(q.x,q.y-60,420,1.4)}})},
-  step(q,h){if(q.lit&&abs(P.x-q.x)<900&&(q.sm=(q.sm||0)-h)<0){q.sm=.17;FX.add({s:'puff'+(rnd(0,3)|0),x:q.x+rnd(-7,7),y:q.y-58,vx:rnd(-6,10),vy:-rnd(26,44),dr:.3,l:rnd(1.6,2.6),k0:.05,k1:rnd(.3,.5),a:.34,c:HX('#e8e0d0'),z:0})}},
-  draw(q){GL.putr(FXS.glow,q.x,q.y-66,0,1.6,1.7,q.lit?.8:.4,HX('#ffb860'));GL.put(A.q.shrine,q.x,q.y+4);if(q.lit)for(const d of[-6,0,6])GL.putr(FXS.glow,q.x+d,q.y-56+abs(d)*.4,0,.16,.16,1,HX('#ff7a3a'))}},
+  step(q,h){if(q.lit&&abs(P.x-q.x)<900&&(q.sm=(q.sm||0)-h)<0){q.sm=.17;const p=A?.q?.shrine?.pix;FX.add({s:'puff'+(rnd(0,3)|0),x:q.x+(p?Math.round(rnd(-7,7)/6)*6:rnd(-7,7)),y:q.y-(p?53:58),vx:rnd(-6,10),vy:-rnd(26,44),dr:.3,l:rnd(1.6,2.6),k0:.05,k1:rnd(.3,.5),a:.34,c:HX('#e8e0d0'),z:0})}},
+  draw(q){GL.putr(FXS.glow,q.x,q.y-66,0,1.6,1.7,q.lit?.8:.4,HX('#ffb860'));GL.put(A.q.shrine,q.x,q.y+4);if(q.lit)for(const d of[-6,0,6]){const p=A.q.shrine.pix,y=q.y-(p?52:56-abs(d)*.4);GL.putr(FXS.glow,q.x+d,y,0,.16,.16,1,HX('#ff7a3a'));if(p)GL.putr(FXS.dot,q.x+d,y,0,.085,.085,1,HX('#fff0a8'))}}},
  /* ---- the last thing on the road before a great one: a board on trestles, a jar for the money, and nobody there ---- */
  mat:{w:200,made(){},draw(q){GL.put(A.q.mat,q.x,q.y+4)}}};
 /* ================= bets ================= */
@@ -103,13 +105,15 @@ function betStep(){const b=run.bty;if(!b||P.dead)return;const r=L.ar&&L.ar[b.q];
 const byNow=()=>{const b=run.bty,x=run.box;return !b&&x?{k:'bx'+x.c,t:'押镖',a:x.c?`裂 ${x.c}/${BXN[x.l]}`:'完好',v:'',c:`送到得 ${bxPay(x)} 文`}:b?{k:b.k+b.q,t:'押注',a:betSay(b),v:b.k==='nh'?'':b.k==='tm'?b.on?`剩 ${max(0,Math.ceil(b.n-b.v))} 秒`:'':`${b.v}/${b.n}`,c:b.c+' 文'}:null};
 /* ================= the golden lock ================= */
 /* two leaves of bars hung on the sides; o: how far they stand open. broken, only the stumps are left */
-function barsBuild(q,z){const M=GL.M,U=UVS,up=[0,-1,0],j=(q.fl||0)*3*sin(T*90);M.z=z;M.fl=(q.fl||0)*.6;M.ds=M.gw=0;M.r=M.g=M.b=1;M.mat=0;M.sp=.8;
- for(const s of[-1,1]){const a=q.st===1?back_q(q.o)*1.9:0,X=[-s*cos(a),0,sin(a)],Z=[sin(a),0,s*cos(a)],hx=q.x+s*50+j,y=q.y-60;tone_([.42,.38,.40]);
-  for(let i=0;i<3;i++){const u=5+i*18.6;M.id=60+(s>0?5:0)+i;if(q.st===2){for(const[c,l]of[[y+46,5+i*3%7],[y-48,4+i*5%8]])box_([hx+X[0]*u,c,X[2]*u],X,up,Z,2,l,2,U.steel)}else box_([hx+X[0]*u,y,X[2]*u],X,up,Z,2,54,2,U.steel)}
-  M.id=70+(s>0?1:0);if(q.st!==2)for(const v of[-46,30,47])box_([hx+X[0]*24,y+v,X[2]*24],X,up,Z,24,2.2,2.6,U.steel)}
- tone_();if(q.st)return;const x=q.x+j,y=q.y-27;M.id=74;M.sp=1;M.gw=.12+.06*sin(T*3);tone_([.55,.42,.20]);for(const s of[-1,1])box_([x+s*6,y-11,5],[1,0,0],up,[0,0,1],1.7,7,1.7,U.gold);box_([x,y-18,5],[1,0,0],up,[0,0,1],7.6,1.8,1.8,U.gold);M.id=75;tone_();box_([x,y,6],[1,0,0],up,[0,0,1],11.5,8.5,4.6,U.gold);M.id=76;tone_([.12,.08,.08]);box_([x,y,10.8],[1,0,0],up,[0,0,1],1.5,3.6,.6,U.steel);tone_();M.gw=0}
+function barsBuild(q,z){const M=GL.M,U=UVS,up=[0,-1,0],j=(q.fl||0)*3*sin(T*90);
+ /* The opening is 108 by 122. The crossbar goes through the lock. */
+ const p=A.q.vault.pix,w=p?54:50,h=p?61:54,b=p?27:24;M.z=z;M.fl=(q.fl||0)*.6;M.ds=M.gw=0;M.r=M.g=M.b=1;M.mat=0;M.sp=.8;
+ for(const s of[-1,1]){const a=q.st===1?back_q(q.o)*1.9:0,X=[-s*cos(a),0,sin(a)],Z=[sin(a),0,s*cos(a)],hx=q.x+s*w+j,y=q.y-(p?63:60);tone_([.42,.38,.40]);
+  for(let i=0;i<3;i++){const u=5+i*(p?20:18.6);M.id=60+(s>0?5:0)+i;if(q.st===2){const lo=5+i*3%7,hi=4+i*5%8;for(const[c,l]of[[y+h-(p?lo:8),lo],[y-h+(p?hi:6),hi]])box_([hx+X[0]*u,c,X[2]*u],X,up,Z,2,l,2,U.steel)}else box_([hx+X[0]*u,y,X[2]*u],X,up,Z,2,h,2,U.steel)}
+  M.id=70+(s>0?1:0);if(q.st!==2)for(const v of[-h+8,p?20:30,h-7])box_([hx+X[0]*b,y+v,X[2]*b],X,up,Z,b,2.2,2.6,U.steel)}
+ tone_();if(q.st)return;const x=q.x+j,y=q.y-(p?31:27);M.id=74;M.sp=1;M.gw=.12+.06*sin(T*3);tone_([.55,.42,.20]);for(const s of[-1,1])box_([x+s*6,y-11,5],[1,0,0],up,[0,0,1],1.7,7,1.7,U.gold);box_([x,y-18,5],[1,0,0],up,[0,0,1],7.6,1.8,1.8,U.gold);M.id=75;tone_();box_([x,y,6],[1,0,0],up,[0,0,1],11.5,8.5,4.6,U.gold);M.id=76;tone_([.12,.08,.08]);box_([x,y,10.8],[1,0,0],up,[0,0,1],1.5,3.6,.6,U.steel);tone_();M.gw=0}
 const back_q=u=>{const v=min(1,u)-1;return v*v*(2.7*v+1.7)+1};
-const lockOff=q=>{for(let i=0;i<14;i++)FX.add({s:'shard',x:q.x+rnd(-10,10),y:q.y-28+rnd(-8,8),vx:rnd(-240,240),vy:-rnd(20,340),g:1200,l:rnd(.4,.9),k0:rnd(.16,.4),k1:.05,vr:rnd(-14,14),bounce:.35,c:HX(any(['#f4d892','#c99a3a'])),z:1});FX.ring(q.x,q.y-60,140,12,.4);FX.add({s:'glow',x:q.x,y:q.y-60,k0:1,k1:3,l:.4,a:.8,c:HX('#ffd98a'),ad:0xff000000,z:1})};
+const lockOff=q=>{for(let i=0;i<14;i++)FX.add({s:'shard',x:q.x+rnd(-10,10),y:q.y-(A?.q?.vault?.pix?32:28)+rnd(-8,8),vx:rnd(-240,240),vy:-rnd(20,340),g:1200,l:rnd(.4,.9),k0:rnd(.16,.4),k1:.05,vr:rnd(-14,14),bounce:.35,c:HX(any(['#f4d892','#c99a3a'])),z:1});FX.ring(q.x,q.y-60,140,12,.4);FX.add({s:'glow',x:q.x,y:q.y-60,k0:1,k1:3,l:.4,a:.8,c:HX('#ffd98a'),ad:0xff000000,z:1})};
 /* what was behind it comes out to his feet */
 function outOf(q){if(q.out||L.qn.indexOf(q)<0)return;q.out=1;const g=q.g;L.items.push({...g,x:q.x,y:q.y-20,fall:1,vy:-300,vx:P.x<q.x?-90:90,...(g.k==='pen'?{paid:1}:{})})}
 /* four good blows inside four seconds, and never in the middle of a fight: nobody is cursed by a sweep that went wide */
@@ -130,7 +134,7 @@ function boxHit(dir){const b=run.box;if(!b)return;b.c++;b.sh=T;const n=BXN[b.l],
  SND.play('crack',.7,1.35);SND.play('wood',.6,1.5);FX.say(P.x,P.y-136,`裂 ${b.c}/${n}`,3,1);if(b.c===1)note(`镖裂了一道，送到只得 ${bxPay(b)} 文了`,4)}
 /* one ring on the way is for the box: they are one more, and the strongest is among them. who meets no ring meets them at the gate */
 function boxStep(){const b=run.box;if(!b||P.dead||run.at!=='map')return;const q=L.cur;
- if(!b.r&&q&&q.i===0&&q.t>0){b.r=1;q.jie=1;const w=q.w[q.w.length-1];q.w=[...q.w.slice(0,-1),[...w,any(w)]];q.n++;L.total++;run.total++;say('劫镖',1.7);tellJie()}
+ if(!b.r&&q&&q.i===0&&q.t>0){b.r=1;q.jie=1;const w=q.w[q.w.length-1];q.w=[...q.w.slice(0,-1),[...w,any(w)]];q.n=q.w.reduce((n,w)=>n+w.length,0);L.total++;run.total++;say('劫镖',1.7);tellJie()}
  if(b.r||lock||!P.gr||!L.exit||abs(P.x-L.exit.x)>400||abs(P.y-L.exit.y)>90)return;b.r=1;L.rob=[];const K=(L.ar.length?L.ar.flatMap(r=>r.w.flat()):L.foes.map(f=>f.k)).filter(k=>FT[k]&&!FT[k].fly&&!FT[k].boss);
  for(let i=0;i<3+b.l&&K.length;i++){let X=0,g=null;for(let t=0;t<30;t++){X=L.exit.x+rnd(-460,300);g=colY(X,L.exit.y-50);if(g!==null&&abs(g-L.exit.y)<60&&abs(X-P.x)>90&&!L.rob.some(e=>abs(e.x-X)<54)&&onRoad(L.exit.x,X,L.exit.y))break;g=null}if(g===null)continue;const e=new Foe(any(K),X,g,i?0:1);e.st='spawn';e.t=-i*.12;e.dis=1;e.aw=true;e.cd=rnd(.7,1.3)+i*.3;foes.push(e);L.rob.push(e);puffAt(X,g-50);L.total++;run.total++}
  if(L.rob.length){say('劫镖',1.7);SND.play('gong',.9,.75,0,.4);tellJie()}}
@@ -141,8 +145,10 @@ const robbed=()=>!!L.rob&&L.rob.some(e=>!e.dead&&foes.includes(e)&&abs(e.x-P.x)<
 /* handed over: counted out on the spot */
 function boxGive(){const b=run.box,c=bxPay(b);if(robbed()){SND.play('wood',.6,.7);return}run.box=null;L.bg=T;run.nbx=(run.nbx||0)+1;save.seen.t_jie=1;delete save.seen.n_jie;coins(P.x,P.y-120,c,1);say('镖到',1.4);SND.play('gong',.6,1.3);SND.play('coin',1);later(.14,()=>SND.play('coin',.9,1.2));FX.ring(P.x,P.y-50,200,16,.45);note(b.c?`镖送到了：裂了${CN_(b.c)}道，付 ${c} 文`:`镖送到了，一道没裂：付 ${c} 文`,5)}
 /* on the ground: the pole with its flag, the box beside it as long as nobody has taken it. at the gate the flag alone, and a slip with what it is worth now */
-function boxDraw(vis){const S=A.q,flag=(x,y)=>{GL.put(S.gan,x,y+4);GL.putr(S.qi,x,y-168,.02+.03*sin(T*2.3+x),1+.03*sin(T*3.1+x),1,1)};for(const q of L.qs||[])if(q.id==='biao'&&vis(q.x,160)){flag(q.x-40,q.y);GL.put(S.tai,q.x+8,q.y+4);if(!run.box&&!L.bx)GL.put(S.xiang,q.x+8,q.y-30)}
- const s=L.st&&L.st.find(q=>q.k==='biao');if(s&&vis(s.x,120)&&!run.box&&!L.bx)GL.put(S.xiang,s.x+4,s.y-78);
+/* Put the parcel on the counter after the counter is drawn. */
+function guiBox(x,y){if(!run.box&&!L.bx)GL.put(A.q.xiang,x+264,y-(A.q.xiang.pix?73:75))}
+function boxDraw(vis){const S=A.q,flag=(x,y)=>{GL.put(S.gan,x,y+4);GL.putr(S.qi,x,y-168,.02+.03*sin(T*2.3+x),1+.03*sin(T*3.1+x),1,1)};for(const q of L.qs||[])if(q.id==='biao'&&vis(q.x,160)){flag(q.x-40,q.y);GL.put(S.tai,q.x+8,q.y+4);if(!run.box&&!L.bx)GL.put(S.xiang,q.x+8,q.y-(S.xiang.pix?28:30))}
+ const s=L.st&&L.st.find(q=>q.k==='biao');if(s&&!A.s.g.gui?.pic&&vis(s.x,120)&&!run.box&&!L.bx)GL.put(S.xiang,s.x+4,s.y-78);
  const e=L.exit;if(e&&L.nav&&(run.box||L.bg)&&vis(e.x,300)){const x=e.x+(L.nav.ex.s>0?-280:196),y=sit(L,x,e.y-40);flag(x,y);const t=run.box?`付 ${bxPay(run.box)} 文`:'镖到';pinned(t,x+38,y-100,20,run.box&&run.box.c?1:0)}}
 /* what he carries: a crate with a lid, bound in iron, red paper across the seam, a pennon on a stick. he mostly shows his chest, so square on his back it would never be seen:
    it is slung on the shoulder away from where he looks, broad side to the eye, and hangs lower and more askew with every crack */
@@ -177,8 +183,14 @@ function denStep(){const d=run.db;if(!d||!boss||boss.dead||cine||P.dead)return;
  if(d.mo&&boss.hp<=boss.mx*.5){d.mo=0;run.ink=maxInk();SND.play('gulp',.8,1.3);SND.play('splat',.7);FX.say(P.x,P.y-124,'墨满',4,1.2);FX.ink(P.x,P.y-56,-PI/2,12,360,{sp:1.4,k:.8})}
  if(d.shT&&T>d.shT){d.shT=0;FX.say(P.x,P.y-124,'钝了',0,.9)}}
 const honed=()=>run.db&&run.db.shT>T?1.25:1;
-/* what is for sale and is no weapon */
-const wareDraw=(o,b)=>{const y=o.y-66+b*.3;if(o.g==='gourd')GL.put(A.gourd,o.x,y,1.05);else if(o.g==='scroll')GL.put(A.scroll,o.x,y+6,.52);else if(o.g==='jin'){if(!run.au||!run.au.on)GL.putr(FXS.glow,o.x,o.y-78,0,.9,1.1,.6,HX('#ffd98a'));GL.put(A.q[run.au&&run.au.on?'jinz':'jin'],o.x,o.y-(L.st?61:46))}else if(DBG[o.g]){GL.putr(FXS.glow,o.x,o.y-74,0,.9,.9,.5,HX('#ffd98a'));GL.put(A.q[o.g],o.x,o.y-50+b*.2)}else GL.putr(FXS.glow,o.x,y-20,0,1.2,1.2,.7,HX(QG[o.q||0]))};
+/* Keep the four prices in place. Only the height of the wares follows the counter. */
+const wareTop=(o,s)=>{if(L.st?A.s.g.gui?.pic:A.stall.pix)return o.y-(L.st?73:59);return s?.pix?o.y-(L.st?70:50):null};
+const wareDraw=(o,b)=>{const s=o.g==='jin'?A.q[run.au&&run.au.on?'jinz':'jin']:A[o.g],top=wareTop(o,s),y=o.y-66+b*.3;
+ if(o.g==='gourd')GL.put(s,o.x,top===null?y:top-(s.pix?0:5),1.05);
+ else if(o.g==='scroll'){/* leave room for the mark on the curtain */const edge=L.st&&A.s.g.gui?.pic;GL.put(s,o.x-(edge?17:0),top===null?y+6:top+(s.pix?0:3),edge?.46:.52)}
+ else if(o.g==='jin'){if(!run.au||!run.au.on)GL.putr(FXS.glow,o.x,(top??o.y-46)-32,0,.9,1.1,.6,HX('#ffd98a'));GL.put(s,o.x,top===null?o.y-(L.st?61:46):top-(s.pix?0:7))}
+ else if(DBG[o.g]){GL.putr(FXS.glow,o.x,o.y-74,0,.9,.9,.5,HX('#ffd98a'));GL.put(A.q[o.g],o.x,A.q.mat.pix?o.y-57:o.y-50+b*.2)}
+ else GL.putr(FXS.glow,o.x,y-20,0,1.2,1.2,.7,HX(QG[o.q||0]))};
 /* ================= 泥金: copper for ink =================
    run.au: {on, n: strokes of it in this fight}. a stick of it is bought once on a journey, and is out until he puts it away again.
    when there is not ink enough for what he draws, the stroke comes all the same, in gold: three hundredths of what the act pays, and one more for each further one in the same fight.
@@ -255,7 +267,7 @@ function smithPage(box){$('hs').textContent=`铜钱 ${run.coin} 文。`+(run.ws.
   h.append(E_r('h3','brush',`${QN[q.q]}品 ${WPN[q.w].n}`),E_r('p','',`伤害 ×${QM[q.q].toFixed(2)}`+(q.q<3?`，提品后 ×${QM[q.q+1].toFixed(2)}，多一条词`:'')));t.append(h,...(q.q===4?[E_r('p','shr',SHEN[q.w])]:[]),q.af.length?afTags(q):E_r('p','','还没有词条'));
   u.disabled=q.q>2||n<upCost(q);e.disabled=!q.af.length||q.q>4||n<reCost(q);u.onclick=go(upPen);e.onclick=go(rePen);b.append(u,e);d.append(E_r('div','big brush',WPN[q.w].z),t,b);return d}))}
 /* what a weapon fetches there is nine tenths of half its price, and to have it back costs thirteen. it lies on the counter until he has left the next inn */
-const dangV=q=>Math.round(PENP[q.q||0]*.45),shuV=q=>Math.round(PENP[q.q||0]*.65),SEND=50;
+const dangV=q=>coinGain(Math.round(PENP[q.q||0]*.45)),shuV=q=>Math.round(PENP[q.q||0]*.65),SEND=50;
 function counter(L,st_,X){const y=sit(L,X,0);st_('gui',X,{w:0});L.shop={x:X+27,y,inn:1,d:314};
  st_('ji',X-295,{w:44,v:'寄',pay:()=>sendN()||10,lab:()=>`寄 ${sendN()||10} 文，得 ${(sendN()||10)/10} 墨魄`,say:()=>'寄回草堂，十文换一滴墨魄：人倒了也不丢',f:sendHome});
  st_('dang',X-205,{w:44,v:()=>run.dg?'赎':'当',pay:()=>run.dg?shuV(run.dg):run.ws.length>1?0:1e9,lab:()=>run.dg?`赎回${WPN[run.dg.w].n}，${shuV(run.dg)} 文`:run.ws.length>1?`当掉${WPN[run.w].n}，${dangV(cw())} 文`:'只剩一把，不收',say:()=>run.dg?run.lvl>run.dg.l?'这回不赎，就归柜上了':'下一处歇脚也能赎，过了就归柜上':run.ws.length<2?'':run.lvl>0?'前头再没有歇脚处了：当掉就是卖掉':`九出十三归：拿走 ${dangV(cw())} 文，下一处歇脚拿 ${shuV(cw())} 文来赎`,f:pawnHand});
@@ -263,9 +275,11 @@ function counter(L,st_,X){const y=sit(L,X,0);st_('gui',X,{w:0});L.shop={x:X+27,y
 const sendN=()=>min(SEND,Math.floor(run.coin/10)*10);
 function sendHome(){const n=sendN();if(!pay(n||10,'寄回家'))return;const s=n/10;save.soul+=s;run.sent=(run.sent||0)+s;stash();SND.play('paper',.7);SND.play('chime',.6,1.2);FX.say(P.x,P.y-120,`墨魄 +${s}`,0,1);for(let i=0;i<s;i++)FX.add({s:'drop',x:P.x+rnd(-20,20),y:P.y-60,vy:-rnd(120,300),vx:rnd(-40,40),r:-PI/2,k0:rnd(.2,.4),k1:.05,l:rnd(.4,.8),c:HX('#58c0aa'),z:1})}
 function pawnHand(){const d=run.dg;if(d){if(!pay(shuV(d),'赎兵器'))return;run.dg=null;SND.play('chime',.7);if(run.ws.length<2){run.ws.push({w:d.w,q:d.q,af:d.af,cd:0});FX.say(P.x,P.y-120,WPN[d.w].n,1,1)}else L.items.push({x:P.x,y:P.y,k:'pen',w:d.w,q:d.q,af:d.af,fall:1,vy:-300,vx:P.f*60});stash();return}
- if(run.ws.length<2){SND.play('wood',.6,.7);return}const o=cw(),v=dangV(o);run.dg={w:o.w,q:o.q,af:o.af,l:run.lvl};run.ws.splice(run.si,1);run.si=0;run.w=cw().w;P.act=null;P.ci=0;P.tr.end();P.tr2.end();setPen();begin('pick',{bk:30,keep:1});coins(P.x,P.y-60,v);SND.play('wood',.8,.9);SND.play('coin',.8);FX.say(P.x,P.y-120,`当 ${v} 文`,4,1);later(1.6,()=>L.st&&stash())}
+ if(run.ws.length<2){SND.play('wood',.6,.7);return}const o=cw(),v=dangV(o);run.dg={w:o.w,q:o.q,af:o.af,l:run.lvl};run.ws.splice(run.si,1);run.si=0;run.w=cw().w;P.act=null;P.ci=0;P.tr.end();P.tr2.end();setPen();begin('pick',{bk:30,keep:1});coins(P.x,P.y-60,v,1);SND.play('wood',.8,.9);SND.play('coin',.8);FX.say(P.x,P.y-120,`当 ${v} 文`,4,1);later(1.6,()=>L.st&&stash())}
 /* what was not fetched at the inn after is gone */
 const dangGone=()=>{const d=run.dg;if(d&&run.at==='map'&&run.lvl>d.l+1){run.dg=null;later(2.6,()=>note(`${WPN[d.w].n}没赎，归柜上了`,5))}};
 /* a journey begun under the old rules: whatever was in the bag or in the bank is copper in the hand, once */
 const OLDG={cha:20,si:34,ciq:52};
-function oldMoney(r){let n=r.bank||0;for(const k in r.goods||{})n+=(OLDG[k]||0)*r.goods[k];for(const k of['mk','goods','bank','itr','lots','cost_','trade','bty','btk','btw'])delete r[k];r.inf=r.inf||{};r.coin=(r.coin||0)+n;if(n)r.om=n}
+function oldMoney(r){const amount=v=>Number.isSafeInteger(v)&&v>0?v:0;r.coin=amount(r.coin);let n=0;const add=v=>{if(Number.isSafeInteger(r.coin+n+v))n+=v};add(amount(r.bank));for(const k in OLDG)add(OLDG[k]*amount(r.goods?.[k]));
+ const y=r.bty;if(!(y&&!r.mk&&r.at==='den'&&!y.on&&Number.isInteger(r.lvl)&&y.s===bill(15,r.lvl)&&Number.isInteger(y.q)&&y.q>=0&&typeof y.k==='string'&&Object.hasOwn(BET,y.k)&&r.spent>=y.s&&r.sp?.['押注']>=y.s&&Number.isSafeInteger(r.coin+n+y.s)))delete r.bty;
+ for(const k of['mk','goods','bank','itr','lots','cost_','trade','btk','btw'])delete r[k];r.inf=r.inf||{};r.coin+=n;if(n)r.om=n}

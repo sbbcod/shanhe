@@ -49,7 +49,7 @@ add('k1','K','g','连笔',[10,6],v=>`出手速度 +${v}%`);
 add('k2','K','s','一气呵成',[28,12],v=>`打完整套连招，5 秒内伤害 +${v}%`);
 add('k3','K','r','行云',[25,10],v=>`翻滚冷却短 ${v}%，可以连翻两次`);
 add('k4','K','w','左右开弓',[35,15],v=>`换笔后 3 秒内伤害 +${v}%`);
-add('k5','K','b','不绝',[5,2],v=>`连击每满十下伤害 +${v}%，连击多留 1 秒`);
+add('k5','K','b','不绝',[5,2],v=>`每十连增伤${v}% 限8层，连击多留1秒`);
 add('k6','K','k','颠张',[3,1.5],v=>`狂草多 ${v} 秒，狂意涨得更快`);
 add('k7','K','b','飞鸿',[40,15],v=>`在空中伤害 +${v}%，空中可以多冲一次`);
 add('k8','K','h','笔断意连',[10,5],v=>`引爆写满的「正」字，多退回 ${v} 点墨`);
@@ -62,7 +62,7 @@ add('j6','J','t','印鉴',[90,40],v=>`特技破势 +${v}%`);
 add('j7','J','b','饮血',[2,1.5],v=>`每斩一妖回 ${v} 生命`);
 add('j8','J','h','力透纸背',[30,15],v=>`引爆的伤害 +${v}%，更容易打崩架势`);
 add('w1','W','b','浓茶',[20,15],v=>`生命上限 +${v}，并回复同样的量`);
-add('w2','W','b','大葫芦',[1,1],v=>`葫芦多装一口，现在就补上`);
+add('w2','W','b','大葫芦',[1,1],v=>`葫芦容量+${v}口，新增的现在就补上`);
 add('w3','W','b','好墨',[30,30],v=>`墨上限 +${v}，现在就补满`,{off:1});
 add('w4','W','b','熟手',[18,8],v=>`特技冷却短 ${v}%`,{off:1});
 add('w5','W','b','砚田',[35,20],v=>`墨魄多得 ${v}%`,{off:1});
@@ -84,6 +84,6 @@ function dealBoons(n=3){const own=k=>Object.keys(run.b).filter(i=>BN[i]&&BN[i].s
  const duos=Object.values(BN).filter(b=>b.s==='X'&&!run.b[b.id]&&own(b.a)&&own(b.b)&&own(b.a)+own(b.b)>=3);
  for(let i=0;i<n;i++){let b=null;if(duos.length&&!out.some(o=>o.b.s==='X')&&R()<.34){b=any(duos)}else if(R()<.13){const q=Object.values(BN).filter(b=>b.s==='W'&&!b.off&&!used.has(b.id)&&(run.b[b.id]||0)<3);b=q.length?any(q):null}
   for(let t=0;t<30&&!b;t++){const ks=['F','I','Z','M','K','J'],w=ks.map(k=>1+min(3,own(k))*.85);let x=R()*w.reduce((a,c)=>a+c,0),j=0;while((x-=w[j])>0)j++;const c=Object.values(BN).filter(q=>q.s===ks[j]&&!q.off&&!used.has(q.id)&&(run.b[q.id]||0)<5);if(!c.length)continue;const q=any(c),same=Object.keys(run.b).some(o=>o!==q.id&&BN[o]&&BN[o].k===q.k&&q.k!=='b'&&run.b[o]);if(same&&R()<.35)continue;b=q}
-  if(!b||used.has(b.id)){i--;if(used.size>40)break;continue}used.add(b.id);const x=R()-lk,have=run.b[b.id]||0;out.push({b,lv:b.s==='X'?1:have?min(5,have+1):x<.07?3:x<.36?2:1,have})}return out}
+  if(!b||used.has(b.id)){const rest=Object.values(BN).filter(q=>!q.off&&!used.has(q.id)&&(q.s==='X'?duos.includes(q)&&!out.some(o=>o.b.s==='X'):(run.b[q.id]||0)<(q.s==='W'?3:5)));if(!rest.length)break;b=any(rest)}used.add(b.id);const x=R()-lk,have=run.b[b.id]||0;out.push({b,lv:b.s==='X'?1:have?min(5,have+1):x<.07?3:x<.36?2:1,have})}return out}
 function takeBoon(o){const b=o.b;run.b[b.id]=o.lv;run.path.push(b.id);if(b.id==='w1')run.hp=min(maxHp(),run.hp+fmtv(b,o.lv));if(b.id==='w2')run.flask+=max(1,o.lv-(o.have||0));if(b.id==='w3')run.ink=maxInk()}
 

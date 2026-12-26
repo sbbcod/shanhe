@@ -76,7 +76,7 @@ function groveStep(h){const G=GROVE,s=G.st;G.t+=h;if(s){if(G.t<.55)return;s.x+=s
 const pop_=u=>{const s=1.9;u-=1;return u*u*((s+1)*u+s)+1};
 const petal=(x,y,b)=>FX.add({s:'lens',x,y,vx:b?rnd(-160,160):rnd(-50,20),vy:b?-rnd(20,180):rnd(10,40),g:b?170:26,dr:1.1,k0:rnd(.08,.15),ky:3.4,l:rnd(1.6,3.4),r:rnd(0,6),vr:rnd(-4,4),leaf:rnd(.1,1),hold:.7,c:HX(any(['#f4a8b8','#f7c6cf','#e8748e','#fde8ea'])),z:1});
 /* ---- numbers and names ---- */
-Object.assign(FT,{kua:{hp:8200,d:25,s:22,r:54,cy:112,big:1,boss:1,wt:12,pm:900,ex:3,fig:1,wp:'zhang',top:104,ph:[[1,'与日逐走'],[.75,'饮于河渭'],[.45,'入日'],[.15,'道渴']],
+Object.assign(FT,{kua:{hp:15500,d:25,s:22,r:54,cy:112,big:1,boss:1,wt:12,pm:900,ex:3,fig:1,wp:'zhang',top:104,ph:[[1,'与日逐走'],[.75,'饮于河渭'],[.45,'入日'],[.15,'道渴']],
  exTop:e=>[e.F.J.head[0],e.F.J.head[1]-14*e.sc],
  parts:e=>{const J=e.F.J,s=e.sc,z=e.act&&e.act.k==='run'?1.2:1;return[[J.knR[0],(J.knR[1]+J.anR[1])/2,15*s,z],[J.knL[0],(J.knL[1]+J.anL[1])/2,15*s,z],[J.hip[0],J.hip[1],16*s],[J.chest[0],J.chest[1],18*s],[J.head[0],J.head[1],13*s]]},
  // with nothing in his hands he is only a man
@@ -110,7 +110,7 @@ function footfall(e,x,r,d,o={}){const y=colY(x)??e.y;slamFx(x,y,o.k||.8,{});FX.d
 const KSTEP=196,KLEAD=64;
 /* lay the next run out on the ground: one shadow for every foot */
 function kuaRun(e,to,o={}){const f=sgn(to-e.x)||1,D_=abs(to-e.x),n=max(1,Math.round((D_-20)/KSTEP)),st=cl((D_-20)/n,120,240);e.ft=[];for(let i=0;i<n;i++){const x=e.x+f*(60+i*st+KLEAD);e.ft.push({x,y:colY(x)??e.y,r:62,t:-i*.075,l:(o.tell||.72)+(60+i*st)/(o.v||600)})}if(e.f!==f)turnFoe(e,f);e.act={k:'run',t:0,tell:o.tell||.72,x0:e.x,f,n,st,i:0,v:o.v||600,to,nx:o.nx,go:0};SND.play('growl',.7,.62,pan(e.x),.3)}
-BEAST.kua=(e,h)=>{const pl_u=perch(e,h),F=e.F,TT=F.T,dx=P.x-e.x,ad=abs(dx),Df=df(),n_=e.cn|0,S=e.sc,W_=44,G_=1900,tm=1-.045*(run.df||0),lx=lock?lock[0]:e.x-700,rx=lock?lock[1]:e.x+700,mid=(lx+rx)/2,fz=e.fz>0?.84:1,/* he hurries; the time he leaves open does not */vk=nuOn(e)?NU.tp:1;F.lift=0;F.wl=66;F.hot=lp(F.hot||0,n_===2&&!e.out?1:n_===2?.4:0,min(1,h*2));F.dry=lp(F.dry||0,n_===3?1:n_===1?.25:0,min(1,h));F.bkst=n_===2?1:0;if(F.skF)F.skF.gy=F.skB.gy=e.gr?e.y+7:0;if(e.fz>0)e.fz-=h;e.zk=cl((e.zk||0)+(e.act&&e.act.k==='zhu'&&!e.act.go?h/.24:-h/.18));
+BEAST.kua=(e,h)=>{const pl_u=perch(e,h),F=e.F,TT=F.T,dx=P.x-e.x,ad=abs(dx),Df=df(),n_=e.cn|0,S=e.sc,W_=44,G_=1900,tm=1-.045*(run.df||0),lx=lock?lock[0]:e.x-700,rx=lock?lock[1]:e.x+700,mid=(lx+rx)/2,fz=e.fz>0?.84:1,/* he hurries; the time he leaves open does not */vk=nuOn(e)?NU.tp:1;F.lift=0;F.puf=0;F.wl=66;F.hot=lp(F.hot||0,n_===2&&!e.out?1:n_===2?.4:0,min(1,h*2));F.dry=lp(F.dry||0,n_===3?1:n_===1?.25:0,min(1,h));F.bkst=n_===2?1:0;if(F.skF)F.skF.gy=F.skB.gy=e.gr?e.y+7:0;if(e.fz>0)e.fz-=h;e.zk=cl((e.zk||0)+(e.act&&e.act.k==='zhu'&&!e.act.go?h/.24:-h/.18));
  const fin=()=>{kuaFace(e,h);F.update(h,e.x,e.y,e.f,TT);e.tr.update(T);if(e.ft){for(const f of e.ft)f.t+=h;e.ft=e.ft.filter(f=>f.t<f.l+.05&&!f.b);if(!e.ft.length)e.ft=null}},still=o=>{e.vx=0;walk(e,h,W_,{g:G_,...o})},face=()=>{if(sgn(dx)!==e.f&&ad>30)turnFoe(e,sgn(dx))},end=(cd=.5)=>{e.act=null;e.cd=cd*rnd(.8,1.25)*Df.cd*fz;e.nb=(e.nb||0)+1;F.blend(12)},home=n_===2?(e.out?KPZ.bare:HOME.kuaS):n_===3?HOME.kuaT:HOME.kua;e.home=home;
  if(e.st==='spawn')e.st='idle';
  // the page turns
