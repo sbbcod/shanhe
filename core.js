@@ -3,7 +3,7 @@
 const $=i=>document.getElementById(i);let calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let W=1,H=1,D=1,Z=1,Z0=1,zm=1,st='menu',L=null,P=null,run=null,T=0,RT_=0,foes=[],shots=[],orbs=[],debris=[],lock=null,boss=null,near=null,slow=1,slowT=0,slowV=1,bossDead=0,cine=null,combo=0,comboT=0,comboK=0,best=0,pen=null,word=null,hintT=0;
 let touch=matchMedia('(pointer:coarse)').matches;
-const I={l:0,r:0,d:0,u:0,jmp:0,atk:0,hold:0,roll:0,act:0,drk:0,ut:9,grd:0,gp:0,sp:0,sw:0,rg:0,jh:0};
+const I={l:0,r:0,d:0,u:0,jmp:0,atk:0,hold:0,roll:0,act:0,drk:0,dh:0,ut:9,grd:0,gp:0,sp:0,sw:0,rg:0,jh:0};
 const PST={impact:0,flash:0,zoom:0,zx:0,zy:0,hurt:0,ink:0};
 /* time: the slowest request wins and lets go by itself */
 const slowmo=(v,s)=>{if(s>slowT||v<slowV){slowV=v;slowT=max(slowT,s)}};

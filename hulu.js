@@ -1,7 +1,8 @@
 'use strict';
 /* ---- 葫芦: a mouthful from the gourd ----
    the gourd hops off his belt into the left hand, the cork goes, he tips it up. one whole second before the first of it is down: until then nothing is spent and
-   nothing is healed. three swallows, each with its third of the good; a wipe of the mouth, and it hangs at his hip again. a roll or a guard breaks it off at any time */
+   nothing is healed. three swallows, each with its third of the good; a wipe of the mouth, and it hangs at his hip again. a roll or a guard breaks it off at any time.
+   the button is held: let go before the first of it is down and it goes back unspent; let go later and the mouthful he has is the last */
 const GOU={d:2.24,sip:1,gulp:[1,1.28,1.56],each:.24,heal:.32,free:1.86,off:[.10,2.02],lip:[.50,.76,1.76,1.92]};
 /* one motion for every weapon: the weapon arm stays as this weapon is carried, everything else is the same */
 const GOUA={};
@@ -21,7 +22,10 @@ function gouAct(){const w=P.F.away?'quan':run.w;if(GOUA[w])return GOUA[w];const 
 const gouDrink=()=>begin('drink',{A:gouAct(),bk:24});
 /* every tick, drinking or not: whatever breaks it off, the gourd still finds its way home */
 function gouHand(h){const F=P.F,c=P.act,t=c&&c.n==='drink'&&!P.dead?c.t:-1,on=t>=GOU.off[0]&&t<GOU.off[1],L_=GOU.lip;F.gk=cl((F.gk||0)+(on?h/.17:-h/.16));const s=t<0?0:ss(L_[0],L_[1],t)*(1-ss(L_[2],L_[3],t));F.sip=t<0?max(0,(F.sip||0)-h/.10):s}
-function gouStep(c,h){const F=P.F,t=c.t;if(t>.12&&!c.k0){c.k0=1;SND.play('cloth',.4,1.25,pan(P.x))}if(t>.42&&!c.k1){c.k1=1;SND.play('tap',.55,1.7,pan(P.x));const p=gouLip(F);FX.add({s:'dot',x:p[0],y:p[1],vx:P.f*70,vy:-190,g:900,k0:.12,k1:.10,l:.34,c:HX('#6a3f22'),z:1})}
+const gouTap=()=>tip(by('按住 Q 不放，才喝得到','按住「饮」不放，才喝得到','按住 [LT] 不放，才喝得到'),1.6);
+function gouStep(c,h){const F=P.F,t=c.t;
+ if(!I.dh)c.let=1;if(c.let&&(c.dn||0)<GOU.gulp.length&&(!c.dn||t>=GOU.gulp[c.dn-1]+GOU.each)){if(!c.dn)gouTap();P.act=null;P.loc='';F.blend(16);return}
+ if(t>.12&&!c.k0){c.k0=1;SND.play('cloth',.4,1.25,pan(P.x))}if(t>.42&&!c.k1){c.k1=1;SND.play('tap',.55,1.7,pan(P.x));const p=gouLip(F);FX.add({s:'dot',x:p[0],y:p[1],vx:P.f*70,vy:-190,g:900,k0:.12,k1:.10,l:.34,c:HX('#6a3f22'),z:1})}
  GOU.gulp.forEach((g,i)=>{if(t<g||(c.dn||0)>i)return;c.dn=i+1;if(!i){run.flask--;P.rally=0}
   SND.play('gulp',.85,1+i*.09,pan(P.x));F.kick({nP:-150,cP:-60,y:46});const p=gouLip(F);for(let k=0;k<3;k++)FX.add({s:'drop',x:p[0],y:p[1]+4,vx:P.f*rnd(10,60),vy:-rnd(0,50),g:760,k0:rnd(.07,.13),k1:.03,l:rnd(.3,.5),c:HX('#c98a3a'),z:1});
   for(let k=0;k<7;k++)FX.add({s:'dot',x:P.x+rnd(-22,22),y:P.y-rnd(0,64),vy:-rnd(40,130),k0:rnd(.1,.24),k1:.02,l:rnd(.4,.9),c:HX('#3f9c86'),z:1})});
