@@ -29,7 +29,7 @@ function lipStep(c,h){const t=c.t,F=P.F;P.vx=P.vy=0;P.coy=.1;if(P.q)P.q.t=max(P.
  P.x=lp(lp(c.x0,c.hx,c.d0>58?ss(0,.07,t):1-(1-cl((t-.2)/.1))**2),c.x1,ss(.25,.44,t));
  if(t>.17&&!c.up){c.up=1;SND.play('cloth',.35,1.2,pan(P.x))}
  if(t>=.44){P.y=c.y1;P.gr=true;P.on=c.q;P.act=null;P.loc='';P.vx=mvx()*230;if(!c.q&&!parkHot(P.x,P.y))P.safe=[P.x,P.y];F.blend(22);SND.play('step',.5,1,pan(P.x));FX.dust(P.x,P.y,-c.s,2,.6)}}
-function setPen(){CIZ.reset();const F=P.F;P.caiBack=F.dLine=null;F.ySpin=0;F.pen=run.w;F.pin=cw()?cw().q||0:0;F.sws=null;F.tf=0;F.wh=[];F.wpts=null;F.wsl_=undefined;F.wex=undefined;F.fopen=0;F.fo=0;F.away=0;P.loc='';P.os=null;F.blend(38)}
+function setPen(){CIZ.reset();const F=P.F;P.caiBack=F.dLine=null;F.ySpin=0;if(F.pen!==run.w)F.ych=null;F.pen=run.w;F.pin=cw()?cw().q||0:0;F.sws=null;F.tf=0;F.wh=[];F.wpts=null;F.wsl_=undefined;F.wex=undefined;F.fopen=0;F.fo=0;F.away=0;P.loc='';P.os=null;F.blend(38)}
 /* how far a stroke is meant to carry, and how near he wants to stand for it */
 const rngOf=A=>(A.R||!A.limb&&PENS[run.w].R||(A.limb?106:run.w==='bian'?238:run.w==='juan'?84:A.thrust?148:run.w==='pan'?112:run.w==='dou'||run.w==='yin'?144:130))*(1+.01*af('chang')),want=A=>A.want||(A.limb?46:run.w==='bian'?122:A.thrust?84:62);
 const inArc=(p,x,y,f,A,R_)=>{const dx=(p[0]-x)*f,dy=p[1]-(y-50);return dx>(A.big||A.low?-R_:-28)&&dx<R_+p[2]*.4&&dy>-(A.snap?76:104)-(A.launch||A.slam?40:0)&&dy<(A.air?96:66)};

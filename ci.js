@@ -48,10 +48,7 @@ const ciMount=(()=>{
     span(B,h,mad3(h,W,-50.4*S,N,3.5*S));A.other=B
    }
   }else if(w==='yanchui'){
-   const d=F.A===MO.GD_yanchui?cl(F.P[PX.gw]):0,v=1-cl(F.ySpin||0),o=mad3(h,W,88*S);
-   if(d)for(let i=0;i<3;i++)o[i]=lp(o[i],J.haL[i]+W[i]*18*S,d);
-   if(F.ong!==0)o[1]=min(o[1]+v*(1-d)*S*(6+2.5*sin(F.t*3)),F.y-20*S-.24*o[2]);
-   span(A,h,o,v*(48+8*sin(F.t*3))*S)
+   const Q=chain_(F,0),o=Q[YLN+1],m=Q[4];span(A,h,o,max(0,4*(m[1]-(h[1]+o[1])/2)))
   }else if(w==='chi')span(A,h,mad3(h,W,55*S));
   else span(A,h,J.tip);
   return A

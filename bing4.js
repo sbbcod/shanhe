@@ -1,4 +1,71 @@
 'use strict';
+/* The chain of the ink-stone hammer: seven links and a heavy stone, held only at the hand. It hangs, drags and swings of itself.
+   In a stroke the stone is hauled to the end of the arm (J.tip). Only the picture is reckoned here: J.tip, by which every blow is
+   measured, is never touched, so nothing about what strikes depends on the chain. All of its state is in F.ych.
+   The hero is judged by what he is doing; whoever borrows the hammer, by how fast the arm turns. */
+const YLN=7,YLG=59/7;
+function chain_(F,dt){
+ const S=F.sc,J=F.J,W=F.wd,last=YLN+1,ox=J.haR[0]+W[0]*11*S,oy=J.haR[1]+W[1]*11*S,oz=J.haR[2]+W[2]*11*S;
+ let c=F.ych;const gap=c?Math.hypot(c.Q[0][0]-ox,c.Q[0][1]-oy):1e9;
+ if(gap>(dt>0?130:25)*S||dt>0&&(F.t-c.t>.12||F.t<c.t)){
+  c=F.ych={Q:[],V:[],O:[],G:[],d:0,w:[W[0],W[1],W[2]],t:F.t};
+  for(let i=0;i<=last;i++){const x=(11+(i>YLN?YLG*YLN+18:YLG*i))*S;c.Q.push([J.haR[0]+W[0]*x,J.haR[1]+W[1]*x,J.haR[2]+W[2]*x]);c.V.push([0,0,0]);c.O.push([0,0,0]);c.G.push(0)}
+  // taken up while the world stands still: let it fall into place before it is first seen
+  if(!(dt>0))for(let i=0;i<20;i++)chain_(F,1/60)
+ }
+ if(!(dt>0))return c.Q;
+ const {Q,V,O,G,w}=c,turn=Math.hypot(W[0]-w[0],W[1]-w[1],W[2]-w[2])/dt;
+ c.t=F.t;w[0]=W[0];w[1]=W[1];w[2]=W[2];
+ const a_=P&&F===P.F?P.act:null,on=P&&F===P.F?+!!(!P.dead&&a_&&(a_.n==='EX'||a_.g==='CH'||a_.A&&a_.A.a!==undefined)):+(turn>4.5);
+ let fold=F.A===MO.GD_yanchui?cl(F.P[PX.gw]):0;if(fold<.01)fold=0; // the last trace of a guard never quite fades by itself
+ c.d=lp(c.d,on,min(1,dt*(on?42:9)));
+ // the ground under every link and under the stone, on the storey he stands on. beyond an edge he keeps the stone up beside him
+ const map=F.ong!==undefined&&L&&L.co,st=Q[last],lk=Q[YLN],k_=1/(18*S),wx=abs(st[0]-lk[0])*k_,wy=abs(st[1]-lk[1])*k_,
+  lo_=(max(15*wy+11.5*wx,11.5*wy+14.6*wx)+(F.pin===4?9:2.2))*S,low=c.lo=lp(c.lo??lo_,lo_,min(1,dt*14)),air=F.ong===0;
+ const under=x=>{
+  if(!map||inRock(x,oy))return F.y;
+  let g=colY(x,F.y-40);if(g!==null&&g<F.y-90)return F.y;
+  for(const l of L.led)if(!l.off&&x>l.x0-3&&x<l.x1+3&&l.y>F.y-22&&(g===null||l.y<g))g=l.y;
+  return g!==null&&g<F.y+34*S?g:air?g??1e9:null
+ };
+ for(let i=1;i<=last;i++){
+  // the stone is broad: it lies on the higher of what is under its two sides. ground that comes up under it lifts it, never throws it
+  const x=Q[i][0],b=i===last?10*S:0;let g=under(x)??F.y;
+  if(b)g=min(g,under(x-b)??1e9,under(x+b)??1e9);
+  g-=F.y;G[i]=abs(g-G[i])<4*S?lp(G[i],g,min(1,dt*9)):max(g,min(G[i],g+80*S)-700*S*dt)
+ }
+ const n=min(4,Math.ceil(dt/.009)),h=dt/n,all=(YLG*YLN+18)*S,damp=Math.exp(-h*2.2),u=1-Math.exp(-h*260*c.d*c.d),rest=!air&&!fold;
+ // where it lies at rest: the way the hand points, drawn in until there is something under it
+ let far=0;
+ if(rest){
+  const dy=F.y-15*S-oy,f=W[0]<0?-1:1;far=Math.sqrt(max(0,(.93*all)**2-dy*dy));
+  while(far>14*S&&under(ox+f*(far+11*S))===null)far-=8*S;
+  far*=f
+ }
+ for(let s=0;s<n;s++){
+  for(let i=1;i<=last;i++){const q=Q[i],v=V[i],o=O[i];o[0]=q[0];o[1]=q[1];o[2]=q[2];v[1]+=2300*h;for(let e=0;e<3;e++){v[e]*=damp;q[e]+=v[e]*h}}
+  for(let e=0;e<3;e++)st[e]=lp(st[e],J.haR[e]+W[e]*88*S,u);
+  if(rest)st[0]=lp(st[0],ox+far,(1-Math.exp(-h*7))*(1-c.d));
+  st[2]=lp(st[2],oz,1-Math.exp(-h*8));
+  const q0=Q[0];q0[0]=ox;q0[1]=oy;q0[2]=oz;
+  for(let k=0;k<12;k++){
+   if(fold)for(let e=0;e<3;e++){lk[e]=lp(lk[e],J.haL[e],fold);st[e]=lp(st[e],J.haL[e]+W[e]*18*S,fold)}
+   for(let m=0;m<last;m++){
+    const i=k&1?last-1-m:m,a=Q[i],b=Q[i+1],l=(i===YLN?18:YLG)*S,x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],d=Math.hypot(x,y,z)||1,
+     A=i?1:0,B=i===YLN?.12:1,e=(d-l)/d/(A+B);
+    a[0]+=x*e*A;a[1]+=y*e*A;a[2]+=z*e*A;b[0]-=x*e*B;b[1]-=y*e*B;b[2]-=z*e*B
+   }
+   for(let i=1;i<=last;i++){const g=F.y+G[i]-(i===last?low:3*S)-Q[i][2]*.24;if(Q[i][1]>g)Q[i][1]=g}
+  }
+  // iron does not stretch: from the hand outwards every link has its own length
+  for(let i=0;i<last;i++){const a=Q[i],b=Q[i+1],l=(i===YLN?18:YLG)*S,d=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1,r=l/d;for(let e=0;e<3;e++)b[e]=a[e]+(b[e]-a[e])*r}
+  for(let i=1;i<=last;i++){
+   const v=V[i],q=Q[i],o=O[i];for(let e=0;e<3;e++)v[e]=cl((q[e]-o[e])/h,-2600,2600);
+   if(q[1]>F.y+G[i]-(i===last?low:3*S)-q[2]*.24-.5*S){v[0]*=Math.exp(-h*14);v[2]*=.8;if(v[1]>0)v[1]=0}
+  }
+ }
+ return Q
+}
 /* Five weapons built on the solved hands. The same models turn on the rack.
    PIN supplies the fittings, metal and tassels. Vermilion lacquer only on narrow handles. */
 {
@@ -28,11 +95,11 @@
   frames(path.length,0,0,1);loft(path.length,K,UVS[tex])
  }
  // Hollow eyes, wheel rims and chain links. Seamless torus with a diamond section.
- function ring(o,X,Y,Z,a,b,w,S,tex,K=10){
+ function ring(o,X,Y,Z,a,b,w,S,tex,K=10,e=0){ // e: how far the two ends are drawn apart, for an oval link
   const M=GL.M,U=UVS[tex],base=M.n,C=circ(K),D=circ(4);
   for(let i=0;i<=K;i++){
    const c=C[i][0],s=C[i][1],x=X[0]*c+Y[0]*s,y=X[1]*c+Y[1]*s,z=X[2]*c+Y[2]*s;
-   const px=o[0]+(X[0]*a*c+Y[0]*b*s)*S,py=o[1]+(X[1]*a*c+Y[1]*b*s)*S,pz=o[2]+(X[2]*a*c+Y[2]*b*s)*S;
+   const g=a*c+(abs(c)<.01?0:c>0?e:-e),px=o[0]+(X[0]*g+Y[0]*b*s)*S,py=o[1]+(X[1]*g+Y[1]*b*s)*S,pz=o[2]+(X[2]*g+Y[2]*b*s)*S;
    for(let j=0;j<=4;j++){
     const u=D[j][0],v=D[j][1],nx=x*u+Z[0]*v,ny=y*u+Z[1]*v,nz=z*u+Z[2]*v;
     M.v(px+w*nx*S,py+w*ny*S,pz+w*nz*S,nx,ny,nz,lp(U[0],U[2],j*.25),lp(U[1],U[3],i/K))
@@ -279,38 +346,31 @@
   {rh:[-13,-12,10],rd:[.74,.32,-.54],lh:[12,-12,6]},
   {rh:[21,-5,7],rd:[.19,.98,.09],lh:[10,-5,5],cY:30,cP:12});
 
+ // On the rack or on a card nothing pulls: the stone hangs off its chain, or the chain sags between the two.
+ function hangs(F,h,D,S,t){
+  const Q=[],flat=F.spun?0:cl(1.3-abs(D[1])*1.6),side=F.spun||flat?0:sin(t*1.7)*3.2;
+  for(let i=0;i<=YLN+1;i++){
+   const k=min(1,i/YLN),x=11+YLG*YLN*k*(1-.13*flat)+(i>YLN?18:0),b=4*k*(1-k);
+   const p=mad3(h,D,x*S);p[0]+=side*k*k*S;p[1]+=(15*b+(i>YLN?-3:0))*flat*S;Q.push(p)
+  }
+  return Q
+ }
  /* The black tortoise. Its beak bites the last link, its shell serves as the inkstone.
     The hollow in the stone takes a moving crescent of light as the ink banks up against its lip. */
  const feet=[[11,12],[12,-11],[-12,-11],[-11,12]];
  ARMS_.yanchui=(F,rod)=>{
-  const M=GL.M,q=PIN[F.pin||0],S=F.sc,h=handOf(F,0,13),D=nrm(F.wd),U=UVS,spin=cl(F.ySpin||0),t=F.t||0;
+  const M=GL.M,q=PIN[F.pin||0],S=F.sc,rack=F.bare&&!F.spun&&F.wd[1]<-.5,D=nrm(rack?mad3(zero,F.wd,-1):F.wd),h=rack?mad3(F.J.haR,D,-108*F.sc):handOf(F,0,13),U=UVS,spin=cl(F.ySpin||0),t=F.t||0;
   slung_(F);grip(F,h,D,rod,-14,11,40);rim_(h,D,7.6,11.6,3.65,S,q,41);
-  // In guard the other hand catches the last link. The rest of the chain hangs in a bight.
-  const fold=!F.bare&&F.A===MO.GD_yanchui?cl(F.P[PX.gw]):0,origin=mad3(h,D,11*S),o=mad3(h,D,88*S);
-  if(fold)for(let i=0;i<3;i++)o[i]=lp(o[i],F.J.haL[i]+D[i]*18*S,fold);
-  if(!F.bare&&F.ong!==0){
-   // leave space for the stone under the end of the chain when it scrapes the ground
-   const floor=F.y-20*S-.24*o[2];
-   o[1]=min(o[1]+(1-spin)*(1-fold)*S*(6+2.5*sin(t*3)),floor)
-  }
-  const W=nrm([o[0]-origin[0],o[1]-origin[1],o[2]-origin[2]]),[N,Z]=axes(F,W),
-   at=slot(F,o,W,N,Z),anchor=at(-18),side=F.bare?0:cl(-(F.wx||0)*.013,-5,5),
-   sag=F.bare?2:(1-spin)*(12+2*sin(t*3)),
-   link=k=>{
-    const b=k*(1-k)*4,u=lp(k,.5-.5*cos(k*PI),fold);
-    return[lp(origin[0],anchor[0],u)+side*b*S,lp(origin[1],anchor[1],u)+lp(sag*b,28*sin(PI*k),fold)*S,lp(origin[2],anchor[2],u)]
-   };
-  let a=origin;
-  M.id=42;M.sp=1.13;M.gw=F.glow+(q.fg||0)*.65;
-  for(let i=1;i<=11;i++){
-   const b=link(i/11),v=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...v),X=nrm(v),
-    Y=nrm(crs(Z,X)),A=crs(X,Y),c=mad3(a,v,.5);
-   if(i%2){
-    tone_(q.rt);ring(c,X,Y,A,l*.5/S+.91,2.30,1.06,S,q.n?q.cu:'steel',8)
-   }else{
-    tone_(night);ring(c,X,A,Y,l*.5/S+.91,2.24,1.3,S,'steel',7)
-   }
-   a=b
+  const Q=F.bare?hangs(F,h,D,S,t):chain_(F,0),o=Q[YLN+1],anchor=Q[YLN];
+  const W=nrm([o[0]-anchor[0],o[1]-anchor[1],o[2]-anchor[2]]),[N,Z]=axes(F,W),at=slot(F,o,W,N,Z);
+  // Oval links, by turns face on and edge on, each one through the next.
+  M.sp=1.13;M.gw=F.glow+(q.fg||0)*.65;
+  for(let i=0;i<YLN;i++){
+   const a=Q[i],b=Q[i+1],v=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...v)/S,X=nrm(v);
+   let Y=crs(Zflat,X);Y=Math.hypot(...Y)<.1?N:nrm(Y);
+   const A=crs(X,Y),r=i%2?1.22:.2,U_=mad3(zero,Y,cos(r),A,sin(r)),V=crs(X,U_),c=mad3(a,v,.5);
+   M.id=i%2?40:42;tone_(i%2?[.62,.62,.7]:q.rt);
+   ring(c,X,U_,V,2.7,3.5,1.12,S,q.n&&!(i%2)?q.cu:'steel',12,max(.6,l*.5-.45))
   }
   tone_();M.gw=F.glow;M.sp=.43;M.id=43;
   // clipped corners: the broad foot below the narrow waist

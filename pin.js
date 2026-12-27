@@ -283,7 +283,7 @@ function pinFleck(J,tx,ty,h){const q=P.F.pin||0;if(q<3||Math.random()>h*(q===4?9
  if(q===5)FX.add({s:'drop',x,y,vx:rnd(-30,30),vy:rnd(-30,60),g:500,k0:rnd(.12,.3),k1:.03,l:rnd(.25,.5),c:HX('#3a1a4a'),vel:1,z:0});
  else FX.add({s:'dot',x,y,vx:rnd(-40,40),vy:rnd(-90,20),g:120,k0:rnd(.08,.2),k1:.02,l:rnd(.3,.7),c:HX(q===4&&Math.random()<.5?'#ffffff':'#ffd05a'),ad:0x50000000,z:1})}
 /* standing still with it: the finest sheds a drop of gold now and then, a living one breathes out small words */
-let pinT=0;function pinIdle(h){const F=P.F,q=F.pin||0;if(q<3||q===5&&P.act)return;if((pinT-=h)>0)return;const j=F.J.tip,x=j[0],y=j[1]+j[2]*.24;
+let pinT=0;function pinIdle(h){const F=P.F,q=F.pin||0;if(q<3||q===5&&P.act)return;if((pinT-=h)>0)return;const j=F.pen==='yanchui'&&F.ych?F.ych.Q[YLN+1]:F.J.tip,x=j[0],y=j[1]+j[2]*.24;
  if(q===3){pinT=1.9;FX.add({s:'drop',x,y,vy:12,g:620,k0:.2,k1:.16,l:.62,c:HX('#e8b030'),vel:1,z:1});FX.add({s:'glow',x,y,k0:.12,k1:.34,l:.3,a:.7,c:HX('#ffd98a'),ad:0xb0000000,z:1})}
  else if(q===4){pinT=.34;const s='一笔山河入画来'[Math.random()*7|0];if(Math.random()<.3)FX.n.push({x:x+rnd(-14,14),y:y-6,s,st:0,vx:rnd(-8,8),vy:-34,t:.08,l:1.3,k:.42});FX.add({s:'dot',x:x+rnd(-12,12),y:y+rnd(-8,8),vy:-rnd(24,60),k0:rnd(.07,.15),k1:.02,l:rnd(.5,1),c:HX(Math.random()<.4?'#ffffff':'#ffe08a'),ad:0x40000000,z:1})}
  else{pinT=.55;FX.add({s:'puff'+(Math.random()*3|0),x:x+rnd(-8,8),y,vx:rnd(-14,14),vy:-rnd(14,40),k0:.08,k1:.3,l:.7,a:.5,c:HX('#3a1a4a'),z:0})}}
