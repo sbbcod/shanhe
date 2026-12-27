@@ -278,7 +278,7 @@ BUILD.qinyuan=e=>{const M=GL.M,U=UVS,{s,f,cp,sp}=xuQ(e),Zs=[0,0,1],yw=.34,at=(x,
 /* ================= the book ================= */
 Object.assign(SIG3,{yumin:'xuan',qinyuan:'xuan'});Object.assign(COINS,{yumin:5,qinyuan:2});Object.assign(WHO3,{yumin:'羽民',qinyuan:'钦原',haz_yunhai:'云海'});
 XIAO.yumin=['xuan','《海外南经》：羽民国，其为人长头，身生羽。郭璞说他能飞，飞不远。跳起来能在天上挂好一阵。','在天上碰他一下，翅膀就折了，掉下来半天爬不起来。罡风里他也站不稳。'];
-XIAO.qinyuan=['xuan','《西山经》：有鸟焉，其状如蜂，大如鸳鸯，名曰钦原，蠚鸟兽则死，蠚木则枯。','前两根刺不要紧，第三根会炸。它扎过来时挡住，刺一断它自己就死了。'];
+XIAO.qinyuan=['xuan','《西山经》：有鸟焉，其状如蜂，大如鸳鸯，名曰钦原，蠚鸟兽则死，蠚木则枯。','每一刺都掉血，连中三刺还会炸。它扎过来时挡住，刺一断它自己就死了。'];
 /* what is still sticking in him */
 {const d0=PLACE.xuan.draw;PLACE.xuan.draw=(z,x0,x1,y0,y1)=>{d0(z,x0,x1,y0,y1);if(z!==1||!xuStuck()||P.dead)return;const J=P.F.J.chest,g=.5+.5*sin(T*(xuSt.n>1?15:6));for(const[a,b,d]of xuSt.a){const x=J[0]+a,y=P.y+b+(J[1]-(P.y-58))*.6,r=d>0?2.9:.24;GL.putr(FXS.glow,x,y,0,.34+.12*g,.34+.12*g,.55,HX('#9a4ad0'),0x80000000);GL.putr(FXS.lens,x-d*7,y-3,r,.16,.72,1,HX('#2a1038'));GL.putr(FXS.lens,x-d*7,y-3,r,.07,.5,1,HX('#d8a8ff'))}}}
 Object.assign(PLACE.xuan,{clear(){xuSt.n=0;xuSt.a=[]}});

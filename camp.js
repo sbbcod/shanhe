@@ -132,7 +132,7 @@ function buildRest(b){const L=blankLevel('rest',b,'ting',3400),S=run.rs||(restIn
  st_('desk',946,{lab:()=>S.scr?'':'展卷',f(){S.scr=1;SND.play('paper',.9);UI.pick()}});
  st_('mill',1230,{lab:()=>'磨笔',f(){UI.tab('mo')}});counter(L,st_,1860);
  folk(L,ren('yao')?'yao':'cha',510,G(510),-1);if(ren('shuo'))folk(L,'shuo',1050,G(1050),-1);if(ren('tie'))folk(L,'tie',1330,G(1330),-1);
- const mm=t=>`${t/60|0}分${String(t%60|0).padStart(2,'0')}秒`;for(const[k,x,z,yes,no]of[['d1',2390,'快','来得快，开着',`${mm(LIMT[b])}之内赶到才开。这回用了${mm(S.t)}`],['d2',2550,'稳','没挨打，开着',`一下不挨，连斩 ${LIMK[b]} 个才开。这回最多 ${S.k} 个`]]){const q=st_('niche',x,{d:k,z,no,w:46});if(S[k]===1)L.items.push(q.it={x,y:q.y,k:'chest',rare:1})}
+ const mm=t=>`${t/60|0}分${String(t%60|0).padStart(2,'0')}秒`;for(const[k,x,z,yes,no]of[['d1',2390,'快','来得快，开着',`${mm(LIMT[b])}之内赶到才开。这回${S.t>LIMT[b]&&S.t<LIMT[b]+1?'慢了不到一秒':'用了'+mm(S.t)}`],['d2',2550,'稳','没挨打，开着',`一下不挨，连斩 ${LIMK[b]} 个才开。这回最多 ${S.k} 个`]]){const q=st_('niche',x,{d:k,z,no,w:46});if(S[k]===1)L.items.push(q.it={x,y:q.y,k:'chest',rare:1})}
  {const x0=S.way.length>1?2876:3036;L.roads=S.way.map((r,i)=>({...r,x:x0+i*320,y:G(x0+i*320)}))}for(const r of L.roads)st_('road',r.x,{r,w:92,lab:()=>'入画',f(){if(st!=='play')return;UI.fade(()=>UI.onward('map',{sc:r.sc,mod:r.mod}))}});
  for(const x of[420,770,1100,2310])L.dec.push({x,y:G(x)+4,i:x%5===0?0:3,s:.8+Math.random()*.4,f:Math.random()<.5?-1:1});L.blooms.push({x:L.len/2,y:0,r:9000,t:9,l:1});L.bare=[[430,770,0],[840,1050,0],[1130,1360,0],[1450,2260,0],[2310,2630,0],[2760,3340,-72]];return L}
 /* ================= the house. it gets its colour back a patch at a time: one for each of the great ones he has beaten ================= */

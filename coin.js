@@ -18,7 +18,7 @@ function buy(o){if(o.g==='jin')return goldBuy(o);if(o.g==='gourd'&&run.flask>=9)
 const penWorth=o=>coinGain([4,8,14,24,40,16][o.q||0]);
 function pay(n,why,quiet){if(run.coin<n){SND.play('wood',.6,.7);tip(`铜钱不够，还差 ${n-run.coin} 文`,1.8);return false}run.coin-=n;run.spent=(run.spent||0)+n;if(why){const q=run.sp=run.sp||{};q[why]=(q[why]||0)+n}if(!quiet){SND.play('coin',.9,.85);SND.play('coin',.6,1.1)}return true}
 /* a weapon he has no use for */
-function pawn(o){if(!o||o.k!=='pen'||o.got||o.grp)return;const v=penWorth(o);o.got=1;coins(o.x,o.y-40,v,1);SND.play('coin',.8);FX.say(o.x,o.y-70,`当 ${v} 文`,4,.9);puffAt(o.x,o.y-40)}
+function pawn(o){if(!o||o.k!=='pen'||o.got||o.grp)return;const v=penWorth(o);o.got=1;coins(o.x,o.y-40,v,1);if(L.st&&!run.base)stash();SND.play('coin',.8);FX.say(o.x,o.y-70,`当 ${v} 文`,4,.9);puffAt(o.x,o.y-40)}
 /* ---- grinding ---- */
 /* to have the lines cut anew costs half as much again each time, counted for that weapon as long as this journey lasts. one line may be told to stay: then it is twice that, and only the others go */
 const again=(p,n)=>{const v=bill(p)*Math.pow(1.5,n||0);return v<20?Math.round(v):Math.round(v/5)*5},upCost=q=>bill([25,50,90][q.q]),kept=q=>q.kp&&q.af.length>1&&q.af.includes(q.kp)?q.kp:'',reCost=q=>again(8,(run.rw||{})[q.w])*(kept(q)?2:1);
@@ -31,4 +31,4 @@ function rePen(q){if(!q.q||!q.af.length||q.q>4||!pay(reCost(q),'换词'))return;
 const reDeal=()=>again(8,run.rd),payDeal=()=>{const n=reDeal();if(run.coin<n||!pay(n,'重发展卷'))return false;run.rd=(run.rd||0)+1;return true};
 /* first weapons one may set out with */
 const OWN_COST={lang:0,quan:8,pan:8,fei:12,zhu:14,shan:14,dou:16,bian:18,yin:20,juan:22,mo:16,san:18,suan:20,cai:12,dou2:18,chi:14,gong:20,yanchui:22};
-save.own=save.own||{lang:1};if(!WPN[save.s0])save.s0='lang';
+save.own=save.own||{lang:1};if(!WK.includes(save.s0))save.s0='lang';

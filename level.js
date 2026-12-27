@@ -3,7 +3,7 @@
    the long ones, cut in the shape of a character, are in map.js; the places to rest are in camp.js ---- */
 const ACTN=['第一幕','第二幕','第三幕'],MUL=[1,2.1,3.6];
 /* the way on is chosen, not given */
-const MODS={xian:{n:'险路',d:'多两只精英，每场围杀多一波。展卷出珍品的机会大增',c:'险'},you:{n:'幽径',d:'敌人少三成，路上多两颗桃。但少一场围杀，也就少一次展卷',c:'幽'},bao:{n:'宝山',d:'多两口宝箱，箱里的兵器更好。敌人的血厚两成',c:'宝'},yu:{n:'夜雨',d:'敌人一开始就浸着墨，火和雷格外凶。他们出手也更勤',c:'雨'}};
+const MODS={xian:{n:'险路',d:'围杀最后一波有精英，每场多一波。展卷更容易遇上好卷',c:'险'},you:{n:'幽径',d:'敌人通常更少，路上有时能多捡桃。围杀少了，展卷也会少',c:'幽'},bao:{n:'宝山',d:'有时能多开宝箱，箱里的兵器更好。敌人的血厚两成',c:'宝'},yu:{n:'夜雨',d:'敌人一开始就浸着墨，火和雷格外凶。他们出手也更勤',c:'雨'}};
 const blankLevel=(kind,b,sc,len)=>({kind,b,sc,bio:sceneOf(sc),mod:run&&run.mod||'',co:Array.from({length:Math.ceil(len/COL)},()=>[]),bk:[],back:[],led:[],foes:[],items:[],dec:[],blooms:[],ar:[],tf:[],gm:[],wp:[],win:[],bare:null,y0:-900,y1:560,len,start:{x:200,y:0},exit:null,total:1,done:0});
 /* everything that stands on the ground stands on it exactly */
 const sit=(L,x,y)=>{const c=L.co[Math.floor(x/COL)];if(!c||!c.length)return y;const f=c[gap_(c,y)+1];return f>=VOID?y:f};

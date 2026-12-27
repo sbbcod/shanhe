@@ -47,23 +47,23 @@ function stallLay(vis,lay){const F=L.shop&&L.shop.F;if(F&&vis(F.x))lay(.9,z=>F.b
    L.qn: places of his own along the road, {k,x,y}. none of them stands across it: behind the golden lock there is no road, only a thing.
    L.qs: what can be pressed there. {x,y,w: how near, h: how high its words hang, v: the word on the button, pay: the price, lab, say, f} */
 /* level floor for something w to each side of x, with nothing on it, over it or beside it. its height, or null */
-function flat_(L,x,y,w,own){const g=sit(L,x,y),c=L.co[Math.floor(x/COL)];if(abs(g-y)>70||!c||!c.length||g-c[gap_(c,g-20)]<290)return null;for(let u=-w;u<=w;u+=COL*2)if(abs(sit(L,x+u,g-30)-g)>8)return null;
+function flat_(L,x,y,w,own,roofs){const g=sit(L,x,y),col=L.co[Math.floor(x/COL)],c=roofs?.get(col)||col;if(abs(g-y)>70||!c||!c.length||g-c[gap_(c,g-20)]<290)return null;for(let u=-w;u<=w;u+=COL*2)if(abs(sit(L,x+u,g-30)-g)>8)return null;
  const at=(a,b,p,q,d=0)=>b>x-w-d&&a<x+w+d&&q>g-250&&p<g+70,on=(q,d)=>!!q&&at(q.x,q.x,q.y,q.y,d);
  if(L.led.some(l=>!l.hid&&at(l.x0,l.x1,l.y,l.y,4))||L.bk.some(b=>at(b.x0,b.x1,b.y0,b.y1,20))||L.items.some(i=>on(i,30))||L.wp.some(q=>on(q,54))||L.qn.some(q=>on(q,own?90:240))||!own&&L.ar.some(r=>at(r.x0,r.x1,r.y,r.y,190)))return null;
  if(L.gm.some(q=>{const b=q.b||q,X=q.x??0;return at(b.x0??X-50,b.x1??X+50,q.k==='pend'?q.y:b.y0??q.y??g,q.k==='pend'?q.y+q.l:b.y1??q.y??g,36)}))return null;
  if(own!==2&&on(L.shop,330)||on(L.exit,230)||on(L.gate0,220)||on(L.start,80)||on(L.altar,390)||on(L.cage,130)||L.nav.E.some(e=>(e.st||[]).some(s=>abs(s.x-x)<SHW/2+w+20&&g>s.y0-60&&g<s.y1+60)))return null;return g}
 const jie_=()=>!!run.box&&!run.box.r;
 /* the same number, the same places: rnd is the one the mountain was made with */
-function qianMade(L,rnd){L.qn=[];L.qs=[];if(!run||run.demo)return;const V=L.nav,{N,E}=V,D=roads(V,V.st.n).D,far=D[V.ex.n]||1,b=cl(L.b|0,0,2),SL=[];
+function qianMade(L,rnd,roofs){L.qn=[];L.qs=[];if(!run||run.demo)return;const V=L.nav,{N,E}=V,D=roads(V,V.st.n).D,far=D[V.ex.n]||1,b=cl(L.b|0,0,2),SL=[];
  const put=(k,p,o)=>{const q={k,x:p[0],y:p[1],...o};L.qn.push(q);const w=PLC[k].w;L.bare.push([q.x-w,q.x+w,q.y]);L.dec=L.dec.filter(d=>d.k==='hang'||abs(d.x-q.x)>w+30||abs(d.y-q.y)>50);PLC[k].made(q,L);return q};
- if(L.shop){const s=L.shop;L.bare.push([s.x-240,s.x+290,s.y]);for(const d of[336,352,320,-296,-316,-340]){const g=flat_(L,s.x+d,s.y,44,2);if(g===null)continue;L.bare.push([s.x+d-64,s.x+d+50,g]);L.dec=L.dec.filter(q=>q.k==='hang'||abs(q.x-s.x-d)>70||abs(q.y-g)>50);L.qs.push(boxSpot(s.x+d,g,L.b));break}}
+ if(L.shop){const s=L.shop;L.bare.push([s.x-240,s.x+290,s.y]);for(const d of[336,352,320,-296,-316,-340]){const g=flat_(L,s.x+d,s.y,44,2,roofs);if(g===null)continue;L.bare.push([s.x+d-64,s.x+d+50,g]);L.dec=L.dec.filter(q=>q.k==='hang'||abs(q.x-s.x-d)>70||abs(q.y-g)>50);L.qs.push(boxSpot(s.x+d,g,L.b));break}}
  for(const e of L.exit?L.exit.to==='fork'?L.roads:[L.exit]:[])L.qs.push({id:'jiao',x:e.x,y:e.y,w:88,h:60,v:'交',pay:()=>robbed()?1e9:0,lab:()=>!run.box?null:robbed()?'先打退劫镖的':`交镖，得 ${bxPay(run.box)} 文`,f:boxGive});
  // a plain road is for walking: nothing to bet on, nothing behind bars
  if(SCN[L.sc]&&SCN[L.sc].base)return;
  // beside each way into a ring, a gate with two boards. an end that is shut by rock needs none
- L.ar.forEach((r,i)=>{r.n=r.w.reduce((c,w)=>c+w.length,0);r.bk=Object.keys(BET).map(k=>[rnd(),k]).sort((a,c)=>a[0]-c[0]).map(q=>q[1]);for(const s of[-1,1]){const e=s<0?r.x0:r.x1,X=e+s*150,c=L.co[Math.floor(X/COL)];if(!c||!c.length||inRock_(L,X,r.y-60))continue;for(const d of[4,24,44,64,-20,-44]){const x=e-s*d,g=flat_(L,x,r.y,88,1);if(g===null)continue;r[s<0?'m0':'m1']=max(150,d+126);put('ring',[x,g],{s,i,r});break}}});
+ L.ar.forEach((r,i)=>{r.n=r.w.reduce((c,w)=>c+w.length,0);r.bk=Object.keys(BET).map(k=>[rnd(),k]).sort((a,c)=>a[0]-c[0]).map(q=>q[1]);for(const s of[-1,1]){const e=s<0?r.x0:r.x1,X=e+s*150,c=L.co[Math.floor(X/COL)];if(!c||!c.length||inRock_(L,X,r.y-60))continue;for(const d of[4,24,44,64,-20,-44]){const x=e-s*d,g=flat_(L,x,r.y,88,1,roofs);if(g===null)continue;r[s<0?'m0':'m1']=max(150,d+126);put('ring',[x,g],{s,i,r});break}}});
  E.forEach((e,i)=>{if(e.v||e.hid)return;const a=N[e.a],c=N[e.b];for(let x=a.X+300;x<c.X-300;x+=40)SL.push([x,a.Y,min(D[e.a]+x-a.X,D[e.b]+c.X-x)/far,V.main.includes(i)])});
- const find=(w,want,on)=>{let o=null,m=-1e9;for(const[x,y,d,mn]of SL){const v=(mn===on?.8:0)-abs(d-want)*1.5+rnd()*.3;if(v<=m)continue;const g=flat_(L,x,y,w);if(g!==null){m=v;o=[x,g]}}return o},kinds=rnd()<.5?['pen','scroll']:['scroll','pen'];
+ const find=(w,want,on)=>{let o=null,m=-1e9;for(const[x,y,d,mn]of SL){const v=(mn===on?.8:0)-abs(d-want)*1.5+rnd()*.3;if(v<=m)continue;const g=flat_(L,x,y,w,0,roofs);if(g!==null){m=v;o=[x,g]}}return o},kinds=rnd()<.5?['pen','scroll']:['scroll','pen'];
  {let p=find(84,b?.42:.58,true);if(p)put('vault',p,{g:lockUp(L,kinds[0])});if(p=find(80,.28,true))put('shrine',p,{});if(b&&(p=find(84,.75,false)))put('vault',p,{g:lockUp(L,kinds[1])})}}
 const inRock_=(L,x,y)=>{const c=L.co[Math.floor(x/COL)];if(!c||!c.length)return true;const j=gap_(c,y);return y>c[j+1]||y<c[j]};
 /* what is behind the bars: a scroll of the better sort, or a weapon. the weapon is written down, so that opening the page again does not bring another */
@@ -270,12 +270,12 @@ function smithPage(box){$('hs').textContent=`铜钱 ${run.coin} 文。`+(run.ws.
 const dangV=q=>coinGain(Math.round(PENP[q.q||0]*.45)),shuV=q=>Math.round(PENP[q.q||0]*.65),SEND=50;
 function counter(L,st_,X){const y=sit(L,X,0);st_('gui',X,{w:0});L.shop={x:X+27,y,inn:1,d:314};
  st_('ji',X-295,{w:44,v:'寄',pay:()=>sendN()||10,lab:()=>`寄 ${sendN()||10} 文，得 ${(sendN()||10)/10} 墨魄`,say:()=>'寄回草堂，十文换一滴墨魄：人倒了也不丢',f:sendHome});
- st_('dang',X-205,{w:44,v:()=>run.dg?'赎':'当',pay:()=>run.dg?shuV(run.dg):run.ws.length>1?0:1e9,lab:()=>run.dg?`赎回${WPN[run.dg.w].n}，${shuV(run.dg)} 文`:run.ws.length>1?`当掉${WPN[run.w].n}，${dangV(cw())} 文`:'只剩一把，不收',say:()=>run.dg?run.lvl>run.dg.l?'这回不赎，就归柜上了':'下一处歇脚也能赎，过了就归柜上':run.ws.length<2?'':run.lvl>0?'前头再没有歇脚处了：当掉就是卖掉':`九出十三归：拿走 ${dangV(cw())} 文，下一处歇脚拿 ${shuV(cw())} 文来赎`,f:pawnHand});
+ st_('dang',X-205,{w:44,v:()=>run.dg?'赎':'当',pay:()=>run.dg?shuV(run.dg):run.ws.length>1?0:1e9,lab:()=>run.dg?`赎回${WPN[run.dg.w].n}，${shuV(run.dg)} 文`:run.ws.length>1?`当掉${WPN[run.w].n}，${dangV(cw())} 文`:'只剩一把，不收',say:()=>run.dg?run.lvl>0?'这回不赎，就归柜上了':'下一处歇脚也能赎，过了就归柜上':run.ws.length<2?'':run.lvl>0?'最后一处歇脚，出门就不能赎了':`九出十三归：拿走 ${dangV(cw())} 文，下一处歇脚拿 ${shuV(cw())} 文来赎`,f:pawnHand});
  st_('biao',X+272,boxSpot(X+272,y,run.lvl+1,{k:'biao',h:0}));folk(L,'zhang',X-384,y,1)}
 const sendN=()=>min(SEND,Math.floor(run.coin/10)*10);
 function sendHome(){const n=sendN();if(!pay(n||10,'寄回家'))return;const s=n/10;save.soul+=s;run.sent=(run.sent||0)+s;stash();SND.play('paper',.7);SND.play('chime',.6,1.2);FX.say(P.x,P.y-120,`墨魄 +${s}`,0,1);for(let i=0;i<s;i++)FX.add({s:'drop',x:P.x+rnd(-20,20),y:P.y-60,vy:-rnd(120,300),vx:rnd(-40,40),r:-PI/2,k0:rnd(.2,.4),k1:.05,l:rnd(.4,.8),c:HX('#58c0aa'),z:1})}
 function pawnHand(){const d=run.dg;if(d){if(!pay(shuV(d),'赎兵器'))return;run.dg=null;SND.play('chime',.7);if(run.ws.length<2){run.ws.push({w:d.w,q:d.q,af:d.af,cd:0});FX.say(P.x,P.y-120,WPN[d.w].n,1,1)}else L.items.push({x:P.x,y:P.y,k:'pen',w:d.w,q:d.q,af:d.af,fall:1,vy:-300,vx:P.f*60});stash();return}
- if(run.ws.length<2){SND.play('wood',.6,.7);return}const o=cw(),v=dangV(o);run.dg={w:o.w,q:o.q,af:o.af,l:run.lvl};run.ws.splice(run.si,1);run.si=0;run.w=cw().w;P.act=null;P.ci=0;P.tr.end();P.tr2.end();setPen();begin('pick',{bk:30,keep:1});coins(P.x,P.y-60,v,1);SND.play('wood',.8,.9);SND.play('coin',.8);FX.say(P.x,P.y-120,`当 ${v} 文`,4,1);later(1.6,()=>L.st&&stash())}
+ if(run.ws.length<2){SND.play('wood',.6,.7);return}const o=cw(),v=dangV(o);run.dg={w:o.w,q:o.q,af:o.af,l:run.lvl};run.ws.splice(run.si,1);run.si=0;run.w=cw().w;P.act=null;P.ci=0;P.tr.end();P.tr2.end();setPen();begin('pick',{bk:30,keep:1});coins(P.x,P.y-60,v,1);SND.play('wood',.8,.9);SND.play('coin',.8);FX.say(P.x,P.y-120,`当 ${v} 文`,4,1);stash()}
 /* what was not fetched at the inn after is gone */
 const dangGone=()=>{const d=run.dg;if(d&&run.at==='map'&&run.lvl>d.l+1){run.dg=null;later(2.6,()=>note(`${WPN[d.w].n}没赎，归柜上了`,5))}};
 /* a journey begun under the old rules: whatever was in the bag or in the bank is copper in the hand, once */

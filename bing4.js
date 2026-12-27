@@ -22,7 +22,9 @@ function chain_(F,dt){
  // the ground under every link and under the stone, on the storey he stands on. beyond an edge he keeps the stone up beside him
  const map=F.ong!==undefined&&L&&L.co,st=Q[last],lk=Q[YLN],k_=1/(18*S),wx=abs(st[0]-lk[0])*k_,wy=abs(st[1]-lk[1])*k_,
   lo_=(max(15*wy+11.5*wx,11.5*wy+14.6*wx)+(F.pin===4?9:2.2))*S,low=c.lo=lp(c.lo??lo_,lo_,min(1,dt*14)),air=F.ong===0;
+ const ride=map&&!air&&P&&F===P.F&&P.on;
  const under=x=>{
+  if(ride?.up)return x>=ride.x0-3&&x<=ride.x1+3?ride.y:null;
   if(!map||inRock(x,oy))return F.y;
   let g=colY(x,F.y-40);if(g!==null&&g<F.y-90)return F.y;
   for(const l of L.led)if(!l.off&&x>l.x0-3&&x<l.x1+3&&l.y>F.y-22&&(g===null||l.y<g))g=l.y;
@@ -283,14 +285,14 @@ function chain_(F,dt){
   M.id=46;M.sp=.32;tone_(q.t);thread(h,at(27),4.7,S,q.m,6.1);tone_();
   rim_(h,D,0,3,5.4,S,q,47);rim_(h,D,24,27,6.74,S,q,47);
   M.id=46;tone_(deep);ball(at(27),N,Z,D,5.57*S,UVS.flat,8,.28);tone_();
-  // The middle arrow is tallest. Once an arrow is nocked the corresponding feather is gone.
+  // Seven feathers stand for the twenty. The middle one is tallest, the outer ones go first.
   M.id=48;M.sp=.36;
-  for(let i=0;i<(F.gCount??3);i++){
-   const j=i===0?0:i===1?1:-1,x=54-abs(j)*4,y=j*7.3;
-   thread(at(27,j*3.7),at(x,y),1,S,'sLang',.75);
+  for(let i=0,n=Math.ceil((F.gCount??20)*.35);i<n;i++){
+   const j=(i+1>>1)*(i&1?1:-1)*.42,z=i%3-1,x=54-abs(j)*5-abs(z)*1.6,y=j*7.3;
+   thread(at(27,j*3.2,z*1.6),at(x,y,z*2.6),1,S,'sLang',.75);
    tone_(i===0?cool:null);
-   for(const k of [-1,1])thread(at(x-10,y*.8),at(x-1,y+k*1.38),.38,S,'white',1.28);
-   tone_();thread(at(x-2,y),at(x+1,y),1.12,S,q.cu)
+   for(const k of [-1,1])thread(at(x-10,y*.8,z*2.2),at(x-1,y+k*1.38,z*2.6),.38,S,'white',1.28);
+   tone_();thread(at(x-2,y,z*2.6),at(x+1,y,z*2.6),1.12,S,q.cu)
   }
  }
  ARMS_.gong=(F,rod)=>{

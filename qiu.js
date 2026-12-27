@@ -9,7 +9,7 @@ Object.assign(FT,{qiu:{hp:380,d:14,s:8,r:36,cy:38,big:1,wt:5,pm:150,ex:3,mini:1,
  under:e=>bugUnder(e),over:(e,top)=>{if(top===undefined)bugCrust(e)},bot:e=>{const a=e.act;if(!a||a.k!=='bai')return;return a.air&&a.i<9&&!a.hit&&Math.hypot(P.x-e.x-e.vx*.1,P.y-46-(e.y+(e.vy||0)*.1-26*e.sc))<26*e.sc+30},
  back:(e,d)=>{const k=e.act&&e.act.k;if(k==='bai'&&e.act.go)return bugBack(e,d);if(k!=='roll'&&k!=='bounce'&&k!=='drop')return false;e.kx=d*260;e.vy=-330;e.gr=false;e.jumped=1;e.breakGuard({dir:d});return true}}});
 Object.assign(BNAME,{qiu:['犰狳','其状如菟而鸟喙，见人则眠']});COINS.qiu=26;SCX.qiu=1.5;ALT[0].push('qiu');
-LORE.qiu=['《山海经·东山经》：其状如菟而鸟喙，鸱目蛇尾，见人则眠，名曰犰狳，其鸣自訆，见则螽蝗为败。','你看着它，它就装睡，砍不进去。转过身它才滚过来，这时候回头弹开，它会翻个肚皮朝天。'];
+LORE.qiu=['《山海经·东山经》：其状如菟而鸟喙，鸱目蛇尾，见人则眠，名曰犰狳，其鸣自訆，见则螽蝗为败。','你看着它，它就装睡，砍不进去。转身能引它滚来，离得远、等久了也会滚。这时候弹开，它会翻个肚皮朝天。'];
 HIP.qiu=1.6;
 const QR=27,QN_=11;
 const qAt=(e,x,y,z)=>{const s=e.sc,b=(e.bel||0)*PI,cb=cos(b),sb=sin(b),y0=y-26,Z=y0*sb+z*cb,Y=(y0*cb-z*sb)*(.42+.58*e.sq.y),g=(e.an||0)+(e.ln||0)-(e.ra||0)+(e.rot||0)*DG,c=cos(g),n=sin(g),X=x*c+Y*n;return[e.x+(e.f*X+e.sq.x*.35)*s,e.y-(-x*n+Y*c+26+(e.lf||0)+(e.ra||0)*24)*s,Z*s]};

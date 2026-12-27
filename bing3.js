@@ -677,31 +677,47 @@
   ],{arm:1,fn(a,A,x,y,f){measure(x,y,f,a.marks||0,1);P.chiN=0;P.chiBeat=-1}})
  }
 
- /* 笔弓. Loose on release, never on the down edge. The three actual arrows
-    stay where they struck until taken by hand or re-formed from ink. */
+ /* 笔弓. Loose on release, never on the down edge. Twenty actual arrows.
+    Each stays where it struck, then pulls itself out and flies home. */
  {
   const {k,cut,charge,plunge}=school('gong',3,true);
-  const ammo=()=>P.gArrows??3;
+  const FULL=20,STAY=5,ammo=()=>P.gArrows??FULL;
   const aim=(x,y,f)=>{
    const e=ahead(770,x,y,f);
    return e?cl((e.y-e.cy-y)/max(34,(e.x-x)*f),-.48,.48):0
   };
   function reclaim(s,hand){
    if(s.returned)return;
-   s.returned=1;s.t=s.l;P.gArrows=min(3,ammo()+1);
-   gleam(P.x,P.y-61,.81,C_GOLD);
-   SND.play(hand?'arrow':'tap',.48,hand?1.31:1.84,pan(P.x));
-   if(hand&&s.source.q===4){
+   s.returned=1;s.t=s.l;P.gArrows=min(FULL,ammo()+1);
+   gleam(P.x,P.y-61,hand?.81:.5,C_GOLD);
+   SND.play(hand?'arrow':'tap',hand?.48:.26,hand?1.31:1.84,pan(P.x));
+   if(hand)torn(s,18)
+  }
+  // the finest arrows cut once more on the way out, whoever pulls them
+  function torn(s,dmg){
+   if(s.source.q===4){
     FX.ring(s.x,s.y,115,14,.25);
-    around(s.x,s.y,81,(e,p)=>{if(!thru_(s.x,s.y,p[0],p[1]))strike(s,e,p,{dmg:18,kb:[130,-150],heavy:1},{dir:sgn(e.x-P.x),after:1})})
+    around(s.x,s.y,81,(e,p)=>{if(!thru_(s.x,s.y,p[0],p[1]))strike(s,e,p,{dmg,kb:dmg>9?[130,-150]:[0,0],heavy:dmg>9?1:0},{dir:sgn(e.x-P.x),after:1})})
    }
+  }
+  // out of the wood tail first, then round and home: through stone, and hurting no one on the way
+  function home(s,h){
+   if(!s.back){
+    s.back=.001;s.rest=0;s.e=null;s.vx=-cos(s.a)*330;s.vy=-sin(s.a)*330-150;
+    FX.ink(s.x,s.y,s.a+PI,3,200,{sp:.6});SND.play('arrow',.2,1.7,pan(s.x));torn(s,5)
+   }
+   s.back+=h;
+   const dx=P.x-s.x,dy=P.y-58-s.y,d=Math.hypot(dx,dy)||1,u=s.back,v=min(420+u*1700,2100),k=1-Math.exp(-h*(3+u*26));
+   s.vx+=(dx/d*v-s.vx)*k;s.vy+=(dy/d*v-s.vy)*k;
+   let t=Math.atan2(s.vy,s.vx)-s.a;t=Math.atan2(sin(t),cos(t));s.a+=t*(1-Math.exp(-14*h));
+   if(d<34+v*h||u>2.5)reclaim(s,0)
   }
   function shoot(x,y,f,d,draw,sp=0,km=1){
    if(!sp&&!ammo())return;
    if(!sp)P.gArrows=ammo()-1;
-   else if(km===1)for(const s of shots)if(s.k==='gArrow'&&!s.sp&&s.t<s.l)reclaim(s,0);
+   else if(km===1){let n_=0;for(const s of shots)if(s.k==='gArrow'&&!s.sp&&s.t<s.l&&!s.back)s.due=(n_++)*.025;}
    const slope=aim(x,y,f),v=(830+draw*500)/Math.hypot(1,slope);
-   const q=launch({k:'gArrow',f,x,y,vx:f*v,vy:slope*v,r:sp?30:9,l:sp?.85:6,d,draw,sp,km,x0:x,
+   const q=launch({k:'gArrow',f,x,y,vx:f*v,vy:slope*v,r:sp?30:9,l:sp?.85:1e3,d,draw,sp,km,x0:x,
     a:Math.atan2(slope,f),max:(sp?850:485+draw*260)*(1+(km===1&&!CIZ.past ? .01*af('chang') : 0)),hit:new Set()});
    SND.play('bow',.64+.28*draw,1.22-.36*draw,pan(x));edgeMark(x+f*49,y,q.a,1.03);
    if(sp){FX.ring(x,y,164,20,.26);shove(-f,0,2)}
@@ -709,18 +725,19 @@
   }
   function looseArrow(a,A,x,y,f){
    const draw=a.chg??.18;
-   shoot(x,y-63,f,a.sp?80:14+draw*31,draw,a.sp);
+   shoot(x,y-63,f,a.sp?80:3+draw*42,draw,a.sp);
    P.F.gDraw=0
   }
   function lodge(s,e,p,parts){
-   s.vx=s.vy=0;s.rest=1;s.r=0;
+   s.vx=s.vy=0;s.rest=1;s.r=0;s.due=min(s.due??STAY,STAY);s.a+=.17*sin(ammo()*2.4);
    if(alive(e)){const [x,y]=attach(s,e,p,parts);s.dx=s.x-x;s.dy=s.y-y}
    s.walked=abs(P.x-s.x)>46;
    FX.ink(s.x,s.y,s.a+PI,5,270,{sp:.8});SND.play('arrow',.57,.87,pan(s.x));
    if(s.sp)s.t=s.l
   }
   OWN.gArrow=(s,h)=>{
-   if(!s.sp&&s.t>=s.l){reclaim(s,0);return}
+   if(!s.sp&&P.dead&&s.back){s.t=s.l;return}
+   if(s.back||s.due!==undefined&&(s.due-=h)<=0){home(s,h);return}
    if(s.rest){
     const p=anchor(s);
     if(p){s.x=p[0]+s.dx;s.y=p[1]+s.dy}
@@ -756,7 +773,7 @@
     GL.putr(FXS.ring,s.x,s.y,a,.61,.61,alpha,amber)
    }
    const at=(name,x,y,t,h,b,c)=>GL.putr(FXS[name],s.x-v*x-w*y,s.y-w*x+v*y,a+t,k*h,k*b,alpha,c);
-   if(!s.rest)at('line',86,0,0,1.27,.96,C_PAPER);
+   if(!s.rest)at('line',86,0,0,1.27,.96,s.back?quill:C_PAPER);
    const q=s.source?.q;
    if(q===3||q===4){
     const art=flying(),ky=v<0?-k:k,head=flyAlpha(s.x-13*v,s.y-13*w,20*k),tail=flyAlpha(s.x-50*v,s.y-50*w,22*k);
@@ -769,8 +786,8 @@
     for(const f of [-1,1])at('feather',51,2*f,-f*.27,.32,.42,quill)
    }
    if(s.rest){
-    const r=.23+.07*sin(T*7);
-    at('star',56,0,T,r,r,C_GOLD);at('glow',56,0,0,.36,.36,quill)
+    const g=max(ss(.6,.1,s.due),abs(P.x-s.x)<150?1:.35),r=(.23+.07*sin(T*7+s.x))*g;
+    at('star',56,0,T,r,r,C_GOLD);at('glow',56,0,0,.36*g,.36*g,quill)
    }
   };
   function quick(){
@@ -797,6 +814,8 @@
    },
    step(){
     const a=P.act,F=P.F;
+    // counted afresh, so an arrow that something else swept away is never lost for good
+    let out=0;for(const s of shots)if(s.k==='gArrow'&&!s.sp&&!s.returned)out++;P.gArrows=max(0,FULL-out);
     F.gDraw=a?.g==='CH'?cl(P.chg/.65,.01,1):a?.A.fn===looseArrow&&!a.e1?a.sp?ss(0,.15,a.t):a.chg||.18:0;
     F.gCount=max(0,ammo()-(F.gDraw&&!a?.sp?1:0));
     if(F.gDraw>0){

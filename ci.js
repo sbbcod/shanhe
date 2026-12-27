@@ -810,9 +810,12 @@ const CIZ=(()=>{
  function drawIn(e,r,n,wet){
   const x=e.x,y=e.y-e.cy;
   show('xi',x,y,.58,r);
-  for(let i=0;i<n;i++){
-   const b=nearOne(x,y,r,b=>b!==e&&small(b)&&abs(b.x-x)>44&&abs(b.y-e.y)<42);
-   if(!b||!pull(b,x+sgn(b.x-x)*26,e.y))break;
+  const skip=new Set([e]);
+  while(n>0){
+   const b=nearOne(x,y,r,b=>!skip.has(b)&&small(b)&&abs(b.x-x)>44&&abs(b.y-e.y)<42);
+   if(!b)break;
+   if(!pull(b,x+sgn(b.x-x)*26,e.y)){skip.add(b);continue}
+   n--;
    if(wet)soak(b,2)
   }
  }

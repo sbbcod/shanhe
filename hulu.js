@@ -23,13 +23,22 @@ const gouDrink=()=>begin('drink',{A:gouAct(),bk:24});
 /* every tick, drinking or not: whatever breaks it off, the gourd still finds its way home */
 function gouHand(h){const F=P.F,c=P.act,t=c&&c.n==='drink'&&!P.dead?c.t:-1,on=t>=GOU.off[0]&&t<GOU.off[1],L_=GOU.lip;F.gk=cl((F.gk||0)+(on?h/.17:-h/.16));const s=t<0?0:ss(L_[0],L_[1],t)*(1-ss(L_[2],L_[3],t));F.sip=t<0?max(0,(F.sip||0)-h/.10):s}
 const gouTap=()=>tip(by('按住 Q 不放，才喝得到','按住「饮」不放，才喝得到','按住 [LT] 不放，才喝得到'),1.6);
+function gouHeal(c,u){
+ const cap=maxHp(),hp=run.hp+cap*GOU.heal*(u-(c.hl||0));c.hl=u;
+ // Adding a mouthful frame by frame can leave a rounding error at full health.
+ run.hp=hp>=cap-1e-9?cap:hp
+}
 function gouStep(c,h){const F=P.F,t=c.t;
- if(!I.dh)c.let=1;if(c.let&&(c.dn||0)<GOU.gulp.length&&(!c.dn||t>=GOU.gulp[c.dn-1]+GOU.each)){if(!c.dn)gouTap();P.act=null;P.loc='';F.blend(16);return}
+ if(!I.dh)c.let=1;if(c.let&&(c.dn||0)<GOU.gulp.length&&(!c.dn||t>=GOU.gulp[c.dn-1]+GOU.each)){
+  if(!c.dn)gouTap();
+  else gouHeal(c,c.dn/GOU.gulp.length);
+  P.act=null;P.loc='';F.blend(16);return
+ }
  if(t>.12&&!c.k0){c.k0=1;SND.play('cloth',.4,1.25,pan(P.x))}if(t>.42&&!c.k1){c.k1=1;SND.play('tap',.55,1.7,pan(P.x));const p=gouLip(F);FX.add({s:'dot',x:p[0],y:p[1],vx:P.f*70,vy:-190,g:900,k0:.12,k1:.10,l:.34,c:HX('#6a3f22'),z:1})}
  GOU.gulp.forEach((g,i)=>{if(t<g||(c.dn||0)>i)return;c.dn=i+1;if(!i){run.flask--;P.rally=0}
   SND.play('gulp',.85,1+i*.09,pan(P.x));F.kick({nP:-150,cP:-60,y:46});const p=gouLip(F);for(let k=0;k<3;k++)FX.add({s:'drop',x:p[0],y:p[1]+4,vx:P.f*rnd(10,60),vy:-rnd(0,50),g:760,k0:rnd(.07,.13),k1:.03,l:rnd(.3,.5),c:HX('#c98a3a'),z:1});
   for(let k=0;k<7;k++)FX.add({s:'dot',x:P.x+rnd(-22,22),y:P.y-rnd(0,64),vy:-rnd(40,130),k0:rnd(.1,.24),k1:.02,l:rnd(.4,.9),c:HX('#3f9c86'),z:1})});
- if(c.dn){let u=0;for(const g of GOU.gulp)u+=ss(g,g+GOU.each,t)/GOU.gulp.length;const n=maxHp()*GOU.heal*(u-(c.hl||0));c.hl=u;run.hp=min(maxHp(),run.hp+n);if(u>=1&&!c.ok){c.ok=1;SND.play('magic',.5,1.3);FX.ring(P.x,P.y-50,86,8,.3);if(rl('sheng'))relWine()}}}
+ if(c.dn){let u=0;for(const g of GOU.gulp)u+=ss(g,g+GOU.each,t)/GOU.gulp.length;gouHeal(c,u);if(u>=1&&!c.ok){c.ok=1;SND.play('magic',.5,1.3);FX.ring(P.x,P.y-50,86,8,.3);if(rl('sheng'))relWine()}}}
 /* where the lip of it is */
 const gouLip=F=>mad3(F.J.haL,F.ld,-9.4*F.sc);
 /* what the left hand was holding goes through the belt meanwhile */

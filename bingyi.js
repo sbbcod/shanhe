@@ -425,7 +425,7 @@ function byGlide(e,h){/* the brain of the second half */const F=e.F,TT=F.T,S=e.s
   run=(v,A_=900)=>{e.vx+=cl(v-e.vx,-A_*h,A_*h);if(e.x<lx+60&&e.vx<0||e.x>rx-60&&e.vx>0)e.vx*=.6;walk(e,h,18,{g:2300});if(e.wall)e.vx=0;if(e.gr&&abs(e.vx)>110){bqScr(e,e.x+e.f*8,e.y);bqScr(e.byS||(e.byS={}),e.x-e.f*26,e.y)}},
   end=(cd=.5)=>{e.tr.end();e.trl=0;e.act=null;e.cd=cd*rnd(.85,1.2)*Df.cd;e.nb=(e.nb||0)+1;F.gl=0;F.blend(10)},
   spray=(n,d=-sgn(e.vx),v=1.2)=>{if(Math.random()<h*n)bqSpray(e.x+d*-18,e.y,d,2,v)};
- if(e.broken>0||e.st==='broken'){if(e.act){e.act=null;e.tr.end();e.trl=0;F.gl=0;F.blend(20);if(e.hid){e.hid=0}}e.st='broken';if(!e.gr){e.vx*=.98;walk(e,h,18,{g:2300});TT.set(AIRH);fin();return}run(0,500);TT.set(BYPO.kneel);TT[PX.cP]+=sin(T*4)*3;TT[PX.nP]+=sin(T*5)*5;yaoStars(e,h,104*S);if(e.broken<=0&&!e.exq){e.st='idle';e.cd=.5;F.blend(12)}fin();return}
+ if(e.broken>0||e.st==='broken'){e.ck=null;if(e.act){e.act=null;e.tr.end();e.trl=0;F.gl=0;F.blend(20);if(e.hid){e.hid=0}}e.st='broken';if(!e.gr){e.vx*=.98;walk(e,h,18,{g:2300});TT.set(AIRH);fin();return}run(0,500);TT.set(BYPO.kneel);TT[PX.cP]+=sin(T*4)*3;TT[PX.nP]+=sin(T*5)*5;yaoStars(e,h,104*S);if(e.broken<=0&&!e.exq){e.st='idle';e.cd=.5;F.blend(12)}fin();return}
  const a=e.act;
  if(!a){/* between two figures he never stands still: long strokes towards you, or backwards away from you with the point on you */
   if(!(e.pst>0))face();e.sk_=(e.sk_||0)-h;let v=0;if(e.pst>0){e.pst-=h;v=e.psd*440;if((e.x-P.x)*e.psd>250)e.pst=0}else if(ad>400)v=e.f*390;else if(ad<230)v=-e.f*330;else v=e.f*(150*sin(T*1.1+e.hx));if(!(e.pst>0)&&(e.x<lx+170&&v<0||e.x>rx-170&&v>0)){if(ad<230){/* no more room behind him: round you and away */e.pst=1.2;e.psd=-sgn(v);v=e.psd*440}else v=0}if(e.pst>0&&e.psd!==e.f)turnFoe(e,e.psd);

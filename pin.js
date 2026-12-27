@@ -248,7 +248,7 @@ function pinCord(F,e,id,q){const M=GL.M,S=F.sc,U=UVS,s=q.s;tone_(q.n>1||q.s?q.ct
  const P_=(l,n,lag,f)=>{let x=e[0]+(f||0)*S,y=e[1],i=0;for(;i<n;i++){const k=i/(n-1),b=a*(1-lag*(1-k))+(lag?sin((F.t||0)*5-k*4.2+id)*.16*k:0);if(i){x+=sin(b)*l*S/(n-1);y+=cos(b)*l*S/(n-1)}LC[i*3]=x;LC[i*3+1]=y;LC[i*3+2]=e[2]+1.4*S}};
  if(s.rb){// a ribbon with four characters on it, longer than anything else he carries
   const length=s.l*(F.pen==='quan'?.51:F.pen==='juan'||F.pen==='mo'||F.pen==='shan'?.76:1);
-  for(const[d,l]of[[-.5,length],[.6,length*.72]]){P_(l,9,.55,d);const b=M.n;M.id=id+(d>0?2:1);M.mat=0;M.sp=.3;M.gw=F.glow+.18;tone_(s.c);for(let i=0;i<9;i++){const j=min(7,i),tx=LC[j*3+3]-LC[j*3],ty=LC[j*3+4]-LC[j*3+1],m=Math.hypot(tx,ty)||1,w=(i>7?1.2:3.1)*S,z=sin((F.t||0)*4.6-i*.8+d)*2.2*S;for(const h of[-1,1])M.v(LC[i*3]-ty/m*w*h,LC[i*3+1]+tx/m*w*h,LC[i*3+2]+z*h*.5+(d>0?-1:0),-ty/m*h*.5,tx/m*h*.5,.85,lp(U.sQr[0],U.sQr[2],(h+1)/2),lp(U.sQr[1],U.sQr[3],i/8))}for(let i=0;i<8;i++)M.q(b+i*2,b+i*2+1,b+i*2+3,b+i*2+2)}M.mat=0;M.gw=F.glow;tone_();return}
+  for(const[d,l]of[[-.5,length],[.6,length*.72]]){P_(l,9,.55,d);const b=M.n;M.id=id+(d>0?2:1);M.mat=0;M.sp=.3;M.gw=F.glow+.18;tone_(s.c);for(let i=0;i<9;i++){const j=min(7,i),tx=LC[j*3+3]-LC[j*3],ty=LC[j*3+4]-LC[j*3+1],m=Math.hypot(tx,ty)||1,w=(i>7?1.2:3.1)*S,z=sin((F.t||0)*4.6-i*.8+d)*2.2*S;for(const h of[-1,1])M.v(LC[i*3]-ty/m*w*h,LC[i*3+1]+tx/m*w*h,LC[i*3+2]+z*h*.5+(d>0?-1:0),-ty/m*h*.5,tx/m*h*.5,.85,lp(U.sQr[0],U.sQr[2],(1-h)/2),lp(U.sQr[1],U.sQr[3],i/8))}for(let i=0;i<8;i++)M.q(b+i*2,b+i*2+1,b+i*2+3,b+i*2+2)}M.mat=0;M.gw=F.glow;tone_();return}
  if(s.fr){// three ends of one cord, none as long as the others
   tone_(s.c);M.sp=.2;for(const[d,l]of[[0,s.l],[-1.6,s.l*.66],[1.7,s.l*.46]]){P_(l,5,.4,d);for(let i=0;i<5;i++)RA[i]=RB[i]=(d?.75:1.25)*(1-i*.12)*S;for(let i=1;i<5;i++)LC[i*3]+=sin(i*2.1+d*3)*1.5*S;M.id=id+1;frames(5,0,0,1);loft(5,5,U.sui)}tone_();return}
  for(const d of s.db?[-3.1,3.1]:[0]){P_(s.l,6,.25,d);const cap=[LC[3],LC[4],LC[5]],n=[LC[6]-LC[3],LC[7]-LC[4],0],m=Math.hypot(n[0],n[1])||1;n[0]/=m;n[1]/=m;const y0=LC[1];RA[0]=RB[0]=.8*S;[1.5,2.2,2.6,2.9,3.3].forEach((r,i)=>RA[i+1]=RB[i+1]=r*S);M.id=id+(d>0?2:1);M.sp=.35;tone_(s.c);frames(6,0,0,1);loft(6,8,U.sui);tone_(q.ct);M.sp=.9;band_(cap,n,-.4,2.2,2,U[q.cu],S,id+3);tone_();if(s.bd&&!d){tone_(s.bd);M.sp=1;M.id=id+4;ball([e[0]+(cap[0]-e[0])*.6,e[1]+(cap[1]-e[1])*.6+1.2*S,e[2]+1.4*S],[1,0,0],[0,0,1],[0,1,0],3*S,U.flat,8);tone_()}}}
@@ -272,7 +272,7 @@ const PIH={
  // the first instant of a stroke
  open(a,A,x,y,f){if(A.cast)return;if(af('jq')&&run.hp>=maxHp()&&!A.wave&&!A.waves&&!a.sp&&!A.plunge){CIZ.edge(f);if(shen())CIZ.edge(-f)}
   if(shen('fei')&&A.wave)later(.07,()=>wave_(P.f,A.wave>1?14:8,A.wave>1?50:36,{vx:600,r0:-.55}));
-  if(shen('lang')&&A.id==='L4'&&!a.sh_){a.sh_=1;const s=shade(x-f*26,y,f,0,.7,1.1);s.t=.1;later(.13,()=>{if(P.dead||!shades.includes(s))return;s.act={A,t:0,hit:new Set(),w:0,sub:-1};s.F.play(A,40)})}
+  if(shen('lang')&&A.id==='L4'&&!a.sh_){a.sh_=1;const s=shade(x-f*26,y,f,0,.7,1.1);s.t=.1;s.wait=1;s.ciPast=P.ciz.base;later(.13,()=>{s.wait=0;if(P.dead||!shades.includes(s))return;s.act={A,t:0,hit:new Set(),w:0,sub:-1};s.F.play(A,40)})}
   if(shen('dou')&&A.splash)later(.28,()=>{if(!P.dead)blobs(P.x+P.f*30,P.y-60,P.f,1)});
   if(shen('shan')&&A.toss)later(.1,()=>shots.push({k:'fan',own:1,x:P.x+f*50,y:P.y-54,x0:P.x+f*40,y0:P.y-84,vx:f*600,vy:0,f,r:34,t:0,l:1.5,d:8,sp:a.sp}))},
  roll:c=>CIZ.roll(c),hurt:src=>CIZ.hurt(src),parry:()=>CIZ.parry(),slain:()=>CIZ.slain()};

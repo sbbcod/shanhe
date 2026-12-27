@@ -127,7 +127,10 @@ const xgAt=(e,x,y,z,o)=>{const s=e.sc,p=(e.pi||0)-(e.rl||0),cp=cos(p),sp=sin(p),
  XGF=16;/* how far its middle is above its feet */
 /* a bough to sit on. every one of them has its own, and comes back to it */
 const miaRoof=(L,x,y)=>{const c=L.co[Math.floor(x/COL)];return c&&c.length?c[gap_(c,y)]:y},
- miaPerch=(L,x,y,f,rnd)=>{const taken=(x,y)=>L.gm.some(g=>g.k==='zm'&&abs(g.x-x)<84&&abs(g.y-y)<120);if(taken(x,y))return null;for(const l of L.led)if(x+f*30>l.x0-50&&x+f*30<l.x1+50&&l.y<y-12&&l.y>y-330){if(l.y>y-150||x+f*30<l.x0||x+f*30>l.x1)return null;/* somebody has put a floor there already: that will do */const g={k:'zm',b:1,x:cl(x,l.x0+24,l.x1-24),y:l.y,h:0,f,s:0,v:0};if(taken(g.x,g.y))return null;L.gm.push(g);return g}const c=miaRoof(L,x,y-60),room=y-c;if(room<215)return null;const h=min(188+rnd()*34,room-86),g={k:'zm',x,y,h,f,s:0,v:rnd()<.5?0:1};L.gm.push(g);return g};
+ miaPerch=(L,x,y,f,rnd)=>{const taken=(x,y)=>L.gm.some(g=>g.k==='zm'&&abs(g.x-x)<84&&abs(g.y-y)<120);if(taken(x,y))return null;for(const l of L.led)if(x+f*30>l.x0-50&&x+f*30<l.x1+50&&l.y<y-12&&l.y>y-330){if(l.y>y-150||x+f*30<l.x0||x+f*30>l.x1)return null;/* somebody has put a floor there already: that will do */const g={k:'zm',b:1,x:cl(x,l.x0+24,l.x1-24),y:l.y,h:0,f,s:0,v:0};if(taken(g.x,g.y))return null;L.gm.push(g);return g}const c=miaRoof(L,x,y-60),room=y-c;if(room<215)return null;const h=min(188+rnd()*34,room-86),g={k:'zm',x,y,h,f,s:0,v:rnd()<.5?0:1};
+ // At the end of a tunnel the trunk can fit while the tip of the branch is inside the wall.
+ const fits=()=>{const [X,Y]=xgPt(g);return miaRoof(L,X,Y)<Y&&sit(L,X,Y)>=Y};
+ if(!fits()){g.f=-f;if(!fits())return null}L.gm.push(g);return g};
 GIM.zm=(g,h)=>{g.s*=Math.exp(-h*3.2)};
 GIMD.zm=(g,z,vis)=>{if(z||g.b||!vis(g.x-90,g.x+90,g.y-270,g.y+12))return;const p=A.s.g.shu;if(p)GL.putr(p[g.v],g.x,g.y+5,.012*sin(T*1.3+g.x)+g.s*.05*sin(g.s*26),g.f,1,g.h/200,GL.WHITE)};
 const xgPt=g=>g.b?[g.x,g.y-XGF*1.16]:[g.x+g.f*37,g.y-g.h-XGF*1.16];

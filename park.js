@@ -102,10 +102,14 @@ const parkPaint=s=>{const q=s.q,k=A.k,g=s.g,kk=min(1.5,k);
  else g.stele=spr(-46,-150,46,14,kk,c=>{poly(c,[[-38,10],[-32,-10],[32,-10],[38,10]],'#6f6a62',3);stele(c,0,-8,50,124,{ch:'界',a:'#8f8b82',b:'#4a484a'})})};
 /* ================= how they behave ================= */
 const phs=(T,p,o=0)=>((T+o)%p+p)%p/p,isLiq=k=>k==='pois'||k==='sea';
-function parkRide(l,dx,dy){for(const b of[P,...foes])if(b&&b.on===l&&(b.gr||b===P&&b.coy>.05)){const nx=b.x+dx,t=dx?colY(nx+sgn(dx)*13,l.y):0;if(!(t!==null&&dx&&t<l.y-13))b.x=nx;b.y=l.y;if(b===P&&P.F){P.F.x+=dx}}}
+function parkRide(l,dx,dy){for(const b of[P,...foes])if(b&&b.on===l&&(b.gr||b===P&&b.coy>.05)){const nx=b.x+dx,t=dx?colY(nx+sgn(dx)*13,l.y):0;if(!(t!==null&&dx&&t<l.y-13))b.x=nx;b.y=l.y;if(b===P&&P.F){P.F.x+=dx;
+ // Keep both ends of the execution on the same platform through the follow-through.
+ const a=P.act;if(a?.n==='EX'&&a.ride===l){if(b.x===nx){a.x0+=dx;a.x1+=dx}a.y0+=dy;a.y1+=dy}}}}
 /* it comes to whichever end he is at and waits there. stand on it and it goes up; at the top, hold down and it goes down */
-function liftStep(l,h){const u=l.up,x=(l.x0+l.x1)/2,on=P.on===l&&(P.gr||P.coy>.05),at=(u.y0-l.y)/(u.y0-u.y1),q=L.cur,shut=q&&q.up&&q.up.some(X=>abs(X-x)<SHW),t0=u.to;
- if(on){u.s=at<.02&&!I.d&&(abs(P.vx)<90||I.u)||at>.98&&I.d?u.s+h:0;if(I.d&&at>.02&&at<.98||at>.98&&u.s>.14)u.to=0;else if(I.u&&at>.02||at<.02&&u.s>.20)u.to=1;if(shut)u.to=0}
+function liftStep(l,h){const u=l.up,x=(l.x0+l.x1)/2,on=P.on===l&&(P.gr||P.coy>.05),at=(u.y0-l.y)/(u.y0-u.y1),q=L.cur,shut=q&&abs(u.y0-q.y)<70&&q.up?.some(X=>abs(X-x)<SHW),t0=u.to;
+ if(on){u.s=at<.02&&!I.d&&(abs(P.vx)<90||I.u)||at>.98&&I.d?u.s+h:0;if(I.d&&at>.02&&at<.98||at>.98&&u.s>.14)u.to=0;else if(I.u&&at>.02||at<.02&&u.s>.20)u.to=1;
+  // A lift coming from below must finish bringing him in, even with another shaft directly above.
+  if(shut)u.to=0;else if(q&&abs(u.y1-q.y)<70&&q.dn?.some(X=>abs(X-x)<SHW))u.to=1}
  else{u.s=0;if(abs(P.x-x)<460){if(abs(P.y-u.y0)<130)u.to=0;else if(abs(P.y-u.y1)<130&&!shut)u.to=1}}
  const d=(u.to?u.y1:u.y0)-l.y,v=sgn(d)*min(on?430:640,Math.sqrt(2400*abs(d)));if(u.to!==t0&&abs(d)>40&&abs(P.x-x)<700){SND.play('wood',.45,.8,pan(x));SND.play('crack',.18,.7,pan(x))}u.v+=cl(v-u.v,-2600*h,2600*h);let dy=u.v*h;if(abs(dy)>=abs(d)||abs(d)<.6){if(abs(d)>.6&&abs(P.x-x)<700)SND.play('wood',.4,1.1,pan(x));dy=d;u.v=0}l.y+=dy;if(dy)parkRide(l,0,dy)}
 function parkStep(h){for(const l of L.led){
@@ -125,7 +129,10 @@ const GIM={
  // floor that must not be touched
  haz(g,h){if(P.x>g.x0-6&&P.x<g.x1+6&&P.y>g.y-(isLiq(g.v)?-10:20)&&P.y<g.y+(g.d||40)+30){if(g.v==='fire'&&!g.on)return;if(!P.dead&&P.inv<=0){const mid=(g.x0+g.x1)/2,to=P.x<mid?-1:1;if(bite(g,isLiq(g.v)?11:10,to,{by:'haz_'+g.v,up:isLiq(g.v)?690:620})){if(isLiq(g.v))splashAt(P.x,g.y,g.v);else FX.ink(P.x,P.y-10,-PI/2,10,300,{c:HX('#b8261c')})}}}
   if(g.v==='fire'){const u=phs(T,2.9,g.p||0),on=u>.52;if(u>.40&&u<.52&&near_(g.x0,g.y)&&Math.random()<h*30)FX.add({s:'puff1',x:rnd(g.x0,g.x1),y:g.y-14,vy:-rnd(30,90),k0:.1,k1:.4,l:.4,a:.6,c:HX('#ff9a4a'),ad:0xc0000000,z:1});if(on&&!g.on&&near_(g.x0,g.y,620))SND.play('fire',.30,1.1,pan(g.x0));g.on=on}
-  if((g.t=(g.t||0)-h)<0){g.t=.45;if(g.v!=='fire'||g.on)for(const e of foes)if(!e.dead&&!e.B.fly&&!e.B.boss&&e.x>g.x0&&e.x<g.x1&&e.y>g.y-16&&e.y<g.y+(g.d||40)+30){if(eb(e,34*(1+.8*L.b),{lv:1,ky:-300}))FX.say(e.x,e.y-90,'中计',2,.8);e.vy=-480;e.gr=false;e.kx=(e.x<(g.x0+g.x1)/2?-1:1)*260;if(isLiq(g.v))splashAt(e.x,g.y,g.v)}}},
+  if((g.t=(g.t||0)-h)<0){g.t=.45;if(g.v!=='fire'||g.on)for(const e of foes)if(!e.dead&&!e.B.fly&&!e.B.boss&&e.x>g.x0&&e.x<g.x1&&e.y>g.y-16&&e.y<g.y+(g.d||40)+30){
+   // A captive already ignores damage. Don't knock it off the shared deck between blows.
+   if(g.v==='sea'&&e.exq&&e.on&&P.act?.ride===e.on)continue;
+   if(eb(e,34*(1+.8*L.b),{lv:1,ky:-300}))FX.say(e.x,e.y-90,'中计',2,.8);e.vy=-480;e.gr=false;e.kx=(e.x<(g.x0+g.x1)/2?-1:1)*260;if(isLiq(g.v))splashAt(e.x,g.y,g.v)}}},
  spring(g,h){g.s=(g.s||0)*Math.exp(-h*7);g.cd=(g.cd||0)-h;
   // whoever comes down on it from the floor above is caught, not thrown back up; a hop on it and it throws
   if(P.gr)g.fromHole=P.on&&P.on.hole&&P.y<g.y-300;if(g.rest){if(abs(P.x-g.x)<64&&P.y>g.y-46)return;g.rest=0;g.hop=T+2.5}if(g.cd>0||P.dead||P.hurt>0||P.act&&P.act.n==='EX')return;if(abs(P.x-g.x)<36&&P.vy>=0&&P.y>g.y-40&&P.y<g.y+8){if(P.gr&&abs(P.x-g.x)>22)return;if((g.fromHole||T>(g.hop||0)&&P.safe&&P.safe[1]<g.y-300)&&!P.gr&&!(P.act&&P.act.n==='PL')){g.rest=1;g.s=.7;P.vy=min(P.vy,300);SND.play('cloth',.5,.7,pan(g.x));SND.play('land',.4,1.3,pan(g.x));FX.dust(g.x,g.y,1,2,.7);FX.dust(g.x,g.y,-1,2,.7);return}

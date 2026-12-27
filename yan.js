@@ -302,7 +302,7 @@ newPlace('yan',{n:'炎火山',sub:'投物辄然，有去无回',b:1,boss:'chibao
  sky:['#463a40','#8d6860','#cf9a7e','#f0cba2'],cun:'hexa',leaf:{s:['dot'],c:['#d8cfc6','#a89c96','#5a5054'],vx:-16,vy:44,n:34,k:.13},grass:['#4a4048','#7a6a66',INK,'#b9b0a5'],rk:['#38333c','#544c54','#7d706e','#b0a49a'],haz:'lava',plat:'crust',up:'draft',sw:'none',wood:['#4a4046','#665a60','#2a2429']},
 {glyphs:'沉炉呛',skin:(...a)=>ynSkins(...a),
  teach:[['yn1',()=>L.sc==='yan'&&YN.w>.2&&YN.lv<.3&&P.gr&&L.gm.some(g=>g.flat&&P.x>g.x0-420&&P.x<g.x1+420&&abs(P.y-g.ry)<200),()=>'地缝发亮，石子在跳：岩浆要涨上来了，往高处站',5],
-  ['yn2',()=>L.sc==='yan'&&P.gr&&foes.some(e=>!e.dead&&e.aw&&abs(e.x-P.x)<360&&abs(e.y-P.y)<140)&&L.gm.some(g=>g.yf&&P.x>g.x0-330&&P.x<g.x1+330&&abs(P.y-g.ry)<150),()=>'把人打进岩浆，一下就没了，还多掉几个钱',5],
+  ['yn2',()=>L.sc==='yan'&&P.gr&&foes.some(e=>!e.dead&&e.aw&&abs(e.x-P.x)<360&&abs(e.y-P.y)<140)&&L.gm.some(g=>g.yf&&P.x>g.x0-330&&P.x<g.x1+330&&abs(P.y-g.ry)<150),()=>'把小兵打进岩浆，烧死了多掉钱。小心大个子、精英和火鼠跳回来',5],
   ['yn3',()=>L.sc==='yan'&&shots.some(s=>s.k==='ynb'&&s.t>-.9&&abs(s.tx-P.x)<240),()=>'地上发红，是天上有火石要落。落下来那一下打它，打回给他们',5]],
  know:{yn1:()=>YN.k1,yn2:()=>YN.k2,yn3:()=>YN.k3},
  made(L,rnd){// what stands where: seven things, and no big one twice running

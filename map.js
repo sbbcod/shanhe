@@ -209,9 +209,19 @@ function buildMap(b,sc,o={}){const sd=o.sd??(run.sd=run.sd||Math.random()*2**31|
  for(const[A,B,Y]of[...XO,...PT.filter(p=>p.v).map(p=>[p.X0,p.X1,N[p.n].Y]),...SH.filter(s=>s.mid).map(s=>[s.x-280,s.x+280,s.y0])]){for(let x=A+40;x<B-40;x+=74+rnd()*150){const v=sit(L,x,Y);if(abs(v-Y)>240||abs(sit(L,x-40,Y)-v)>14||abs(sit(L,x+40,Y)-v)>14||SH.some(s=>abs(s.x-x)<SHW/2+34&&(abs(s.y0-Y)<9))||!clear__(x,v))continue;const c=co[Math.floor(x/COL)],h=v-c[gap_(c,v)];if(h>2000){L.dec.push({x,y:v+4,i:rnd()*6|0,s:.70+rnd()*.5,f:rnd()<.5?-1:1})}else{const s=min(1,(h-20)/330)*(.74+rnd()*.26);L.dec.push({k:'in',x,y:v+4,i:rnd()*9|0,s,f:rnd()<.5?-1:1});x+=60+rnd()*90}}
   for(let x=A+60;x<B-60;x+=90+rnd()*190){const c=co[Math.floor(x/COL)];if(!c)continue;const t=c[gap_(c,Y-20)],s=.55+rnd()*.45,off=[-58*s,-26,26,58*s].some(d=>{const q=co[Math.floor((x+d)/COL)];return!q||abs(q[gap_(q,Y-20)]-t)>(abs(d)>26?34:20)});if(t<=SKY/2||off||L.win.some(w=>abs(w.x-x)<120&&abs(w.y-Y)<400)||L.gm.some(g=>g.k==='pend'&&abs(g.x-x)<90||g.k==='press'&&abs((g.b.x0+g.b.x1)/2-x)<110))continue;L.dec.push({k:'hang',x,y:t+4,i:rnd()*3|0,s,f:rnd()<.5?-1:1})}}
  if(run&&run.gt)for(const i of L.items)if(i.k==='page'&&run.gt.includes(sd+'page'+Math.round(i.x)))i.got=1;
- L.nav={N,E,PT,st:PT[si],ex:PT[xi],main:[...main]};navInit(L);plMade(L,rnd);qianMade(L,rnd);L.total=L.foes.length+L.ar.reduce((a,q)=>a+q.w.reduce((c,w)=>c+w.length,0),0)+4;return L}
+ // Trim low overhangs outside the middle shelf after placing the rooms and decorations.
+ // Keep the same random draws and move anything hanging from the trimmed rock with it.
+ // Only the stalls use the old headroom. Terrain, props and mechanisms use the trimmed rock.
+ const oldRoofs=new Map();
+ for(const s of SH)if(s.rim){const y=(s.y0+s.y1)/2;
+  for(let d=0;d<=224;d+=COL){const i=Math.floor((s.x+s.rim*(SHW/2+d))/COL),c=co[i];if(!c?.length)continue;
+   const j=gap_(c,y+120),t=c[j],top=y-82-5*fb(d*.02,6);
+   if(t<=top||t>=y+110||c[j+1]<=y+120||j&&c[j-1]>=y-TALL)continue;
+   if(!pln&&!oldRoofs.has(c))oldRoofs.set(c,c.slice());
+   c[j]=top;for(const o of L.dec)if(o.k==='hang'&&Math.floor(o.x/COL)===i&&o.y===t+4)o.y=top+4}}
+ L.nav={N,E,PT,st:PT[si],ex:PT[xi],main:[...main]};navInit(L);plMade(L,rnd);qianMade(L,rnd,oldRoofs);L.total=L.foes.length+L.ar.reduce((a,q)=>a+q.w.reduce((c,w)=>c+w.length,0),0)+4;return L}
 /* ================= the ways up ================= */
-function shaft(L,s,q,rnd,b){const{x,y0,y1}=s,n=4,dy=(y1-y0)/n,d=rnd()<.5?1:-1,own={spring:'spring',shroom:'spring',draft:'draft',spout:'draft',lift:'lift'}[q.up],k=(()=>{const t=rnd();return own?t<.42?own:t<.72?'vine':'shelf':t<.5?'vine':'shelf'})(),way=[];const shelf_=(i,sd)=>{const y=y1-i*dy,in_=y>y1-HEAD+50,w=132,X=x+sd*(SHW/2-w/2);L.led.push({x0:X-w/2,x1:X+w/2,y,k:in_?'c':'s',f:in_?0:sd,s:rnd()*4|0});way.push([X,y])};
+function shaft(L,s,q,rnd,b){const{x,y0,y1}=s,n=4,dy=(y1-y0)/n,d=rnd()<.5?1:-1,own={spring:'spring',shroom:'spring',draft:'draft',spout:'draft',lift:'lift'}[q.up],k=(()=>{const t=rnd();return own?t<.42?own:t<.72?'vine':'shelf':t<.5?'vine':'shelf'})(),way=[];const shelf_=(i,sd)=>{const y=y1-i*dy,in_=y>y1-HEAD+50,w=132,X=x+sd*(SHW/2-w/2);if(i===2)s.rim=sd;L.led.push({x0:X-w/2,x1:X+w/2,y,k:in_?'c':'s',f:in_?0:sd,s:rnd()*4|0});way.push([X,y])};
  if(k==='shelf'){for(let i=1;i<n;i++)shelf_(i,i%2?d:-d)}
  else if(k==='vine'){const X=x+d*96;L.gm.push({k:'vine',x:X,y0:y0+8,y1:y1-56,top:y0});way.push([X,y1,'vine']);if(rnd()<.6){shelf_(2,-d);way.pop()}}
  else if(k==='spring'){L.gm.push({k:'spring',x,y:y1+und(x),h:y1-y0+70,v:q.up==='shroom'?'shroom':q.k==='qing'?'drum':'bow'});way.push([x,y1,'spring'])}
