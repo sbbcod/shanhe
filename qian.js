@@ -32,7 +32,7 @@ const qianSeals=f=>{for(const q of L.qn||[])if(qOpen(q))f(q.x,q.y,QMK[q.k][0],QM
 function tagLab(o,tch){const s=o.k==='ware'&&WSAY[o.g]?wareLab(o):o.k==='st'&&o.s.pay?o.lab:null;if(!s)return false;const a=tch?null:cap(by('E','','[Y]')),t=text(s,24,0),w=t.w+(a?a.w+4:0)-2,x=o.x,y=o.y-(o.k==='ware'?150:140),c=o.k==='ware'?o.cost:o.s.pay(),h=36;
  GL.rect(x-w/2,y-h/2,w,h,HX('#f3e7ca',.97));for(const d of[-1,1])GL.rect(x+d*(w/2+2)-3,y-h/2,6,h,HX('#263a4a'));GL.rect(x-w/2,y+h/2-3,w,3,HX(run.coin>=c?'#2f7a55':'#b8261c'));if(a)GL.putr(a,x-w/2+a.w/2+3,y-1,0);GL.putr(t,x+w/2-t.w/2+1,y-1,0);return true}
 /* the button under the thumb says what it will do */
-const verbOf=o=>!o?'拾':o.k==='ware'?o.g==='jin'&&run.au?run.au.on?'收':'拿':'买':o.v||'拾';
+const verbOf=o=>!o?'拾':o.k==='exit'?'入':o.k==='ware'?o.g==='jin'&&run.au?run.au.on?'收':'拿':'买':o.v||'拾';
 /* what goes down with him, in his own words */
 const lostNow=()=>[run.coin?`身上的 ${run.coin} 文散了`:'',run.box?'替人背的镖丢了':'',run.dg?`当在柜上的${WPN[run.dg.w].n}没人赎了`:''];
 /* ================= the pedlar and his stall ================= */

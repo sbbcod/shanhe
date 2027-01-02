@@ -10,7 +10,7 @@ const dyed=()=>save.dye&&DYE[save.dye]&&owned(save.dye)?save.dye:'';
 function dyeSkin(cv){const k=dyed();if(!k)return cv;const c=cv.getContext('2d'),D=hx(DYE[k][1]),box=[[0,0,1024,512],[0,512,256,256],[768,768,1024,256]];{const a=UVS.arm;if(a)box.push([Math.floor(a[0]*SK_)-3,Math.floor(a[1]*SKH_)-3,Math.ceil((a[2]-a[0])*SK_)+6,Math.ceil((a[3]-a[1])*SKH_)+6])}
  for(const[x,y,w,h]of box){const im=c.getImageData(x,y,w,h),d=im.data;for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],hi=max(r,g,b),lo=min(r,g,b),s=hi?(hi-lo)/hi:0;if(hi!==r||s<.30)continue;const hue=(g-b)/(hi-lo||1),t=cl((s-.30)/.22)*cl((.62-abs(hue-.02))/.24);if(t<=0)continue;const v=hi/196,m=v>1?min(.6,(v-1)*.9):0,q=min(1,v);d[i]=lp(r,lp(D[0]*q,255,m),t);d[i+1]=lp(g,lp(D[1]*q,250,m),t);d[i+2]=lp(b,lp(D[2]*q,238,m),t)}c.putImageData(im,x,y)}return cv}
 /* on the way in */
-function campHello(){if(run.base){if(!save.seen.home){save.seen.home=1;keep();later(1.8,()=>tip('这是你的草堂。'+by('走近什么，按 E 就能用','走近什么，点「拾」就能用','走近什么，按 [Y] 就能用')+'。往右走，出门又是一程',8))}return}
+function campHello(){if(run.base){if(!save.seen.home){save.seen.home=1;keep();later(1.8,()=>tip('这是你的草堂。'+by('走近什么，按 E 就能用','走近后点右边的红键，出门点「入」','走近什么，按 [Y] 就能用')+'。往右走，出门又是一程',8))}return}
  if(run.got)later(1.4,()=>tip(`${run.got} 滴墨魄记在账上，人倒了也不丢`,5))}
 const GLYC='茶馆歇脚普芽磨笔路快稳草堂山海录墨练武场货喝茶暖手展卷翻开用墨魄挑起手兵器染衣裳添墨出门入画';
 /* ================= things made of wood, clay and stone ================= */
@@ -110,6 +110,10 @@ function roadPic(r){
  c.fillStyle=lin(c,0,-60,0,-30,[0,q.rk[1]],[1,q.rk[0]]);c.beginPath();c.moveTo(-80,-46);for(let i=0;i<=16;i++)c.lineTo(-80+i*8,-48-10*fb(i*.3,3)-(i-8)**2*.08);c.lineTo(44,-30);c.lineTo(-80,-30);c.fill();
  const cun=pick('cun');if(cun){c.save();c.clip();pix(c,cun.k,[-81,-68,43,56]);c.restore()}
  for(const[i,x,k]of view){const X=pick('o'+i);c.save();c.translate(x,-46);c.scale(k,k);X?pix(c,X.k):Y.out[i%Y.out.length](c,i);c.restore()}c.restore();c.strokeStyle=INK;c.lineWidth=2;c.strokeRect(-80,-256,122,226);
+ // A terrain label on the landscape leaves the seal for the road's modifier.
+ const risk=LAND_RISK[r.sc];
+ c.fillStyle=['#255749','#255749','#81511b','#9c3825','#861d17'][risk];c.fillRect(-78,-254,72,33);
+ word_(c,RISK_NAME[risk],-42,-236,26,'#fff4d9');
  const n=[...q.n];n.forEach((g,i)=>word_(c,g,64,-236+i*36,33,INK));c.fillStyle='#b8261c';c.fillRect(49,-78,30,30);word_(c,MODS[r.mod]?MODS[r.mod].c:'路',64,-62,25,'#f6e8c8');if(met.length){c.globalAlpha=.85;let y=-236+n.length*36+12;for(const k of met){for(const g of BNAME[k][0]){word_(c,g,64,y,16,'#7a2a1c');y+=18}y+=7}c.globalAlpha=1}
  for(const y of[-284,-8]){c.fillStyle=lin(c,0,y-6,0,y+6,[0,'#a8663a'],[1,'#4f2a18']);c.beginPath();c.roundRect(-112,y-6,224,12,5);c.fill();c.strokeStyle=INK;c.lineWidth=2.4;c.stroke()}},{dry:1});
  pic.used=used;return pic
@@ -133,7 +137,7 @@ function buildRest(b){const L=blankLevel('rest',b,'ting',3400),S=run.rs||(restIn
  st_('mill',1230,{lab:()=>'磨笔',f(){UI.tab('mo')}});counter(L,st_,1860);
  folk(L,ren('yao')?'yao':'cha',510,G(510),-1);if(ren('shuo'))folk(L,'shuo',1050,G(1050),-1);if(ren('tie'))folk(L,'tie',1330,G(1330),-1);
  const mm=t=>`${t/60|0}分${String(t%60|0).padStart(2,'0')}秒`;for(const[k,x,z,yes,no]of[['d1',2390,'快','来得快，开着',`${mm(LIMT[b])}之内赶到才开。这回${S.t>LIMT[b]&&S.t<LIMT[b]+1?'慢了不到一秒':'用了'+mm(S.t)}`],['d2',2550,'稳','没挨打，开着',`一下不挨，连斩 ${LIMK[b]} 个才开。这回最多 ${S.k} 个`]]){const q=st_('niche',x,{d:k,z,no,w:46});if(S[k]===1)L.items.push(q.it={x,y:q.y,k:'chest',rare:1})}
- {const x0=S.way.length>1?2876:3036;L.roads=S.way.map((r,i)=>({...r,x:x0+i*320,y:G(x0+i*320)}))}for(const r of L.roads)st_('road',r.x,{r,w:92,lab:()=>'入画',f(){if(st!=='play')return;UI.fade(()=>UI.onward('map',{sc:r.sc,mod:r.mod}))}});
+ {const x0=S.way.length>1?2876:3036;L.roads=S.way.map((r,i)=>({...r,x:x0+i*320,y:G(x0+i*320)}))}for(const r of L.roads)st_('road',r.x,{r,w:92,v:'入',lab:()=>'入画',f(){if(st!=='play')return;UI.fade(()=>UI.onward('map',{sc:r.sc,mod:r.mod}))}});
  for(const x of[420,770,1100,2310])L.dec.push({x,y:G(x)+4,i:x%5===0?0:3,s:.8+Math.random()*.4,f:Math.random()<.5?-1:1});L.blooms.push({x:L.len/2,y:0,r:9000,t:9,l:1});L.bare=[[430,770,0],[840,1050,0],[1130,1360,0],[1450,2260,0],[2310,2630,0],[2760,3340,-72]];return L}
 /* ================= the house. it gets its colour back a patch at a time: one for each of the great ones he has beaten ================= */
 const BEATS=()=>BOSSES.flatMap((a,b)=>[...ALT[b],...a]),beaten=()=>BEATS().filter(k=>(save.bk||{})[k]>0);
@@ -149,7 +153,7 @@ function buildHome(){const L=blankLevel('home',0,'home',3630),G=x=>sit(L,x,0);di
 function campNear(){if(near&&near.k==='exit'&&run.base&&hintT<.2&&UI.saved()&&st==='play')tip('上回那一程还停在半路，出了这扇门就没了。要接着走，回首页点「续笔」',.7);if(near||!L.st||P.dead)return;let b=null,m=1e9;for(const q of L.st){if(!q.lab||abs(P.y-q.y)>60)continue;const d=abs(P.x-q.x);if(d<q.w&&d<m){m=d;b=q}}if(b){const l=b.lab();if(b.say&&hintT<.2&&st==='play'){const s=b.say();if(s)tip(s,.7)}if(l)near={k:'st',s:b,v:val(b.v),x:b.x,y:b.y-({tea:128,ji:96,dang:96,biao:96,rack:70,books:120,vats:110,road:180,niche:60,stone:40,mo:20,yard:90,desk:10,mill:40}[b.k]||0),lab:l}}
  for(const q of L.st)if(q.k==='niche'&&!q.it&&abs(P.x-q.x)<q.w&&hintT<.2&&!run.rs[q.d])tip(q.no,.7);else if(q.k==='road'&&abs(P.x-q.x)<q.w&&hintT<.2&&st==='play')roadTip(q.r)}
 /* what is said in front of a picture */
-const roadTip=r=>{const m=MODS[r.mod],q=SCN[r.sc];tip(m?`${q.n}　${m.n}：${m.d}`:`${q.n}　${q.sub}`,.7)};
+const roadTip=r=>{const m=MODS[r.mod],q=SCN[r.sc];tip(`${q.n}　地形${RISK_NAME[LAND_RISK[r.sc]]}　${m?m.n+'：'+m.d:q.sub}`,.7)};
 /* the two of them at the end of a plain road. there is no dead spot between them: he always stands before one or the other */
 const forkAt=()=>L.roads.reduce((a,r)=>abs(r.x-P.x)<abs(a.x-P.x)?r:a),forkOn=()=>L.exit.to==='fork'&&!!L.roads;
 /* The top roller sits eight steps inside the silk. Narrow forks take both pictures down to the same scale. */

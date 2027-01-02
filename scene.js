@@ -25,6 +25,17 @@ const HOUR={zhu:[{},
  {sub:'月过竹梢，流萤照路',night:1,pal:[['#22405c','#3f6a7e','#8aa0a4'],['#28486a','#4a7488','#94a8a6'],['#1e3a5a','#3a5f7c','#7f98a4'],['#2a4a62','#4c7884','#98aca2']],cap:['#2a5a5c',4],bk:['#31506a',.97],sky:['#0f1c38','#223c5e','#5f86a0'],leaf:{s:['dot'],c:['#e8f79a','#c4ec7a','#fff6b8'],vx:14,vy:-12,n:30,k:.13,ad:1},grass:['#1f4452','#376a72',INK,'#5f94a0'],rk:['#234260','#40688a','#7294ac','#b4cad2'],tint:['#1c3a68',.46,'#16284e',.52]},
  {sub:'一夜大雪，压弯了竹',pal:[['#6f8f96','#a9c0c0','#dcdccc'],['#7b9aa0','#b6cac8','#e4e2d2'],['#64868f','#9db6b8','#d4d6c8'],['#7b9aa0','#b2c8c6','#e2e0d0']],cap:['#fbfdff',13],bk:['#a8bcbe',.94],sky:['#a9bcc4','#ccd8d8','#eeeade'],leaf:{s:['dot'],c:['#ffffff','#f4f9fb'],vx:-34,vy:54,n:46,k:.15},grass:['#7f9a98','#b4c6c2',INK,'#ffffff'],rk:['#6f929a','#a8c0c2','#d2dcd8','#f4f4ec'],tint:['#cfe0e4',.30,'#9ab4bc',.24],snow:9}]};
 const hourN=sc=>HOUR[sc]&&run&&!run.dojo&&!run.demo&&run.at==='map'?(run.hr|0)%HOUR[sc].length:0,sceneOf=sc=>{const h=hourN(sc);if(!h)return SCN[sc];const o=HOUR[sc][h];return o.q||(o.q={...SCN[sc],...o})};
+/* Terrain alone, independent of ink difficulty and the modifier on the scroll. */
+const RISK_NAME=['简单','普通','进阶','困难','极险'],LAND_RISK={
+ zhu:0,du:0,guan:0,qing:0,
+ tian:1,zhang:1,feng:1,
+ huang:2,chang:2,
+ ming:3,ze:3,bing:3,
+ zhong:4,yan:4,xuan:4
+};
+// Existing journeys can still have an act-two painting, map or den from before the move.
+const oldSecondAct=(sc,b)=>b===1&&(sc==='yan'||sc==='bing'),
+ savedPlace=(sc,b)=>SCS[b]?.includes(sc)||oldSecondAct(sc,b);
 const wildOf=b=>SCS[b].filter(k=>!SCN[k].base),plainOf=b=>SCS[b].find(k=>SCN[k].base)||'';
 /* ---- a place that comes with a file of its own says there what it is, and what it does while he is in it. everything is optional:
    made(L,rnd)   put its own things on a map, or into a den (L.kind), as the last step of building it; the same rnd, the same things

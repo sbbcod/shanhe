@@ -4,7 +4,9 @@
 const ACTN=['第一幕','第二幕','第三幕'],MUL=[1,2.1,3.6];
 /* the way on is chosen, not given */
 const MODS={xian:{n:'险路',d:'围杀最后一波有精英，每场多一波。展卷更容易遇上好卷',c:'险'},you:{n:'幽径',d:'敌人通常更少，路上有时能多捡桃。围杀少了，展卷也会少',c:'幽'},bao:{n:'宝山',d:'有时能多开宝箱，箱里的兵器更好。敌人的血厚两成',c:'宝'},yu:{n:'夜雨',d:'敌人一开始就浸着墨，火和雷格外凶。他们出手也更勤',c:'雨'}};
-const blankLevel=(kind,b,sc,len)=>({kind,b,sc,bio:sceneOf(sc),mod:run&&run.mod||'',co:Array.from({length:Math.ceil(len/COL)},()=>[]),bk:[],back:[],led:[],foes:[],items:[],dec:[],blooms:[],ar:[],tf:[],gm:[],wp:[],win:[],bare:null,y0:-900,y1:560,len,start:{x:200,y:0},exit:null,total:1,done:0});
+// Keep a pre-move map's enemy scaling at the act where it was saved.
+const levelBio=(sc,b)=>{const q=sceneOf(sc);return oldSecondAct(sc,b)?{...q,b,mul:MUL[b]}:q};
+const blankLevel=(kind,b,sc,len)=>({kind,b,sc,bio:levelBio(sc,b),mod:run&&run.mod||'',co:Array.from({length:Math.ceil(len/COL)},()=>[]),bk:[],back:[],led:[],foes:[],items:[],dec:[],blooms:[],ar:[],tf:[],gm:[],wp:[],win:[],bare:null,y0:-900,y1:560,len,start:{x:200,y:0},exit:null,total:1,done:0});
 /* everything that stands on the ground stands on it exactly */
 const sit=(L,x,y)=>{const c=L.co[Math.floor(x/COL)];if(!c||!c.length)return y;const f=c[gap_(c,y)+1];return f>=VOID?y:f};
 /* trees and whatever else grows, where the ground is level enough for it */
@@ -24,7 +26,9 @@ function buildDojo(){const k=run.dojo.foe,b=run.lvl;if(BOSSES.some(q=>q.includes
 /* who walks about there: with another great one at home, his own people */
 const foesOf=sc=>{const q=SCN[sc];return q.with&&run&&q.with[run.ld]||q.foes};
 /* two pictures of the country behind: whoever has not been met yet comes first, and each road is of another kind. on the very first journey a road is just a road */
-const twoWays=b=>{const S=wildOf(b),un=S.filter(s=>lords(s).some(k=>!save.seen['b_'+k])),a=any(un.length?un:S),c=any(S.filter(s=>s!==a)),m=Object.keys(MODS).sort(()=>Math.random()-.5),k=b||save.seen.base||save.win,w=[{sc:a,mod:k?m[0]:''},{sc:c,mod:k?m[1]:''}];return Math.random()<.5?w.reverse():w};
+const twoWays=b=>{
+ const pool=wildOf(b),fresh=pool.filter(sc=>!run?.way?.some(w=>w[0]===sc));
+ const S=fresh.length>=2?fresh:pool,un=S.filter(s=>lords(s).some(k=>!save.seen['b_'+k])),a=any(un.length?un:S),c=any(S.filter(s=>s!==a)),m=Object.keys(MODS).sort(()=>Math.random()-.5),k=b||save.seen.base||save.win,w=[{sc:a,mod:k?m[0]:''},{sc:c,mod:k?m[1]:''}];return Math.random()<.5?w.reverse():w};
 /* which of the nine it is: a plain road, the country behind it, and what lives at the end */
 const stageNo=()=>run.at==='map'||run.at==='den'?run.lvl*3+(run.at==='den'?3:SCN[run.sc]&&SCN[run.sc].base?1:2):0;
 /* some countries have two of them, turn about. whoever he has not met yet is at home first, and once it is settled it holds for the whole run */

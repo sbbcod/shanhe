@@ -108,7 +108,7 @@ const AFF={
 const PERM=[['hp','生命上限 +12',14],['atk','笔伤 +5%',16],['flask','葫芦多装一口',40],['ink','起手多 20 点墨',18],['luck','运气更好',20],['pick','每次多一次重选',36],['coin','开局多带 20 文',15],['rage','开局带三成狂意',22]],PMAX={hp:6,atk:6,flask:2,ink:3,luck:4,pick:2,coin:3,rage:1};
 /* five grades of ink: each beaten opens the next */
 const DIFF=[{n:'淡墨',d:'初次提笔',hp:1.2,dmg:1.52,cd:.82,lim:0,el:0,fl:0},{n:'浓墨',d:'敌人更凶，精英多一条词缀',hp:1.45,dmg:1.85,cd:.76,lim:1,el:1,fl:0},{n:'焦墨',d:'敌人更密，葫芦少一口',hp:1.8,dmg:2.4,cd:.67,lim:1,el:1,fl:1},{n:'宿墨',d:'精英遍地，出手更快',hp:2.15,dmg:2.8,cd:.59,lim:2,el:2,fl:1},{n:'枯笔',d:'一笔都不能错',hp:2.45,dmg:3.4,cd:.52,lim:3,el:2,fl:2}];
-let save={soul:0,p:{},best:0,win:0,tier:0,df:0,seen:{}};try{save={...save,...JSON.parse(localStorage.getItem('ybsh')||'{}')}}catch(e){}const keep=()=>{try{localStorage.setItem('ybsh',JSON.stringify(save))}catch(e){}},pm=k=>save.p[k]||0;
+let save={soul:0,p:{},best:0,win:0,tier:0,df:0,seen:{}};try{save={...save,...JSON.parse(localStorage.getItem('ybsh')||'{}')}}catch(e){}let toy_=0;const toy=v=>{toy_=v},keep=()=>{if(toy_)return;/* a trial from the workbench: tai.js */try{localStorage.setItem('ybsh',JSON.stringify(save))}catch(e){}},pm=k=>save.p[k]||0;
 /* Keep intact sections of a damaged book. */
 for(const k of ['seen','own','ye','ren','zi','kf','bk','die','tm'])if(save[k]!=null&&(typeof save[k]!=='object'||Array.isArray(save[k])))delete save[k];
 save.seen=save.seen||{};if(!Array.isArray(save.lz))delete save.lz;

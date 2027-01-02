@@ -229,7 +229,11 @@ function shaft(L,s,q,rnd,b){const{x,y0,y1}=s,n=4,dy=(y1-y0)/n,d=rnd()<.5?1:-1,ow
  else if(k==='lift'){const w=150,X=x-w/2+d*70;const l={x0:X,x1:X+w,y:y1-6,k:'p',v:'lift',s:0,up:{y0:y1-6,y1:L.led[L.led.length-1].y-2,to:0,v:0,s:0}};L.led.push(l);way.push([X+w/2,y1,'lift']);for(let i=1;i<n;i++)if(i%2===0||rnd()<.4){shelf_(i,-d);way.pop()}}
  return{k,x,y0,y1,way}}
 /* the end of a plain road: two pictures side by side, and he goes into whichever he stands in front of */
-function fork_(L,r){const W_=run&&run.fk&&run.fk[0]&&SCN[run.fk[0].sc].b===r.o.b?run.fk:twoWays(r.o.b),d=cl(r.w-330,190,330),a=r.w-170;L.roads=W_.map((q,i)=>{const x=r.at(a-(W_.length-1-i)*d);return{...q,x,y:sit(L,x,r.y)}});const x=(L.roads[0].x+L.roads[L.roads.length-1].x)/2;L.exit={x,y:sit(L,x,r.y),to:'fork'};if(r.w>820)r.foe(r.w*.12,0)}
+function fork_(L,r){const W_=run&&run.fk&&run.fk[0]&&savedPlace(run.fk[0].sc,r.o.b)?run.fk:twoWays(r.o.b),d=cl(r.w-330,190,330),a=r.w-170;
+ // The last stroke can run either way. Keep each modifier attached to its painting.
+ const xs=W_.map((_,i)=>r.at(a-(W_.length-1-i)*d)).sort((a,b)=>a-b);
+ L.roads=W_.slice().sort((a,b)=>LAND_RISK[a.sc]-LAND_RISK[b.sc]).map((q,i)=>({...q,x:xs[i],y:sit(L,xs[i],r.y)}));
+ const x=(L.roads[0].x+L.roads[L.roads.length-1].x)/2;L.exit={x,y:sit(L,x,r.y),to:'fork'};if(r.w>820)r.foe(r.w*.12,0)}
 /* ================= the loose ends ================= */
 const GW={start:860,exit:640,altar:920,shop:780,chest:460,trial:1240,page:420,secret:560,soul:380,nook:260,ren:640,curse:440};
 const GO={

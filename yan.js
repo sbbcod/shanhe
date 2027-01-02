@@ -297,7 +297,7 @@ const ynMarks=()=>{for(const s of shots)if(s.k==='ynb'&&!s.bt&&s.t<.8&&!(s.src&&
 /* only under the open sky, only while there is a fight, and never two at a time */
 const ynHurl=h=>{if(L.kind!=='map'||P.dead||cine||lock)return;if((YN.bt-=h)>0)return;YN.bt=1;if(shots.some(s=>s.k==='ynb')||!isOpen(L,P.x,P.y-40)||!P.gr)return;const q=foes.filter(e=>!e.dead&&e.aw&&!e.B.fly&&abs(e.x-P.x)<460&&abs(e.y-P.y)<120);if(!q.length)return;YN.bt=rnd(6.5,11)*(YN.w>.5?.7:1);const e=any(q),x=Math.random()<.55?P.x+rnd(-70,70):e.x+rnd(-30,30),y=colY(x,P.y-50);if(y===null||abs(y-P.y)>130||!isOpen(L,x,y-40)||footHot(x,y))return;ynThrow(x,y,1.1,15*(1+.12*L.b));SND.play('thunder',.20,.7,pan(x))};
 
-newPlace('yan',{n:'炎火山',sub:'投物辄然，有去无回',b:1,boss:'chibao',foes:['yanhuo','huoshu','spear','yanhuo','tong'],late:['chui','bow'],sig:'yanhuo',night:1,mist:'#a08478',
+newPlace('yan',{n:'炎火山',sub:'投物辄然，有去无回',b:2,boss:'chibao',foes:['yanhuo','huoshu','spear','yanhuo','tong'],late:['chui','bow'],sig:'yanhuo',night:1,mist:'#a08478',
  pal:[['#3b3844','#4a4350','#6d4c48'],['#45404a','#584c54','#7a5446'],['#34353f','#444350','#5f4a4e'],['#463e46','#5a4a50','#7c5648']],cap:['#c3bab0',8],kn:[.70,.92,.90,1.15],bk:['#6c5a59',.97],
  sky:['#463a40','#8d6860','#cf9a7e','#f0cba2'],cun:'hexa',leaf:{s:['dot'],c:['#d8cfc6','#a89c96','#5a5054'],vx:-16,vy:44,n:34,k:.13},grass:['#4a4048','#7a6a66',INK,'#b9b0a5'],rk:['#38333c','#544c54','#7d706e','#b0a49a'],haz:'lava',plat:'crust',up:'draft',sw:'none',wood:['#4a4046','#665a60','#2a2429']},
 {glyphs:'沉炉呛',skin:(...a)=>ynSkins(...a),
